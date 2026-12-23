@@ -167,7 +167,7 @@ npm run build
 ## Publicação (feito uma vez)
 
 1. Entrar no GitHub com a conta do PET.
-2. Criar um repositório **público** chamado `usuario.github.io` (troque `usuario` pelo nome da conta), sem README.
+2. O repositório do site é `peteletricaunifei/PET-Eletrica-UNIFEI` (público).
 3. Em **Settings → Pages**, em "Source", escolher **GitHub Actions**.
 4. Enviar os arquivos para a branch `main` com o Git (o `.gitignore` já separa o que não deve ir; não envie arrastando a pasta pelo navegador).
 5. **Domínio da UNIFEI:** quando a DTI liberar (ex.: `peteletrica.unifei.edu.br`), criar o arquivo `public/CNAME` contendo só o domínio, colocar o mesmo endereço em `site` no `astro.config.mjs` e configurar o domínio em **Settings → Pages → Custom domain**.
