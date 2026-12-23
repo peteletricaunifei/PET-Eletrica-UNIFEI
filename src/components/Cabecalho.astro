@@ -1,0 +1,262 @@
+---
+// Abertura das páginas internas: faixa azul-marinho com a foto escurecida ao fundo,
+// trilha, título em serifa e introdução por cima.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { url } from '../lib/url';
+
+interface Props {
+  titulo: string;
+  intro?: string;
+  trilha?: { titulo: string; href: string }[];
+  /** Nome curto da página na trilha (padrão: o título) */
+  atual?: string;
+  imagem?: ImageMetadata;
+  imagemAlt?: string;
+  posicao?: string;
+  /** Mostra a foto inteira (sem cortar rostos): a faixa ganha a proporção da imagem */
+  fotoInteira?: boolean;
+  /** Foto em pé: fica inteira à direita e se dissolve no azul; o texto fica à esquerda */
+  fotoLateral?: boolean;
+}
+
+const { titulo, intro, trilha = [], atual, imagem, imagemAlt = '', posicao = 'center', fotoInteira = false, fotoLateral = false } = Astro.props;
+const proporcao = imagem ? (imagem.width / imagem.height).toFixed(3) : '2';
+---
+
+<section
+  class:list={['abertura', 'escuro', { 'abertura--foto': imagem, 'abertura--inteira': imagem && fotoInteira, 'abertura--lateral': imagem && fotoLateral }]}
+  style={imagem && (fotoInteira || fotoLateral) ? `--proporcao:${proporcao}` : undefined}
+>
+  {
+    imagem && (
+      <div class="abertura__foto">
+        <Image
+          src={imagem}
+          alt={imagemAlt}
+          widths={[640, 1000, 1500, 2000]}
+          sizes="100vw"
+          loading="eager"
+          fetchpriority="high"
+          style={`object-position:${posicao}`}
+        />
+      </div>
+    )
+  }
+  <div class="wrap abertura__conteudo" data-enter>
+    <nav aria-label="Você está em" class="trilha">
+      <ol>
+        <li><a href={url('/')}>Início</a></li>
+        {
+          trilha.map((t) => (
+            <li>
+              <a href={url(t.href)}>{t.titulo}</a>
+            </li>
+          ))
+        }
+        <li aria-current="page">{atual ?? titulo}</li>
+      </ol>
+    </nav>
+    <div class="abertura__corpo">
+      <h1>{titulo}</h1>
+      <div class="abertura__lado">
+        {intro && <p class="lead">{intro}</p>}
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .abertura {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--navy);
+    padding-block: var(--sp-6) clamp(3rem, 2rem + 3vw, 5rem);
+  }
+
+  .abertura--foto {
+    min-height: clamp(24rem, 52vh, 34rem);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Foto de grupo sem cortar rostos, na mesma altura dos outros destaques (506 px).
+     A caixa nunca passa de 2,48:1, que é a faixa onde estão todos os rostos;
+     em telas mais largas sobra azul à esquerda, sob o título. */
+  .abertura--inteira {
+    min-height: 31.625rem;
+  }
+
+  @media (min-width: 56.01rem) {
+    .abertura--inteira .abertura__foto {
+      left: auto;
+      aspect-ratio: 2.48;
+      max-width: 100%;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, var(--mascara) 8%);
+      mask-image: linear-gradient(to right, transparent 0, var(--mascara) 8%);
+    }
+
+    .abertura--inteira .abertura__foto img {
+      object-position: 50% 40% !important;
+    }
+  }
+
+  .abertura--inteira .abertura__foto::after {
+    background:
+      linear-gradient(to top, var(--veu-96) 0%, var(--veu-55) 30%, var(--veu-0) 60%),
+      var(--veu-38);
+  }
+
+  @media (max-width: 56rem) {
+    .abertura--inteira {
+      min-height: 22rem;
+    }
+
+    .abertura--inteira .abertura__foto {
+      inset: 0 0 auto 0;
+      aspect-ratio: var(--proporcao);
+    }
+
+    .abertura--inteira .abertura__foto::after {
+      background: linear-gradient(to top, var(--navy) 0%, var(--veu-72) 40%, var(--veu-38) 100%);
+    }
+  }
+
+  /* Foto em pé à direita, sem cortes: a caixa tem a mesma proporção da imagem */
+  /* Mesma altura do destaque da aba Sobre (506 px) */
+  .abertura--lateral {
+    min-height: 31.625rem;
+  }
+
+  .abertura--lateral .abertura__foto {
+    left: auto;
+    aspect-ratio: var(--proporcao);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, var(--mascara) 32%);
+    mask-image: linear-gradient(to right, transparent 0, var(--mascara) 32%);
+  }
+
+  .abertura--lateral .abertura__foto::after {
+    background: linear-gradient(to top, var(--veu-55) 0%, var(--veu-0) 35%);
+  }
+
+  .abertura--lateral .abertura__corpo {
+    grid-template-columns: minmax(0, 30rem);
+  }
+
+  @media (max-width: 56rem) {
+    .abertura--lateral {
+      min-height: 0;
+      padding-top: 0;
+    }
+
+    .abertura--lateral .abertura__foto {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      height: min(108vw, 30rem);
+      aspect-ratio: auto;
+      z-index: 0;
+      -webkit-mask-image: linear-gradient(to bottom, var(--mascara) 75%, transparent 100%);
+      mask-image: linear-gradient(to bottom, var(--mascara) 75%, transparent 100%);
+    }
+
+    .abertura--lateral .abertura__foto img {
+      object-position: 50% 5% !important;
+    }
+
+    .abertura--lateral .abertura__foto::after {
+      background: none;
+    }
+
+    .abertura--lateral .trilha ol {
+      margin-bottom: var(--sp-4);
+    }
+  }
+
+  .abertura--foto .abertura__conteudo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Foto ao fundo, coberta pelo azul-marinho */
+  .abertura__foto {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .abertura__foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .abertura__foto::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, var(--veu-96) 0%, var(--veu-72) 45%, var(--veu-55) 100%),
+      linear-gradient(to right, var(--veu-55), transparent 70%);
+  }
+
+  .trilha ol {
+    list-style: none;
+    margin: 0 0 var(--sp-7);
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--fs-xs);
+    color: var(--yellow);
+    font-weight: 600;
+  }
+
+  .trilha li + li::before {
+    content: '/';
+    margin-inline: 0.6rem;
+    color: var(--on-navy-2);
+    font-weight: 400;
+  }
+
+  .trilha a {
+    color: var(--on-navy);
+    font-weight: 400;
+    text-decoration: none;
+  }
+
+  .trilha a:hover {
+    text-decoration: underline;
+  }
+
+  .abertura__corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: var(--sp-5) clamp(2rem, 5vw, 5rem);
+    align-items: end;
+  }
+
+  @media (max-width: 56rem) {
+    .abertura__corpo {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  h1 {
+    margin: 0;
+    max-width: 15ch;
+    color: var(--on-navy);
+    text-wrap: balance;
+  }
+
+  .lead {
+    margin: 0;
+  }
+
+  .abertura__lado :global(> * + *) {
+    margin-top: var(--sp-4);
+  }
+</style>

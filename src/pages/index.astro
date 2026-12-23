@@ -1,0 +1,898 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ProjetoCartao from '../components/ProjetoCartao.astro';
+import Seta from '../components/Seta.astro';
+import LabVirtual from '../components/LabVirtual.astro';
+import Raio from '../components/Raio.astro';
+import { FRENTES, PROCESSO_SELETIVO, SITE, type Frente } from '../config';
+import { formatarData, url } from '../lib/url';
+import fotoHero from '../assets/fotos/grupo-hall.jpg';
+
+const projetos = (await getCollection('projetos', (p) => p.data.situacao === 'andamento')).sort(
+  (a, b) => a.data.ordem - b.data.ordem,
+);
+const destaques = projetos.filter((p) => p.data.destaque && p.data.imagem).slice(0, 4);
+const [principal, ...laterais] = destaques;
+const membros = await getCollection('membros');
+const eventos = (await getCollection('eventos')).sort((a, b) => a.data.ordem - b.data.ordem);
+const noticias = (await getCollection('noticias', (n) => !n.data.rascunho))
+  .sort((a, b) => b.data.data.valueOf() - a.data.data.valueOf())
+  .slice(0, 3);
+
+const anoAtual = Math.max(...projetos.map((p) => p.data.ano));
+const anos = new Date().getFullYear() - SITE.anoFundacao;
+const contar = (f: Frente) => projetos.filter((p) => p.data.frentes.includes(f)).length;
+
+const atalhos = [
+  { titulo: 'Grupo de Estudos', texto: 'Dúvidas de Circuitos Elétricos com os PETianos, na sala do PET e pelo WhatsApp.', href: '/projetos/grupo-de-estudos' },
+  { titulo: 'Curso de Python', texto: 'Encontros semanais resolvendo exercícios das disciplinas do curso.', href: '/projetos/python' },
+  { titulo: 'Materiais de estudo', texto: 'Videoaulas e listas organizadas por disciplina.', href: '/materiais' },
+  {
+    titulo: 'Processo seletivo',
+    texto: PROCESSO_SELETIVO.aberto ? `Inscrições abertas: ${PROCESSO_SELETIVO.inscricoes}.` : 'Requisitos, etapas e como acompanhar o próximo edital.',
+    href: '/processo-seletivo',
+  },
+];
+
+const textoFrente: Record<Frente, string> = {
+  ensino: 'Monitorias, o Grupo de Estudos, o curso de Python e o apoio a metodologias ativas nas disciplinas do curso.',
+  pesquisa: 'Qualidade da energia, energia solar e iniciação científica, com ensaios em laboratório e artigos.',
+  extensao: 'Aulas de Arduino para escolas públicas de Itajubá, divulgação científica e a rede de egressos.',
+};
+
+const marcos = [
+  { ano: '1992', texto: 'Fundação, com o prof. Germano Lambert Torres como primeiro tutor' },
+  { ano: '2016', texto: 'O prof. Thiago Clé de Oliveira assume a tutoria' },
+  { ano: '2022', texto: 'O grupo completa 30 anos' },
+  { ano: String(anoAtual), texto: `${projetos.length} atividades e ${membros.length} PETianos` },
+];
+---
+
+<Base>
+  <section class="hero escuro">
+    <div class="hero__foto">
+      <Image
+        src={fotoHero}
+        alt="Grupo grande reunido no saguão de um prédio da UNIFEI: PETianos e o professor tutor, de joelhos e em pé, seguram a bandeira azul do PET Elétrica junto de estudantes do ensino médio"
+        widths={[640, 960, 1280, 1600, 2000]}
+        sizes="(max-width: 56rem) 130vw, 70vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <div class="wrap hero__conteudo">
+      <div class="hero__texto" data-enter>
+        <p class="sobretitulo">Programa de Educação Tutorial · UNIFEI · desde {SITE.anoFundacao}</p>
+        <h1 class="hero__nome">PET Elétrica</h1>
+        <p class="hero__frase">Ensino, pesquisa e extensão na Engenharia Elétrica da UNIFEI.</p>
+        <p class="lead hero__lead">
+          Monitorias, cursos e projetos de laboratório feitos por alunos, com a orientação de um professor tutor e abertos a
+          quem estuda Engenharia Elétrica e Eletrônica.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--accent" href={url('/projetos')}>
+            Ver as atividades de {anoAtual}
+            <Seta />
+          </a>
+          <a class="btn btn--secondary" href={url('/processo-seletivo')}>
+            {PROCESSO_SELETIVO.aberto ? 'Inscrever-se na seleção' : 'Como entrar no PET'}
+          </a>
+        </div>
+      </div>
+      <p class="hero__nota">
+        <Raio />
+        <span><em>O primeiro grupo PET da UNIFEI,</em> fundado em março de {SITE.anoFundacao}.</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="atalhos-titulo">
+    <div class="wrap trilho">
+      <div class="trilho__lado">
+        <h2 class="trilho__titulo" id="atalhos-titulo">Para alunos da UNIFEI</h2>
+        <p class="trilho__nota">O PET também trabalha para quem não é do grupo.</p>
+      </div>
+      <div class="alunos">
+      <LabVirtual titulo="h3" />
+      <ul class="atalhos">
+        {
+          atalhos.map((a) => (
+            <li>
+              <a href={url(a.href)} class="atalho">
+                <span class="atalho__titulo">
+                  {a.titulo}
+                  <Seta />
+                </span>
+                <span class="atalho__texto">{a.texto}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--papel" aria-labelledby="frentes-titulo">
+    <div class="wrap trilho">
+      <div class="trilho__lado">
+        <h2 class="trilho__titulo" id="frentes-titulo">Três frentes, um só grupo</h2>
+        <p class="trilho__nota">Todo PETiano participa das três ao longo do tempo no grupo, com 20 horas por semana.</p>
+      </div>
+      <ol class="frentes">
+        {
+          (Object.keys(FRENTES) as Frente[]).map((f) => (
+            <li class={`frentes__item frentes__item--${f}`}>
+              <h3>{FRENTES[f].nome}</h3>
+              <p>{textoFrente[f]}</p>
+              <a href={url(`/projetos#${f}`)} class="link-seta">
+                {contar(f)} {contar(f) === 1 ? 'atividade' : 'atividades'} em {anoAtual}
+                <span class="visually-hidden"> de {FRENTES[f].nome.toLowerCase()}</span>
+                <Seta />
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="projetos-titulo">
+    <div class="wrap">
+      <div class="cabeca">
+        <div>
+          <p class="sobretitulo">O que fazemos</p>
+          <h2 id="projetos-titulo">Projetos em andamento</h2>
+        </div>
+        <a href={url('/projetos')} class="link-seta">
+          Ver as {projetos.length} atividades de {anoAtual}
+          <Seta />
+        </a>
+      </div>
+      <div class="destaques">
+        {principal && <ProjetoCartao projeto={principal} grande />}
+        <div class="destaques__lado">
+          {laterais.map((p) => <ProjetoCartao projeto={p} lateral />)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--amarelo citacao" aria-label="Missão">
+    <div class="wrap">
+      <figure class="citacao__fig">
+        <blockquote>
+          <p>Desenvolver atividades acadêmicas em padrões de qualidade de excelência e estimular uma atuação profissional pautada pela ética e pela cidadania.</p>
+        </blockquote>
+        <figcaption>Missão do PET Elétrica, Planejamento Anual {anoAtual}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section--tinta selecao" aria-labelledby="selecao-titulo">
+    <div class="wrap selecao__grid">
+      <div>
+        <p class="sobretitulo">Processo seletivo</p>
+        <h2 id="selecao-titulo">
+          {PROCESSO_SELETIVO.aberto ? 'As inscrições para o PET estão abertas.' : 'Quer fazer parte do PET?'}
+        </h2>
+        <p class="lead">
+          {
+            PROCESSO_SELETIVO.aberto
+              ? `${PROCESSO_SELETIVO.edital}. Inscrições de ${PROCESSO_SELETIVO.inscricoes}. ${PROCESSO_SELETIVO.vagas}.`
+              : 'A seleção abre quando surgem vagas, por edital da Pró-Reitoria de Graduação, para alunos de Engenharia Elétrica e Eletrônica do campus Itajubá.'
+          }
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--accent" href={url('/processo-seletivo')}>
+            Ver como funciona a seleção
+            <Seta />
+          </a>
+        </div>
+      </div>
+      <dl class="selecao__fatos">
+        <div>
+          <dt>Bolsa mensal</dt>
+          <dd>R$ 700</dd>
+        </div>
+        <div>
+          <dt>Dedicação</dt>
+          <dd>20 horas por semana</dd>
+        </div>
+        <div>
+          <dt>Certificado</dt>
+          <dd>após dois anos</dd>
+        </div>
+        <div>
+          <dt>Requisito acadêmico</dt>
+          <dd>média de conclusão a partir de 6</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="agenda-titulo">
+    <div class="wrap agenda">
+      <div>
+        <div class="agenda__cabeca">
+          <h2 id="agenda-titulo">Notícias</h2>
+          <a href={url('/eventos')} class="link-seta">Todas <Seta /></a>
+        </div>
+        <ul class="noticias">
+          {
+            noticias.map((n) => (
+              <li>
+                <a href={url(`/eventos/${n.id}`)}>
+                  <time datetime={n.data.data.toISOString()}>{formatarData(n.data.data)}</time>
+                  <span class="noticias__titulo">{n.data.titulo}</span>
+                  <span class="noticias__resumo">{n.data.resumo}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <div class="agenda__cabeca">
+          <h2>Eventos do ano</h2>
+        </div>
+        <ul class="eventos">
+          {
+            eventos.map((e) => (
+              <li>
+                <a href={url(`/eventos#${e.id}`)}>
+                  <span class="eventos__nome">{e.data.nome}</span>
+                  <span class="eventos__desc">{e.data.nomeCompleto ?? e.data.publico}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--papel" aria-labelledby="historia-titulo">
+    <div class="wrap">
+      <div class="cabeca">
+        <div>
+          <p class="sobretitulo">Desde {SITE.anoFundacao}</p>
+          <h2 id="historia-titulo">{anos} anos de PET Elétrica</h2>
+        </div>
+        <a href={url('/historia')} class="link-seta">Ver a linha do tempo <Seta /></a>
+      </div>
+      <ol class="marcos">
+        {
+          marcos.map((m) => (
+            <li>
+              <span class="marcos__ano">{m.ano}</span>
+              <span class="marcos__texto">{m.texto}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Hero ----------
+     Ocupa exatamente o resto da primeira tela (abaixo do topo), para nada ficar cortado.
+     Computador: texto sobre azul opaco à esquerda; foto do grupo sombreada à direita.
+     Celular e tablet: foto sombreada em cima, texto sobre azul opaco embaixo. */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--topo-h, 9.5rem));
+    background: var(--navy-deep);
+    overflow: hidden;
+  }
+
+  .hero__foto {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    left: max(40%, calc(max(var(--gutter), (100% - var(--max)) / 2) + 36rem));
+    z-index: -1;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, color-mix(in srgb, var(--mascara) 40%, transparent) 7%, color-mix(in srgb, var(--mascara) 82%, transparent) 14%, var(--mascara) 24%);
+    mask-image: linear-gradient(to right, transparent 0, color-mix(in srgb, var(--mascara) 40%, transparent) 7%, color-mix(in srgb, var(--mascara) 82%, transparent) 14%, var(--mascara) 24%);
+  }
+
+  .hero__foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* centraliza o grupo; só as pontas podem sair do quadro */
+    object-position: 40% 50%;
+  }
+
+  /* Sombra azul sobre a foto */
+  .hero__foto::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, var(--veu-50) 0%, var(--veu-0) 40%),
+      var(--veu-38);
+  }
+
+  .hero__conteudo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--sp-6);
+    padding-block: clamp(1.5rem, 6svh, 4.5rem) var(--sp-5);
+  }
+
+  .hero__texto {
+    max-width: 34rem;
+  }
+
+  .hero__texto .sobretitulo {
+    margin-bottom: var(--sp-4);
+  }
+
+  .hero__nome {
+    margin: 0;
+    font-size: clamp(3.6rem, min(6.4vw, 13svh), 7.5rem);
+    font-weight: 600;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+    color: var(--on-navy);
+  }
+
+  .hero__frase {
+    margin: clamp(1rem, 2.5svh, 1.75rem) 0 var(--sp-3);
+    max-width: 26ch;
+    font-family: var(--serif);
+    font-size: clamp(1.4rem, min(1rem + 1.2vw, 4svh), 2.2rem);
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--on-navy);
+    text-wrap: balance;
+  }
+
+  .hero__lead {
+    margin: 0 0 clamp(1.25rem, 3.5svh, 2rem);
+    max-width: 46ch;
+    font-size: var(--fs-base);
+  }
+
+  .hero__nota {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  .hero__nota :global(.raio) {
+    width: 0.75rem;
+  }
+
+  .hero__nota em {
+    font-size: 1.05em;
+    color: var(--on-navy);
+  }
+
+  /* Telas baixas (notebooks de 768px de altura): só o essencial na primeira tela */
+  @media (max-height: 46rem) and (min-width: 56.01rem) {
+    .hero__lead,
+    .hero__nota {
+      display: none;
+    }
+  }
+
+  /* Tablet deitado e telas médias: coluna de texto mais estreita, foto na metade direita */
+  @media (min-width: 56.01rem) and (max-width: 64rem) {
+    .hero__foto {
+      left: 46%;
+    }
+
+    .hero__texto {
+      max-width: 25rem;
+    }
+  }
+
+  /* Tablet em pé e celular: foto em cima, texto embaixo */
+  @media (max-width: 56rem) {
+    .hero__foto {
+      position: relative;
+      inset: auto;
+      flex: 1 1 auto;
+      min-height: 11rem;
+      max-height: 58svh;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .hero__foto img {
+      position: absolute;
+      inset: 0;
+      object-position: 50% 45%;
+    }
+
+    .hero__foto::after {
+      inset: 0 0 -2px;
+      background:
+        linear-gradient(to top, var(--navy-deep) 0%, var(--navy-deep) 3px, var(--veu-72) 20%, var(--veu-38) 42%, var(--veu-0) 70%),
+        var(--veu-38);
+    }
+
+    .hero__conteudo {
+      flex: 0 0 auto;
+      padding-block: var(--sp-5) var(--sp-6);
+      gap: 0;
+    }
+
+    .hero__texto {
+      max-width: none;
+    }
+
+    .hero__nome {
+      font-size: min(17.5vw, 5.5rem);
+    }
+
+    .hero__nota {
+      display: none;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .hero__lead {
+      display: none;
+    }
+
+    .hero__frase {
+      font-size: 1.35rem;
+      margin-bottom: var(--sp-5);
+    }
+
+    .hero .btn-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  /* Celulares baixos (iPhone SE e parecidos): compacta para caber tudo na primeira tela */
+  @media (max-width: 40rem) and (max-height: 44rem) {
+    .hero__foto {
+      min-height: 7rem;
+    }
+
+    .hero__conteudo {
+      padding-block: var(--sp-4) var(--sp-5);
+    }
+
+    .hero__nome {
+      font-size: 15vw;
+    }
+
+    .hero__frase {
+      font-size: 1.2rem;
+      margin: var(--sp-3) 0 var(--sp-4);
+    }
+
+    .hero .btn {
+      min-height: 46px;
+      padding-block: 0.6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__foto img {
+      animation: revelar 1.2s var(--ease) both;
+    }
+  }
+
+  @keyframes revelar {
+    from {
+      transform: scale(1.05);
+    }
+  }
+
+  /* ---------- Atalhos ---------- */
+  /* Respiro entre o destaque do Lab Virtual e os atalhos */
+  .alunos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-6);
+    min-width: 0;
+  }
+
+  .atalhos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  @media (max-width: 40rem) {
+    .atalhos {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .atalho {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-block: var(--sp-5);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .atalhos li:nth-child(-n + 2) .atalho {
+    padding-top: 0;
+  }
+
+  @media (max-width: 40rem) {
+    .atalhos li:nth-child(2) .atalho {
+      padding-top: var(--sp-5);
+    }
+  }
+
+  .atalho__titulo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--serif);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .atalho__titulo :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--ink-3);
+    transition: transform 0.35s var(--ease), color 0.2s;
+  }
+
+  .atalho:hover .atalho__titulo :global(svg) {
+    transform: translateX(5px);
+    color: var(--ink);
+  }
+
+  .atalho__texto {
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+    max-width: 40ch;
+  }
+
+  /* ---------- Frentes ---------- */
+  .frentes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .frentes__item {
+    display: grid;
+    grid-template-columns: minmax(10rem, 0.8fr) minmax(0, 1.6fr) auto;
+    gap: var(--sp-3) var(--sp-6);
+    align-items: baseline;
+    padding-block: var(--sp-5);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .frentes__item:first-child {
+    padding-top: 0;
+  }
+
+  @media (max-width: 48rem) {
+    .frentes__item {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .frentes__item h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0;
+    font-size: var(--fs-xl);
+  }
+
+  .frentes__item h3::before {
+    content: '';
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--cor);
+    flex-shrink: 0;
+  }
+
+  .frentes__item--ensino { --cor: var(--ensino); }
+  .frentes__item--pesquisa { --cor: var(--pesquisa); }
+  .frentes__item--extensao { --cor: var(--extensao); }
+
+  .frentes__item p {
+    margin: 0;
+    color: var(--ink-2);
+    max-width: 46ch;
+  }
+
+  .frentes__item .link-seta {
+    white-space: nowrap;
+  }
+
+  /* ---------- Destaques ---------- */
+  .destaques {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  @media (max-width: 56rem) {
+    .destaques {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .destaques__lado {
+    display: grid;
+  }
+
+  .destaques__lado > :global(*) {
+    padding-block: var(--sp-5);
+    border-bottom: 1px solid var(--line-2);
+  }
+
+  .destaques__lado > :global(*:first-child) {
+    padding-top: 0;
+  }
+
+  /* ---------- Citação ---------- */
+  .citacao__fig {
+    margin: 0;
+    max-width: 58rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .citacao blockquote {
+    margin: 0;
+  }
+
+  .citacao blockquote p {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.6rem);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .citacao blockquote p::before {
+    content: '“';
+  }
+
+  .citacao blockquote p::after {
+    content: '”';
+  }
+
+  .citacao figcaption {
+    margin-top: var(--sp-5);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .citacao figcaption::before {
+    content: '';
+    display: block;
+    width: 2.5rem;
+    height: 2px;
+    margin: 0 auto var(--sp-4);
+    background: var(--yellow);
+  }
+
+  /* ---------- Seleção ---------- */
+  .selecao__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: var(--sp-7) clamp(2rem, 6vw, 6rem);
+    align-items: center;
+  }
+
+  @media (max-width: 56rem) {
+    .selecao__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .selecao h2 {
+    max-width: 14ch;
+  }
+
+  .selecao .lead {
+    margin-bottom: var(--sp-6);
+  }
+
+  .selecao__fatos {
+    margin: 0;
+  }
+
+  .selecao__fatos div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--sp-4);
+    padding-block: var(--sp-4);
+    border-bottom: 1px solid var(--linha-clara-2);
+  }
+
+  .selecao__fatos div:first-child {
+    border-top: 1px solid var(--linha-clara-2);
+  }
+
+  .selecao__fatos dt {
+    font-size: var(--fs-sm);
+    color: var(--on-navy-2);
+  }
+
+  .selecao__fatos dd {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: var(--fs-md);
+    text-align: right;
+  }
+
+  /* ---------- Agenda ---------- */
+  .agenda {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 6rem);
+  }
+
+  @media (max-width: 56rem) {
+    .agenda {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .agenda__cabeca {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    position: relative;
+    padding-bottom: var(--sp-4);
+    border-bottom: 1px solid var(--ink);
+  }
+
+
+  .agenda__cabeca h2 {
+    font-size: var(--fs-xl);
+    margin: 0;
+  }
+
+  .noticias,
+  .eventos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .noticias a,
+  .eventos a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-block: var(--sp-5);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .noticias time {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .noticias__titulo,
+  .eventos__nome {
+    font-family: var(--serif);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .eventos__nome {
+    font-size: var(--fs-md);
+  }
+
+  .noticias a:hover .noticias__titulo,
+  .eventos a:hover .eventos__nome {
+    text-decoration: underline;
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+
+  .noticias__resumo,
+  .eventos__desc {
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  .eventos a {
+    padding-block: var(--sp-4);
+  }
+
+  /* ---------- Marcos ---------- */
+  .marcos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--ink);
+  }
+
+  .marcos li {
+    position: relative;
+    padding: var(--sp-6) var(--sp-5) 0 0;
+  }
+
+  .marcos li::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  .marcos li:first-child::before {
+    background: var(--yellow);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+
+  .marcos__ano {
+    display: block;
+    font-family: var(--serif);
+    font-size: var(--fs-2xl);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--sp-3);
+    font-variant-numeric: lining-nums;
+  }
+
+  .marcos__texto {
+    display: block;
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+    max-width: 24ch;
+  }
+
+  @media (max-width: 52rem) {
+    .marcos {
+      grid-template-columns: 1fr 1fr;
+      row-gap: var(--sp-6);
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .marcos {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

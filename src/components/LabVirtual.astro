@@ -1,0 +1,55 @@
+---
+// Destaque do Lab Virtual (bancada de circuitos que roda no navegador).
+// O simulador é um arquivo único em src/lab/lab-virtual.html.
+import Seta from './Seta.astro';
+import { url } from '../lib/url';
+
+interface Props {
+  /** Nível do título, conforme a página onde o bloco aparece */
+  titulo?: 'h2' | 'h3';
+}
+
+const { titulo: Titulo = 'h2' } = Astro.props;
+---
+
+<div class="lab escuro">
+  <div class="lab__texto">
+    <Titulo class="lab__titulo">Lab Virtual</Titulo>
+    <p>
+      Uma bancada de circuitos no navegador: monte as ligações, meça com voltímetro, alicate amperímetro e wattímetro e
+      faça as práticas de Circuitos I e II. Não precisa instalar nada.
+    </p>
+  </div>
+  <a class="btn btn--accent" href={url('/lab-virtual')}>
+    Abrir o Lab Virtual
+    <Seta />
+  </a>
+</div>
+
+<style>
+  .lab {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-5) var(--sp-6);
+    padding: var(--sp-6);
+    background: var(--navy);
+    border-left: 6px solid var(--yellow);
+  }
+
+  .lab__texto {
+    flex: 1 1 18rem;
+  }
+
+  .lab__titulo {
+    margin: 0 0 var(--sp-2);
+    font-size: var(--fs-xl, 2rem);
+  }
+
+  .lab p {
+    margin: 0;
+    max-width: 52ch;
+    color: var(--on-navy-2);
+  }
+</style>

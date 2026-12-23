@@ -1,0 +1,154 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import FrenteTag from './FrenteTag.astro';
+import { url } from '../lib/url';
+
+interface Props {
+  projeto: CollectionEntry<'projetos'>;
+  grande?: boolean;
+  lateral?: boolean;
+}
+
+const { projeto, grande = false, lateral = false } = Astro.props;
+const d = projeto.data;
+---
+
+<article class:list={['cartao', { 'cartao--grande': grande, 'cartao--lateral': lateral }]}>
+  <a href={url(`/projetos/${projeto.id}`)} class="cartao__link">
+    {
+      d.imagem && (
+        <div class="cartao__foto foto">
+          <Image
+            src={d.imagem}
+            alt={d.imagemAlt ?? ''}
+            widths={grande ? [640, 1000, 1400] : [320, 480, 720]}
+            sizes={grande ? '(max-width: 56rem) 100vw, 55vw' : '(max-width: 56rem) 40vw, 14rem'}
+          />
+        </div>
+      )
+    }
+    <div class="cartao__corpo">
+      <p class="cartao__frentes">
+        {d.frentes.map((f) => <FrenteTag frente={f} />)}
+      </p>
+      <h3 class="cartao__titulo">{d.titulo}</h3>
+      <p class="cartao__resumo">{d.resumo}</p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .cartao__link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+
+  .cartao__link:hover {
+    border-color: var(--line-2);
+    transform: translateY(-3px);
+  }
+
+  .cartao__corpo {
+    padding: 0 var(--sp-5) var(--sp-5);
+  }
+
+  .cartao__link:not(:has(.cartao__foto)) .cartao__corpo {
+    padding-top: var(--sp-5);
+  }
+
+  .cartao__foto {
+    border-radius: 0;
+  }
+
+  .cartao__foto {
+    aspect-ratio: 3 / 2;
+    margin-bottom: var(--sp-5);
+  }
+
+  .cartao--grande .cartao__foto {
+    aspect-ratio: 4 / 3;
+  }
+
+  .cartao__frentes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-bottom: var(--sp-3);
+  }
+
+  .cartao__titulo {
+    margin-bottom: var(--sp-2);
+    background-image: linear-gradient(var(--yellow), var(--yellow));
+    background-size: 0% 2px;
+    background-position: 0 92%;
+    background-repeat: no-repeat;
+    display: inline;
+    transition: background-size 0.5s var(--ease);
+  }
+
+  .cartao__link:hover .cartao__titulo {
+    background-size: 100% 2px;
+  }
+
+  .cartao--grande .cartao__titulo {
+    font-size: var(--fs-xl);
+  }
+
+  .cartao__resumo {
+    color: var(--ink-2);
+    margin: var(--sp-3) 0 0;
+    max-width: 50ch;
+  }
+
+  /* Variante lateral: foto pequena à esquerda */
+  .cartao--lateral .cartao__link {
+    padding: var(--sp-4);
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: var(--sp-5);
+    align-items: start;
+  }
+
+  .cartao--lateral .cartao__foto {
+    aspect-ratio: 1 / 1;
+    margin-bottom: 0;
+    border-radius: var(--radius);
+  }
+
+  .cartao--lateral .cartao__corpo {
+    padding: 0;
+  }
+
+  .cartao--lateral .cartao__titulo {
+    font-size: var(--fs-md);
+  }
+
+  .cartao--lateral .cartao__resumo {
+    font-size: var(--fs-sm);
+    margin-top: var(--sp-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .cartao--lateral .cartao__frentes {
+    margin-bottom: var(--sp-2);
+  }
+
+  @media (max-width: 30rem) {
+    .cartao--lateral .cartao__link {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      gap: var(--sp-4);
+    }
+  }
+</style>

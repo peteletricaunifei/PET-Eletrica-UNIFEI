@@ -1,0 +1,26 @@
+# TUTORES DO PET ELÉTRICA (do primeiro ao atual)
+# Quando houver troca de tutor: mude "atual: true" para false no tutor anterior
+# e adicione o novo no final com "atual: true".
+
+- id: germano-lambert-torres
+  nome: Germano Lambert Torres
+  ordem: 1
+  periodo: A partir de 1992
+  nota: Primeiro tutor e responsável pelo projeto que criou o grupo.
+
+- id: edson-da-costa-bortoni
+  nome: Edson da Costa Bortoni
+  ordem: 2
+  periodo: 2006 a 2007
+
+- id: maurilio-pereira-coutinho
+  nome: Maurílio Pereira Coutinho
+  ordem: 3
+  periodo: 2008 a 2016
+
+- id: thiago-cle-de-oliveira
+  nome: Thiago Clé de Oliveira
+  ordem: 4
+  periodo: Desde julho de 2016
+  atual: true
+  email: thiagocle@unifei.edu.br

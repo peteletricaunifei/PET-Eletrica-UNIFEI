@@ -1,0 +1,178 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import FrenteTag from './FrenteTag.astro';
+import Seta from './Seta.astro';
+import { url } from '../lib/url';
+
+interface Props {
+  projetos: CollectionEntry<'projetos'>[];
+  compacto?: boolean;
+}
+
+const { projetos, compacto = false } = Astro.props;
+---
+
+<ol class:list={['lista', { 'lista--compacta': compacto }]}>
+  {
+    projetos.map((p) => (
+      <li class="item" data-frentes={p.data.frentes.join(' ')}>
+        <a href={url(`/projetos/${p.id}`)} class="item__link">
+          {!compacto && (
+            <div class:list={['item__foto', 'foto', { 'item__foto--vazia': !p.data.imagem }]}>
+              {p.data.imagem ? (
+                <Image src={p.data.imagem} alt="" widths={[240, 480]} sizes="11rem" />
+              ) : (
+                <span class="item__horas-grande" aria-hidden="true">
+                  {p.data.cargaHoraria ?? p.data.ano}
+                  <small>{p.data.cargaHoraria ? 'horas' : ''}</small>
+                </span>
+              )}
+            </div>
+          )}
+          <div class="item__corpo">
+            <p class="item__meta">
+              {p.data.frentes.map((f) => (
+                <FrenteTag frente={f} />
+              ))}
+              {p.data.cargaHoraria && <span class="item__horas">{p.data.cargaHoraria} h</span>}
+              {p.data.situacao === 'anterior' && <span class="item__horas">{p.data.ano}</span>}
+            </p>
+            <h3 class="item__titulo">{p.data.titulo}</h3>
+            <p class="item__resumo">{p.data.resumo}</p>
+          </div>
+          <span class="item__seta" aria-hidden="true">
+            <Seta />
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--ink);
+  }
+
+  .item {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .item__link {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr) 2rem;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    align-items: start;
+    padding-block: var(--sp-6);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .lista--compacta .item__link {
+    grid-template-columns: minmax(0, 1fr) 2rem;
+    padding-block: var(--sp-5);
+  }
+
+  .item__foto {
+    aspect-ratio: 4 / 3;
+  }
+
+  .item__foto--vazia {
+    display: flex;
+    align-items: flex-end;
+    padding: var(--sp-3) var(--sp-4);
+    background: var(--paper-2);
+  }
+
+  .item__horas-grande {
+    font-family: var(--serif);
+    font-size: var(--fs-xl);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--ink-2);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .item__horas-grande small {
+    display: block;
+    margin-top: 0.3rem;
+    font-family: var(--sans);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 1rem;
+    margin: 0 0 var(--sp-3);
+  }
+
+  .item__horas {
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .item__titulo {
+    margin-bottom: var(--sp-2);
+    transition: color 0.2s;
+  }
+
+  .lista--compacta .item__titulo {
+    font-size: var(--fs-md);
+  }
+
+  .item__link:hover .item__titulo {
+    text-decoration: underline;
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+
+  .item__resumo {
+    color: var(--ink-2);
+    max-width: 62ch;
+    margin: 0;
+  }
+
+  .lista--compacta .item__resumo {
+    font-size: var(--fs-sm);
+  }
+
+  .item__seta {
+    align-self: center;
+    color: var(--ink-3);
+    transition: transform 0.35s var(--ease), color 0.2s;
+  }
+
+  .item__seta :global(svg) {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  .item__link:hover .item__seta {
+    color: var(--ink);
+    transform: translateX(5px);
+  }
+
+  @media (max-width: 44rem) {
+    .item__link {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--sp-4);
+    }
+    .item__foto {
+      max-width: 22rem;
+    }
+    .item__foto--vazia,
+    .item__seta {
+      display: none;
+    }
+  }
+</style>

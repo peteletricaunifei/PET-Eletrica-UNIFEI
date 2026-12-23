@@ -1,0 +1,88 @@
+---
+// Lab Virtual: o simulador é um HTML completo (src/lab/lab-virtual.html), entregue como está.
+// O cabeçalho e as cores do PET são aplicados aqui, então basta trocar aquele arquivo para atualizar o lab.
+import { getImage } from 'astro:assets';
+import lab from '../lab/lab-virtual.html?raw';
+import logo from '../assets/logo-branca.webp';
+import archivo from '@fontsource-variable/archivo/wdth.css?url';
+import sourceSerif from '@fontsource-variable/source-serif-4/opsz.css?url';
+import { url } from '../lib/url';
+
+export const partial = true;
+
+const marca = await getImage({ src: logo, width: 240 });
+
+const estilo = `
+<link rel="stylesheet" href="${archivo}">
+<link rel="stylesheet" href="${sourceSerif}">
+<style>
+/* Tema do site no lugar das cores do lab (o tema claro também desliga o modo escuro dele) */
+:root[data-theme="light"]{color-scheme:light;--bg:#f6f6f9;--surface:#ffffff;--ink:#14122e;--muted:#4f4e66;--line:#cfd0da;--accent:#181547;--accent-soft:#ffcb11}
+:root[data-theme="light"] .pnav button[aria-pressed="true"]{color:#181547;border-color:#181547}
+.top h1{color:#181547}
+.meter{border-left-color:#ffcb11}
+.scr{background:#100e33}
+.scr [stroke="#0c1512"]{stroke:#100e33}
+.scr [fill="#0c1512"]{fill:#100e33}
+.scr [stroke="#24423a"],.scr [stroke="#1f3a33"]{stroke:#35316f}
+.scr [fill="#7fa89b"]{fill:#c9c8e3}
+.pet-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:12px 20px;background:#181547;color:#fbfbfe;border-bottom:4px solid #ffcb11;font-family:'Archivo Variable',system-ui,'Segoe UI',sans-serif}
+.pet-topo a{color:inherit;text-decoration:none}
+.pet-topo a:focus-visible{outline:3px solid #ffcb11;outline-offset:3px}
+.pet-marca{display:flex;align-items:center;gap:16px;min-width:0}
+.pet-marca img{display:block;width:96px;height:auto}
+.pet-marca span{display:flex;flex-direction:column;padding-left:16px;border-left:1px solid rgb(251 251 254 / .28);line-height:1.25}
+.pet-marca strong{font-family:'Source Serif 4 Variable',Georgia,serif;font-size:21px;font-weight:600}
+.pet-marca small{font-size:12.5px;color:#c9c8e3}
+.pet-menu{display:flex;align-items:center;gap:8px 26px;font-size:14.5px;font-weight:500}
+.pet-menu a{display:inline-flex;align-items:center;min-height:44px}
+.pet-menu a:not(.pet-voltar):hover{color:#ffcb11}
+.pet-topo .pet-voltar{padding:0 22px;border-radius:999px;background:#ffcb11;color:#181547;font-weight:700}
+.pet-topo .pet-voltar:hover{background:#ffd84a}
+@media (max-width:46rem){
+  .pet-topo{padding:10px 14px;gap:8px}
+  .pet-menu a:not(.pet-voltar){display:none}
+  .pet-marca{gap:10px}
+  .pet-marca img{width:72px}
+  .pet-marca span{padding-left:10px}
+  .pet-marca strong{font-size:18px}
+  .pet-marca small{display:none}
+  .pet-topo .pet-voltar{padding:0 16px;font-size:13.5px}
+}
+</style>
+`;
+
+const topo = `
+<div class="pet-topo">
+  <a class="pet-marca" href="${url('/')}" aria-label="PET Elétrica UNIFEI, página inicial">
+    <img src="${marca.src}" alt="" width="480" height="295">
+    <span><strong>Lab Virtual</strong><small>PET Elétrica UNIFEI</small></span>
+  </a>
+  <nav class="pet-menu" aria-label="Site do PET Elétrica">
+    <a href="${url('/projetos')}">Projetos</a>
+    <a href="${url('/eventos')}">Eventos</a>
+    <a href="${url('/materiais')}">Materiais</a>
+    <a class="pet-voltar" href="${url('/')}">Voltar ao site</a>
+  </nav>
+</div>
+<script>
+// "Voltar ao site": quem veio de uma página do site volta pelo histórico, e o navegador devolve o ponto de rolagem.
+// Quem abriu o lab direto (link, nova aba) segue o link normal para a página inicial.
+document.querySelector('.pet-voltar').addEventListener('click', function (e) {
+  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  if (history.length > 1 && document.referrer.indexOf(location.origin + '/') === 0) {
+    e.preventDefault();
+    history.back();
+  }
+});
+</script>
+`;
+
+const corpo = /<body[^>]*>/;
+if (!corpo.test(lab) || !lab.includes('</head>')) {
+  throw new Error('src/lab/lab-virtual.html precisa ter </head> e <body> para receber o cabeçalho do PET.');
+}
+const pagina = lab.replace(/<html\b/, '<html data-theme="light"').replace('</head>', () => `${estilo}</head>`).replace(corpo, (tag) => tag + topo);
+---
+
+<Fragment set:html={pagina} />

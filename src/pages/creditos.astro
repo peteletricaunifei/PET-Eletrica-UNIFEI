@@ -1,0 +1,78 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+
+const creditos = await getCollection('creditos');
+---
+
+<Base titulo="Créditos das fotos" descricao="Autoria e licença das fotografias usadas no site do PET Elétrica UNIFEI.">
+  <Cabecalho
+    titulo="Créditos das fotos"
+    intro="As fotos de 2026 são do acervo do PET Elétrica. As demais têm licença livre, vêm do Wikimedia Commons e serão trocadas por fotos do próprio grupo."
+  />
+
+  <section class="section">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo">Fotografias</h2>
+      <ul class="creditos">
+        {
+          creditos.map((c) => (
+            <li>
+              <a href={c.data.fonte} rel="noopener" class="creditos__foto">
+                {c.data.descricao}
+              </a>
+              <span class="creditos__autor">{c.data.autor}</span>
+              <a href={c.data.licencaUrl} rel="noopener license" class="creditos__licenca">
+                {c.data.licenca}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .creditos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .creditos li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    gap: var(--sp-2) var(--sp-5);
+    align-items: baseline;
+    padding-block: var(--sp-4);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-sm);
+  }
+
+  .creditos li:first-child {
+    padding-top: 0;
+  }
+
+  @media (max-width: 44rem) {
+    .creditos li {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .creditos__foto {
+    font-family: var(--serif);
+    font-size: var(--fs-md);
+  }
+
+  .creditos__autor {
+    color: var(--ink-2);
+  }
+
+  .creditos__licenca {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+</style>

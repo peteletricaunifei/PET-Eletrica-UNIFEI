@@ -1,0 +1,121 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import Seta from '../components/Seta.astro';
+import LabVirtual from '../components/LabVirtual.astro';
+import { CONTATO } from '../config';
+import { url } from '../lib/url';
+
+const materiais = (await getCollection('materiais')).sort((a, b) => a.data.disciplina.localeCompare(b.data.disciplina));
+const youtube = CONTATO.redes.find((r) => r.nome === 'YouTube');
+const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios', outro: 'Link' } as const;
+---
+
+<Base titulo="Materiais de estudo" descricao="Videoaulas, listas e apostilas do Grupo de Estudos do PET Elétrica UNIFEI, organizadas por disciplina.">
+  <Cabecalho
+    titulo="Materiais de estudo"
+    intro="Videoaulas, listas resolvidas e apostilas produzidas pelo Grupo de Estudos do PET, organizadas por disciplina. Tudo gratuito."
+  />
+
+  <section class="section" id="lab-virtual">
+    <div class="wrap">
+      <LabVirtual />
+    </div>
+  </section>
+
+  {
+    materiais.map((m) => (
+      <section class="section">
+        <div class="wrap trilho">
+          <div class="trilho__lado">
+            <h2 class="trilho__titulo">{m.data.disciplina}</h2>
+            {m.data.descricao && <p class="trilho__nota">{m.data.descricao}</p>}
+          </div>
+          <ul class="links">
+            {m.data.links.map((l) => (
+              <li>
+                <a href={l.url.startsWith('/') ? url(l.url) : l.url} rel={l.url.startsWith('http') ? 'noopener' : undefined}>
+                  <span class="links__titulo">{l.titulo}</span>
+                  <span class="links__tipo">{rotuloTipo[l.tipo]}</span>
+                  <Seta />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section section--papel">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo">Precisa de ajuda?</h2>
+      <p class="lead ajuda">
+        O <a href={url('/projetos/grupo-de-estudos')}>Grupo de Estudos</a> atende alunos de Engenharia Elétrica e
+        Eletrônica na sala do PET, nos laboratórios e pelo WhatsApp.
+        {youtube && (
+          <>
+            {' '}Novas videoaulas saem no <a href={youtube.url} rel="noopener">canal do PET no YouTube</a>.
+          </>
+        )}
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .links a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 1.4rem;
+    gap: var(--sp-5);
+    align-items: baseline;
+    padding-bottom: var(--sp-4);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .links li + li a {
+    padding-top: var(--sp-4);
+  }
+
+  .links__titulo {
+    font-family: var(--serif);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+  }
+
+  .links a:hover .links__titulo {
+    text-decoration: underline;
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 2px;
+  }
+
+  .links__tipo {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .links :global(svg) {
+    width: 1.2rem;
+    height: 1.2rem;
+    color: var(--ink-3);
+    transition: transform 0.35s var(--ease);
+  }
+
+  .links a:hover :global(svg) {
+    transform: translateX(4px);
+    color: var(--ink);
+  }
+
+  .ajuda {
+    margin: 0;
+  }
+</style>

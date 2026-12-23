@@ -1,0 +1,218 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import Raio from '../components/Raio.astro';
+import { CONTATO, SITE } from '../config';
+
+const marcos = (await getCollection('linhaDoTempo')).sort((a, b) => a.data.ano - b.data.ano);
+const tutores = (await getCollection('tutores')).sort((a, b) => a.data.ordem - b.data.ordem);
+
+const rotuloTipo: Record<string, string> = {
+  fundacao: 'Fundação',
+  tutoria: 'Tutoria',
+  marco: 'Marco do grupo',
+  projeto: 'Projeto',
+  programa: 'Programa PET nacional',
+};
+const ordinal = ['', 'Primeiro tutor', 'Segundo tutor', 'Terceiro tutor', 'Quarto tutor', 'Quinto tutor'];
+---
+
+<Base titulo="História" descricao={`A trajetória do PET Elétrica UNIFEI desde ${SITE.anoFundacao}: fundação, tutores e marcos do grupo.`}>
+  <Cabecalho
+    atual="História"
+    titulo={`Desde ${SITE.anoFundacao}`}
+    intro="O primeiro grupo PET da UNIFEI passou por quatro tutores e por gerações de alunos. Estes são os principais momentos dessa trajetória."
+  />
+
+  <section class="section" aria-labelledby="tutores-titulo">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="tutores-titulo">Quatro tutores</h2>
+      <ol class="tutores">
+        {
+          tutores.map((t) => (
+            <li class:list={{ atual: t.data.atual }}>
+              <span class="tutores__ordem">{ordinal[t.data.ordem] ?? `${t.data.ordem}º tutor`}</span>
+              <span class="tutores__nome">{t.data.nome}</span>
+              <span class="tutores__periodo">{t.data.periodo}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="cronologia">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="cronologia">Cronologia</h2>
+      <ol class="cronologia">
+        {
+          marcos.map((m) => (
+            <li class:list={['marco', `marco--${m.data.tipo}`]}>
+              <p class="marco__ano">
+                {m.data.ano}
+                {m.data.mes && <span>{m.data.mes}</span>}
+              </p>
+              <div>
+                <p class="marco__tipo">
+                  {m.data.tipo === 'fundacao' && <Raio />}
+                  {rotuloTipo[m.data.tipo]}
+                </p>
+                <h3 class="marco__titulo">{m.data.titulo}</h3>
+                <p class="marco__texto">{m.data.texto}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--papel">
+    <div class="wrap convite">
+      <h2>Você faz parte desta história?</h2>
+      <p class="lead">
+        Se você é egresso do PET Elétrica e tem fotos, documentos ou lembranças do grupo, escreva para{' '}
+        <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tutores {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tutores li {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr) auto;
+    gap: var(--sp-2) var(--sp-6);
+    align-items: baseline;
+    padding-block: var(--sp-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tutores li:first-child {
+    padding-top: 0;
+  }
+
+  @media (max-width: 40rem) {
+    .tutores li {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+
+  .tutores__ordem,
+  .tutores__periodo {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .tutores__nome {
+    font-family: var(--serif);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .tutores li.atual .tutores__nome {
+    text-decoration: underline;
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.2em;
+  }
+
+  .tutores li.atual .tutores__periodo {
+    color: var(--ink);
+  }
+
+  .cronologia {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .marco {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--sp-2) var(--sp-6);
+    padding-block: var(--sp-6);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .marco:first-child {
+    padding-top: 0;
+  }
+
+  @media (max-width: 40rem) {
+    .marco {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .marco__ano {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: var(--fs-xl);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums;
+  }
+
+  .marco__ano span {
+    display: block;
+    margin-top: 0.4rem;
+    font-family: var(--sans);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--ink-3);
+  }
+
+  .marco--programa .marco__ano {
+    color: var(--ink-3);
+  }
+
+  .marco__tipo {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.35rem;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .marco__tipo :global(.raio) {
+    width: 0.6rem;
+  }
+
+  .marco__titulo {
+    font-size: var(--fs-lg);
+    margin-bottom: var(--sp-2);
+  }
+
+  .marco--fundacao .marco__titulo {
+    font-size: var(--fs-xl);
+  }
+
+  .marco__texto {
+    margin: 0;
+    color: var(--ink-2);
+    max-width: 58ch;
+  }
+
+  .convite h2 {
+    font-size: var(--fs-xl);
+  }
+
+  .convite .lead {
+    margin: 0;
+  }
+</style>

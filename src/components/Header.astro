@@ -1,0 +1,604 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.webp';
+import { CONTATO, MENU, MENU_DESTAQUE, PROCESSO_SELETIVO } from '../config';
+import { url } from '../lib/url';
+import Seta from './Seta.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const atual = Astro.url.pathname.replace(base, '').replace(/\/$/, '') || '/';
+const ativo = (href: string) => atual === href || atual.startsWith(href + '/');
+const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
+---
+
+<div class="instituicao">
+  <div class="wrap instituicao__inner">
+    <a href="https://unifei.edu.br/" rel="noopener">Universidade Federal de Itajubá</a>
+    <span class="instituicao__dir">
+      {instagram && <a href={instagram.url} rel="noopener">Instagram</a>}
+      <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>
+    </span>
+  </div>
+</div>
+
+{
+  PROCESSO_SELETIVO.aberto && (
+    <div class="aviso">
+      <div class="wrap aviso__inner">
+        <p>
+          <strong>Processo seletivo aberto.</strong> Inscrições: {PROCESSO_SELETIVO.inscricoes}.
+        </p>
+        <a href={url('/processo-seletivo')} class="link-seta">
+          Ver como participar
+          <Seta />
+        </a>
+      </div>
+    </div>
+  )
+}
+
+<div class="sentinela" aria-hidden="true"></div>
+<header class="topo">
+  <div class="wrap topo__inner">
+    <a href={url('/')} class="marca" aria-label="PET Elétrica UNIFEI, página inicial">
+      <Image src={logo} alt="" width={420} height={263} loading="eager" class="marca__logo" />
+      <span class="marca__assinatura" aria-hidden="true">
+        <span>Programa de Educação Tutorial</span>
+        <span>Engenharia Elétrica, UNIFEI</span>
+        <em>desde 1992</em>
+      </span>
+    </a>
+
+    <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu-principal">
+      <span class="menu-botao__icone" aria-hidden="true"></span>
+      <span class="menu-botao__texto">Menu</span>
+    </button>
+
+    <nav id="menu-principal" class="menu" aria-label="Menu principal">
+      <ul>
+        {
+          MENU.map((item, i) =>
+            item.filhos ? (
+              <li class="sub">
+                <button
+                  type="button"
+                  class="sub__botao"
+                  aria-expanded="false"
+                  aria-controls={`submenu-${i}`}
+                  data-ativo={item.filhos.some((f) => ativo(f.href)) ? '' : undefined}
+                >
+                  {item.titulo}
+                  <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+                </button>
+                <ul class="sub__lista" id={`submenu-${i}`}>
+                  {item.filhos.map((f) => (
+                    <li>
+                      <a href={url(f.href)} aria-current={ativo(f.href) ? 'page' : undefined}>
+                        {f.titulo}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ) : (
+              <li>
+                <a href={url(item.href)} aria-current={ativo(item.href) ? 'page' : undefined}>
+                  {item.titulo}
+                </a>
+              </li>
+            ),
+          )
+        }
+        <li class="menu__destaque">
+          <a
+            class="btn btn--accent"
+            href={url(MENU_DESTAQUE.href)}
+            aria-current={ativo(MENU_DESTAQUE.href) ? 'page' : undefined}
+          >
+            {MENU_DESTAQUE.titulo}
+            <Seta />
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  // Altura do topo (faixa institucional + aviso + logo e menu), usada pelo hero da página inicial
+  (function () {
+    var medir = function () {
+      var topo = document.querySelector('.topo');
+      if (!topo || topo.classList.contains('compacto')) return;
+      var h = 0;
+      document.querySelectorAll('.instituicao, .aviso, .topo').forEach(function (e) {
+        h += e.offsetHeight;
+      });
+      document.documentElement.style.setProperty('--topo-h', h + 'px');
+    };
+    medir();
+    window.addEventListener('resize', medir);
+  })();
+</script>
+
+<script>
+  // Logo grande no topo da página, compacta ao rolar
+  const topo = document.querySelector<HTMLElement>('.topo');
+  const sentinela = document.querySelector('.sentinela');
+  if (topo && sentinela && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => topo.classList.toggle('compacto', !e.isIntersecting)).observe(sentinela);
+  }
+
+  // Menu do celular
+  const botao = document.querySelector<HTMLButtonElement>('.menu-botao');
+  const menu = document.getElementById('menu-principal');
+  if (botao && menu) {
+    const definir = (aberto: boolean) => {
+      botao.setAttribute('aria-expanded', String(aberto));
+      menu.classList.toggle('aberto', aberto);
+      document.documentElement.classList.toggle('menu-aberto', aberto);
+      const texto = botao.querySelector('.menu-botao__texto');
+      if (texto) texto.textContent = aberto ? 'Fechar' : 'Menu';
+    };
+    botao.addEventListener('click', () => definir(botao.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('aberto')) {
+        definir(false);
+        botao.focus();
+      }
+    });
+    window.matchMedia('(min-width: 74.01rem)').addEventListener('change', (e) => e.matches && definir(false));
+  }
+
+  // Submenus (Sobre ▾): abre no clique e no teclado; fecha com Esc ou clique fora
+  const subs = [...document.querySelectorAll<HTMLButtonElement>('.sub__botao')];
+  const fecharSubs = (exceto?: HTMLButtonElement) =>
+    subs.forEach((b) => b !== exceto && b.setAttribute('aria-expanded', 'false'));
+  subs.forEach((b) => {
+    b.addEventListener('click', () => {
+      const abrir = b.getAttribute('aria-expanded') !== 'true';
+      fecharSubs(b);
+      b.setAttribute('aria-expanded', String(abrir));
+    });
+    b.parentElement?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && b.getAttribute('aria-expanded') === 'true') {
+        e.stopPropagation();
+        b.setAttribute('aria-expanded', 'false');
+        b.focus();
+      }
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('.sub')) fecharSubs();
+  });
+</script>
+
+<style>
+  /* ---------- Faixa institucional ---------- */
+  .instituicao {
+    background: var(--navy);
+    color: var(--on-navy-2);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.01em;
+  }
+
+  .instituicao__inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--sp-4);
+    min-height: 2.4rem;
+  }
+
+  .instituicao__dir {
+    display: flex;
+    gap: var(--sp-5);
+  }
+
+  .instituicao a {
+    color: var(--on-navy);
+    text-decoration: none;
+    padding-block: 0.55rem;
+  }
+
+  .instituicao a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 40rem) {
+    .instituicao__dir {
+      display: none;
+    }
+  }
+
+  .aviso {
+    background: var(--yellow);
+    color: var(--on-yellow);
+    font-size: var(--fs-sm);
+  }
+
+  .aviso__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2) var(--sp-5);
+    padding-block: 0.7rem;
+  }
+
+  .aviso p {
+    margin: 0;
+  }
+
+  /* ---------- Topo ---------- */
+  .sentinela {
+    height: 1px;
+    margin-bottom: -1px;
+  }
+
+  .topo {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--paper);
+    view-transition-name: topo;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s var(--ease);
+  }
+
+  .topo.compacto {
+    border-bottom-color: var(--line);
+  }
+
+  .topo__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-6);
+  }
+
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-5);
+    text-decoration: none;
+    flex-shrink: 0;
+    padding-block: 1.1rem;
+  }
+
+  .marca__logo {
+    width: 132px;
+    height: auto;
+  }
+
+  .marca__assinatura {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    padding-left: var(--sp-5);
+    border-left: 1px solid var(--line-2);
+    font-size: var(--fs-xs);
+    line-height: 1.35;
+    color: var(--ink-2);
+    transition: opacity 0.3s var(--ease);
+  }
+
+  .marca__assinatura span:first-child {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .marca__assinatura em {
+    font-size: 0.9375rem;
+    color: var(--ink-2);
+  }
+
+  .topo.compacto .marca {
+    padding-block: 0.6rem;
+  }
+
+  .topo.compacto .marca__logo {
+    width: 100px;
+  }
+
+  @media (max-width: 84rem) {
+    .marca__assinatura {
+      display: none;
+    }
+  }
+
+  .topo.compacto .marca__assinatura {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ---------- Menu ---------- */
+  .menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+  }
+
+  .menu a,
+  .sub__botao {
+    position: relative;
+    display: block;
+    padding: 0.55rem 0.75rem;
+    font-size: var(--fs-sm);
+    font-weight: 550;
+    color: var(--ink-2);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+
+  .menu a::after,
+  .sub__botao::after {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.2rem;
+    height: 2px;
+    background: var(--yellow);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease);
+  }
+
+  .menu a:hover,
+  .sub__botao:hover {
+    color: var(--ink);
+  }
+
+  .menu a:hover::after,
+  .menu a[aria-current='page']::after,
+  .sub__botao[data-ativo]::after {
+    transform: scaleX(1);
+  }
+
+  .menu a[aria-current='page'],
+  .sub__botao[data-ativo] {
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  /* ---------- Submenu ---------- */
+  .sub {
+    position: relative;
+  }
+
+  .sub__botao {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--sans);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .sub__botao svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    transition: transform 0.3s var(--ease);
+  }
+
+  .sub__botao[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+
+  .menu .sub__lista {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
+    display: none;
+    min-width: 13rem;
+    padding: var(--sp-2) 0;
+    background: var(--paper);
+    border-top: 2px solid var(--yellow);
+    box-shadow: 0 18px 40px -18px var(--sombra);
+  }
+
+  .sub__botao[aria-expanded='true'] + .sub__lista {
+    display: block;
+  }
+
+  @media (hover: hover) and (min-width: 74.01rem) {
+    .sub:hover .sub__lista {
+      display: block;
+    }
+  }
+
+  .menu .sub__lista a {
+    padding: 0.6rem 1.1rem;
+  }
+
+  .menu .sub__lista a::after {
+    display: none;
+  }
+
+  .menu .sub__lista a:hover,
+  .menu .sub__lista a[aria-current='page'] {
+    border-radius: var(--radius);
+    background: var(--paper-2);
+  }
+
+  /* ---------- Botão de destaque ---------- */
+  .menu__destaque {
+    flex-shrink: 0;
+    margin-left: var(--sp-4);
+  }
+
+  .menu__destaque a {
+    white-space: nowrap;
+  }
+
+  .menu .menu__destaque a {
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    min-height: 44px;
+    padding: 0.55rem 1.1rem;
+    color: var(--on-yellow);
+    font-weight: 650;
+  }
+
+  .menu .menu__destaque a::after {
+    display: none;
+  }
+
+  .menu-botao {
+    display: none;
+  }
+
+  @media (max-width: 74rem) {
+    .marca {
+      padding-block: 0.8rem;
+    }
+
+    .marca__logo {
+      width: 104px;
+    }
+
+    .topo.compacto .marca__logo {
+      width: 88px;
+    }
+
+    .menu-botao {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-height: 44px;
+      padding: 0.5rem 0.9rem;
+      font-weight: 650;
+      font-size: var(--fs-sm);
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--ink);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .menu-botao__icone,
+    .menu-botao__icone::before,
+    .menu-botao__icone::after {
+      display: block;
+      width: 18px;
+      height: 1.5px;
+      background: currentColor;
+      position: relative;
+      transition: transform 0.3s var(--ease), background-color 0.2s;
+    }
+
+    .menu-botao__icone::before,
+    .menu-botao__icone::after {
+      content: '';
+      position: absolute;
+    }
+
+    .menu-botao__icone::before { top: -6px; }
+    .menu-botao__icone::after { top: 6px; }
+    .menu-botao[aria-expanded='true'] .menu-botao__icone { background: transparent; }
+    .menu-botao[aria-expanded='true'] .menu-botao__icone::before { transform: translateY(6px) rotate(45deg); }
+    .menu-botao[aria-expanded='true'] .menu-botao__icone::after { transform: translateY(-6px) rotate(-45deg); }
+
+    .menu {
+      display: none;
+      position: absolute;
+      inset: 100% 0 auto;
+      height: calc(100dvh - 100%);
+      overflow-y: auto;
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+    }
+
+    .menu.aberto {
+      display: block;
+    }
+
+    .menu ul {
+      flex-direction: column;
+      align-items: stretch;
+      width: min(100% - 2 * var(--gutter), var(--max));
+      margin-inline: auto;
+      padding-block: var(--sp-4) var(--sp-7);
+    }
+
+    .menu a,
+    .sub__botao {
+      width: 100%;
+      padding: 0.9rem 0;
+      font-family: var(--serif);
+      font-size: var(--fs-xl);
+      font-weight: 500;
+      color: var(--ink);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .menu a::after,
+    .sub__botao::after,
+    .sub__botao svg {
+      display: none;
+    }
+
+    /* No celular, o submenu fica sempre aberto, como um grupo */
+    .sub__botao {
+      cursor: default;
+      color: var(--ink-3);
+      font-size: var(--fs-md);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .menu .sub__lista {
+      position: static;
+      display: block;
+      width: auto;
+      margin: 0;
+      padding: 0 0 0 var(--sp-5);
+      border: 0;
+      box-shadow: none;
+      background: none;
+    }
+
+    .menu .sub__lista a {
+      padding: 0.9rem 0;
+    }
+
+    .menu .sub__lista a:hover,
+    .menu .sub__lista a[aria-current='page'] {
+      background: none;
+    }
+
+    .menu__destaque {
+      margin: var(--sp-6) 0 0;
+    }
+
+    .menu .menu__destaque a {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      min-height: 56px;
+      padding: 0.9rem 1.2rem;
+      font-family: var(--sans);
+      font-size: var(--fs-md);
+      border-bottom: 0;
+      text-decoration: none;
+    }
+
+    .menu a[aria-current='page'] {
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: var(--yellow);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  :global(html.menu-aberto) {
+    overflow: hidden;
+  }
+</style>

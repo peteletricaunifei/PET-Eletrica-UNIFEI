@@ -1,0 +1,9 @@
+---
+import { FRENTES, type Frente } from '../config';
+interface Props {
+  frente: Frente;
+}
+const { frente } = Astro.props;
+---
+
+<span class={`frente frente--${frente}`}>{FRENTES[frente].nome}</span>

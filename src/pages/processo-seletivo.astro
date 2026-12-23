@@ -1,0 +1,337 @@
+---
+import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import Seta from '../components/Seta.astro';
+import { CONTATO, PROCESSO_SELETIVO as PS } from '../config';
+import { url } from '../lib/url';
+
+const etapas = [
+  {
+    n: 1,
+    nome: 'Desempenho acadêmico',
+    peso: 10,
+    tipo: 'Classificatória',
+    texto: 'Conta as reprovações do semestre anterior: nenhuma vale 10 pontos; uma, 7; duas, 4; três, 2; quatro ou mais, 0.',
+  },
+  {
+    n: 2,
+    nome: 'Dinâmica e proposta de trabalho',
+    peso: 20,
+    tipo: 'Eliminatória, nota mínima 6',
+    texto: 'Em grupo, os candidatos propõem melhorias para as atividades do PET, ou atividades novas, e apresentam em até 15 minutos.',
+  },
+  {
+    n: 3,
+    nome: 'Trainee',
+    peso: 70,
+    tipo: 'Eliminatória, nota mínima 6',
+    texto: 'Durante cerca de três semanas, os candidatos passam uma semana em cada atividade do grupo, como se já fossem PETianos.',
+  },
+];
+const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
+---
+
+<Base
+  titulo="Processo seletivo"
+  descricao="Como entrar no PET Elétrica UNIFEI: quem pode participar, requisitos, etapas da seleção, bolsa e certificado."
+>
+  <Cabecalho
+    atual="Processo seletivo"
+    titulo="Como entrar no PET"
+    intro="A seleção abre quando há vagas, por edital da Pró-Reitoria de Graduação, para alunos de Engenharia Elétrica e Engenharia Eletrônica do campus Itajubá."
+  >
+    <p class:list={['status', { 'status--aberto': PS.aberto }]}>
+      <span class="status__ponto" aria-hidden="true"></span>
+      {PS.aberto ? `Inscrições abertas: ${PS.inscricoes}` : 'Nenhuma seleção aberta no momento'}
+    </p>
+  </Cabecalho>
+
+  {
+    PS.aberto ? (
+      <section class="section">
+        <div class="wrap trilho">
+          <h2 class="trilho__titulo">Inscrições abertas</h2>
+          <div>
+            <p class="lead">
+              {PS.edital}. Inscrições de {PS.inscricoes}. {PS.vagas}.
+            </p>
+            <div class="btn-row">
+              <a class="btn btn--primary" href={PS.linkInscricao}>
+                Fazer inscrição
+                <Seta />
+              </a>
+              <a class="btn btn--secondary" href={PS.linkEdital}>
+                Ler o edital
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    ) : (
+      <section class="section">
+        <div class="wrap trilho">
+          <h2 class="trilho__titulo">Próximo edital</h2>
+          <p class="lead aviso">
+            Os editais saem no site da UNIFEI, no menu "Oportunidades"
+            {instagram && (
+              <>
+                , e são divulgados no{' '}
+                <a href={instagram.url} rel="noopener">
+                  Instagram do PET
+                </a>
+              </>
+            )}
+            . As regras abaixo são as do último edital, {PS.edital}.
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="quem">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="quem">Quem pode participar</h2>
+      <ul class="requisitos">
+        <li>Alunos de graduação em Engenharia Elétrica ou Engenharia Eletrônica da UNIFEI, campus Itajubá.</li>
+        <li>Com média de conclusão (MC) igual ou maior que 6.</li>
+        <li>Com 20 horas por semana disponíveis para o PET.</li>
+        <li>Que não estejam cumprindo medida disciplinar.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--papel" aria-labelledby="etapas">
+    <div class="wrap trilho">
+      <div class="trilho__lado">
+        <h2 class="trilho__titulo" id="etapas">As três etapas</h2>
+        <p class="trilho__nota">A nota final soma as etapas, cada uma com o seu peso.</p>
+      </div>
+      <div>
+        <ol class="etapas">
+          {
+            etapas.map((e) => (
+              <li>
+                <p class="etapas__peso">
+                  Etapa {e.n} <span>·</span> peso {e.peso}%
+                </p>
+                <h3>{e.nome}</h3>
+                <p class="etapas__tipo">{e.tipo}</p>
+                <p class="etapas__texto">{e.texto}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="formula">
+          <em>Nota final</em> = 0,1 × Etapa 1 + 0,2 × Etapa 2 + 0,7 × Etapa 3
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="oferece">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="oferece">O que o PET oferece</h2>
+      <dl class="beneficios">
+        <div>
+          <dt>Bolsa</dt>
+          <dd>R$ 700 por mês para os 12 bolsistas.</dd>
+        </div>
+        <div>
+          <dt>Vagas de não bolsista</dt>
+          <dd>Mesmos direitos e deveres; os não bolsistas assumem as vagas de bolsista que surgirem, na ordem de classificação.</dd>
+        </div>
+        <div>
+          <dt>Certificado</dt>
+          <dd>Depois de dois anos no grupo, igual para bolsistas e não bolsistas.</dd>
+        </div>
+        <div>
+          <dt>Declaração</dt>
+          <dd>Para quem ficar menos tempo; vale como horas complementares ou de extensão.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="espera">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="espera">O que se espera de um PETiano</h2>
+      <div class="prose">
+        <ul>
+          <li>Participar das atividades de ensino, pesquisa e extensão do grupo.</li>
+          <li>Dedicar pelo menos 20 horas por semana ao PET.</li>
+          <li>Manter um bom rendimento no curso.</li>
+          <li>Publicar ou apresentar pelo menos um trabalho acadêmico por ano, sozinho ou em grupo.</li>
+          <li>Ajudar na formação dos colegas, especialmente dos calouros.</li>
+        </ul>
+        <p>
+          Quer conhecer o grupo antes de se inscrever? Veja os <a href={url('/projetos')}>projetos em andamento</a> ou
+          escreva para <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .status__ponto {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--ink-3);
+  }
+
+  .status--aberto {
+    color: var(--ink);
+  }
+
+  .status--aberto .status__ponto {
+    background: var(--extensao);
+    box-shadow: 0 0 0 4px var(--halo-extensao);
+  }
+
+  .aviso {
+    margin: 0;
+  }
+
+  .requisitos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .requisitos li {
+    position: relative;
+    padding: var(--sp-4) 0 var(--sp-4) 2rem;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--serif);
+    font-size: var(--fs-md);
+    line-height: 1.4;
+  }
+
+  .requisitos li:first-child {
+    padding-top: 0;
+  }
+
+  .requisitos li::before {
+    content: '';
+    position: absolute;
+    left: 0.1rem;
+    top: calc(var(--sp-4) + 0.45em);
+    width: 0.75rem;
+    height: 0.4rem;
+    border-left: 1.5px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+    transform: rotate(-45deg);
+  }
+
+  .requisitos li:first-child::before {
+    top: 0.45em;
+  }
+
+  .etapas {
+    list-style: none;
+    margin: 0 0 var(--sp-6);
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-6);
+  }
+
+  @media (max-width: 60rem) {
+    .etapas {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .etapas li {
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--ink);
+  }
+
+  .etapas__peso {
+    margin: 0 0 var(--sp-3);
+    font-size: var(--fs-xs);
+    font-weight: 650;
+    color: var(--ink-3);
+  }
+
+  .etapas__peso span {
+    margin-inline: 0.2rem;
+  }
+
+  .etapas h3 {
+    font-size: var(--fs-lg);
+    margin-bottom: var(--sp-2);
+  }
+
+  .etapas__tipo {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink-2);
+    margin-bottom: var(--sp-3);
+  }
+
+  .etapas__texto {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  .formula {
+    margin: 0;
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--line-2);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+  }
+
+  .formula em {
+    color: var(--ink);
+  }
+
+  .beneficios {
+    margin: 0;
+  }
+
+  .beneficios div {
+    display: grid;
+    grid-template-columns: minmax(10rem, 0.6fr) minmax(0, 1.4fr);
+    gap: var(--sp-2) var(--sp-6);
+    align-items: baseline;
+    padding-block: var(--sp-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .beneficios div:first-child {
+    padding-top: 0;
+  }
+
+  @media (max-width: 40rem) {
+    .beneficios div {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .beneficios dt {
+    font-family: var(--serif);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .beneficios dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+</style>

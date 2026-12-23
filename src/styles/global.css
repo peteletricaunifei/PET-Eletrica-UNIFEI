@@ -1,0 +1,669 @@
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/source-serif-4/opsz.css';
+@import '@fontsource-variable/source-serif-4/opsz-italic.css';
+
+/* =====================================================================
+   TOKENS: PET Elétrica UNIFEI
+   Papel branco, tinta azul-marinho profunda, títulos em serifa,
+   amarelo do raio como único acento.
+   ===================================================================== */
+:root {
+  /* Marca */
+  --navy: #181547;
+  --navy-hover: #262172;
+  --navy-deep: #100e33;
+  --yellow: #ffcb11;
+  --yellow-soft: #fff6d1;
+  /* Texto sobre amarelo: sempre escuro, nunca branco (não muda nas áreas escuras) */
+  --on-yellow: #14122e;
+
+  /* Papel, tinta e linhas */
+  --paper: #fcfcfe;
+  --paper-2: #f6f6f9;
+  --ink: #14122e;
+  --ink-2: #4f4e66;
+  --ink-3: #74738a;
+  --line: #e5e5ec;
+  --line-2: #cfd0da;
+  --on-navy: #fbfbfe;
+  --on-navy-2: #c9c8e3;
+  --on-navy-3: #a3a2c7;
+
+  /* Véus azuis sobre fotos e linhas claras sobre o azul */
+  --veu-38: color-mix(in srgb, var(--navy-deep) 38%, transparent);
+  --veu-50: color-mix(in srgb, var(--navy-deep) 50%, transparent);
+  --veu-55: color-mix(in srgb, var(--navy-deep) 55%, transparent);
+  --veu-72: color-mix(in srgb, var(--navy-deep) 72%, transparent);
+  --veu-96: color-mix(in srgb, var(--navy-deep) 96%, transparent);
+  --veu-0: color-mix(in srgb, var(--navy-deep) 0%, transparent);
+  --linha-clara: color-mix(in srgb, var(--on-navy) 14%, transparent);
+  --linha-clara-2: color-mix(in srgb, var(--on-navy) 24%, transparent);
+  --borda-clara: color-mix(in srgb, var(--on-navy) 55%, transparent);
+  --sombra: rgb(20 18 46 / 0.35);
+  --mascara: #000000;
+  --yellow-hover: #ffd84a;
+  --halo-extensao: rgb(23 160 111 / 0.18);
+
+  /* Movimento: curto e sem exagero (hover 150ms, menus 250ms, entradas até 700ms) */
+  --dur-rapida: 150ms;
+  --dur-media: 250ms;
+  --dur-lenta: 400ms;
+  --dur-entrada: 700ms;
+
+  /* Frentes */
+  --ensino: #ffcb11;
+  --pesquisa: #2d6ae3;
+  --extensao: #17a06f;
+
+  /* Tipografia */
+  --serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sans: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-base: 1.0625rem;
+  --fs-md: clamp(1.15rem, 1.1rem + 0.25vw, 1.3rem);
+  --fs-lg: clamp(1.35rem, 1.25rem + 0.5vw, 1.7rem);
+  --fs-xl: clamp(1.75rem, 1.5rem + 1.1vw, 2.5rem);
+  --fs-2xl: clamp(2.25rem, 1.75rem + 2.4vw, 3.75rem);
+  --fs-3xl: clamp(2.75rem, 1.8rem + 4.2vw, 5.5rem);
+
+  /* Espaço */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4.5rem;
+  --section: clamp(4.5rem, 3rem + 5vw, 8.5rem);
+
+  --max: 78rem;
+  --gutter: clamp(1.25rem, 0.6rem + 3vw, 3rem);
+  --rail: 17rem;
+  --measure: 66ch;
+  --radius: 12px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* =====================================================================
+   BASE
+   ===================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 7rem;
+  color-scheme: light;
+  accent-color: var(--navy);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Links para âncoras (#etapas) não ficam escondidos sob o topo fixo */
+[id] {
+  scroll-margin-top: 8rem;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--fs-base);
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--paper);
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+svg,
+video,
+picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 0.45em;
+  font-family: var(--serif);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+  color: var(--ink);
+}
+
+h1 { font-size: var(--fs-3xl); line-height: 1.02; letter-spacing: -0.02em; }
+h2 { font-size: var(--fs-2xl); letter-spacing: -0.018em; }
+h3 { font-size: var(--fs-lg); line-height: 1.18; }
+h4 { font-size: var(--fs-md); line-height: 1.25; }
+
+p,
+ul,
+ol,
+dl {
+  margin: 0 0 1em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+em,
+.italico {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: text-decoration-color 0.2s;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+strong {
+  font-weight: 650;
+}
+
+:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--yellow);
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--yellow);
+  color: var(--on-yellow);
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--paper-2);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border: 3px solid var(--paper-2);
+  border-radius: 999px;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  caret-color: var(--navy);
+}
+
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--sp-4);
+  top: -100px;
+  z-index: 300;
+  padding: 0.7rem 1rem;
+  background: var(--yellow);
+  color: var(--on-yellow);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: var(--sp-4);
+}
+
+/* =====================================================================
+   LAYOUT
+   ===================================================================== */
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--max));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--section);
+}
+
+/* duas seções brancas seguidas não somam espaço */
+.section:not(.section--tinta, .section--papel, .section--amarelo) + .section:not(.section--tinta, .section--papel, .section--amarelo) {
+  padding-top: 0;
+}
+
+/* Faixas de cor: cada assunto ganha a sua */
+.section--papel {
+  background: var(--paper-2);
+}
+
+.section--amarelo {
+  background: var(--yellow-soft);
+}
+
+.section--tinta {
+  background: var(--navy);
+}
+
+/* Áreas escuras: os tons de texto e de linha se invertem,
+   e o que estiver dentro se adapta sozinho */
+.escuro,
+.section--tinta {
+  --ink: var(--on-navy);
+  --ink-2: var(--on-navy-2);
+  --ink-3: var(--on-navy-3);
+  --line: var(--linha-clara);
+  --line-2: var(--linha-clara-2);
+  color: var(--on-navy);
+}
+
+.escuro h1,
+.escuro h2,
+.escuro h3,
+.section--tinta h2,
+.section--tinta h3 {
+  color: var(--on-navy);
+}
+
+.escuro .btn--secondary,
+.section--tinta .btn--secondary {
+  color: var(--on-navy);
+  border-color: var(--borda-clara);
+}
+
+.escuro .btn--secondary:hover,
+.section--tinta .btn--secondary:hover {
+  background: var(--on-navy);
+  color: var(--navy);
+  border-color: var(--on-navy);
+}
+
+/* Rótulo pequeno acima do título (opcional) */
+.sobretitulo {
+  display: block;
+  margin: 0 0 var(--sp-3);
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.escuro .sobretitulo,
+.section--tinta .sobretitulo {
+  color: var(--yellow);
+}
+
+/* Trilho editorial: título à esquerda, conteúdo à direita */
+.trilho {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: var(--sp-6) clamp(2rem, 5vw, 5rem);
+  position: relative;
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--ink);
+}
+
+
+
+.trilho__titulo {
+  font-size: var(--fs-lg);
+  line-height: 1.15;
+  margin: 0;
+}
+
+.trilho__lado {
+  align-self: start;
+}
+
+.trilho__nota {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  max-width: 28ch;
+}
+
+@media (max-width: 56rem) {
+  .trilho {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cabeçalho de seção (título grande + complemento à direita) */
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--sp-4) var(--sp-7);
+  margin-bottom: var(--sp-7);
+  padding-bottom: var(--sp-5);
+  border-bottom: 1px solid var(--line-2);
+}
+
+
+
+.cabeca h2 {
+  margin: 0;
+  max-width: 16ch;
+}
+
+.cabeca p {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--ink-2);
+}
+
+.lead {
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 54ch;
+}
+
+.escuro .lead,
+.section--tinta .lead {
+  color: var(--on-navy-2);
+}
+
+/* Texto vindo de Markdown */
+.prose {
+  max-width: var(--measure);
+}
+
+.prose > * + * {
+  margin-top: 1em;
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  margin-bottom: 0;
+}
+
+.prose h2 {
+  font-size: var(--fs-xl);
+  margin-top: 2.2em;
+  margin-bottom: 0.2em;
+}
+
+.prose h2:first-child {
+  margin-top: 0;
+}
+
+.prose h3 {
+  margin-top: 1.8em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.2rem;
+}
+
+.prose li + li {
+  margin-top: 0.45em;
+}
+
+.prose li::marker {
+  color: var(--ink-3);
+}
+
+/* =====================================================================
+   BOTÕES E LINKS
+   ===================================================================== */
+.btn {
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 50px;
+  padding: 0.8rem 1.4rem;
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color var(--dur-rapida) var(--ease), color var(--dur-rapida) var(--ease), border-color var(--dur-rapida) var(--ease);
+}
+
+.btn svg {
+  width: 1.05em;
+  height: 1.05em;
+  transition: transform 0.3s var(--ease);
+}
+
+.btn:hover svg {
+  transform: translateX(4px);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--primary {
+  background: var(--navy);
+  color: var(--paper);
+}
+
+.btn--primary:hover {
+  background: var(--navy-hover);
+}
+
+.btn--secondary {
+  color: var(--ink);
+  border-color: var(--ink);
+  background: transparent;
+}
+
+.btn--secondary:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn--accent {
+  background: var(--yellow);
+  color: var(--on-yellow);
+}
+
+.btn--accent:hover {
+  background: var(--yellow-hover);
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+/* Link com seta e sublinhado que desenha */
+.link-seta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 4px;
+  transition: background-size var(--dur-lenta) var(--ease);
+}
+
+.link-seta:hover {
+  background-size: 100% 1px;
+}
+
+.link-seta svg {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  transition: transform 0.3s var(--ease);
+}
+
+.link-seta:hover svg {
+  transform: translateX(4px);
+}
+
+/* =====================================================================
+   FOTOS (cantos retos, sem moldura)
+   ===================================================================== */
+.foto {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--paper-2);
+}
+
+.foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* =====================================================================
+   RÓTULOS
+   ===================================================================== */
+.rotulo {
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink-3);
+}
+
+.frente {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-2);
+}
+
+.frente::before {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--cor);
+}
+
+.frente--ensino { --cor: var(--ensino); }
+.frente--ensino::before { box-shadow: inset 0 0 0 1px var(--sombra); }
+.frente--pesquisa { --cor: var(--pesquisa); }
+.frente--extensao { --cor: var(--extensao); }
+
+/* =====================================================================
+   ENTRADA (uma vez, no carregamento)
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter] > * {
+    animation: entrar var(--dur-entrada) var(--ease) both;
+  }
+  [data-enter] > :nth-child(2) { animation-delay: 0.08s; }
+  [data-enter] > :nth-child(3) { animation-delay: 0.16s; }
+  [data-enter] > :nth-child(4) { animation-delay: 0.24s; }
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* Troca de página: o conteúdo esmaece e o topo fica parado (navegadores que suportam) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: sair-pagina 0.18s var(--ease) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: entrar-pagina 0.28s var(--ease) both;
+  }
+}
+
+@keyframes sair-pagina {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes entrar-pagina {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

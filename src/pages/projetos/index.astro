@@ -1,0 +1,155 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cabecalho from '../../components/Cabecalho.astro';
+import ProjetoLista from '../../components/ProjetoLista.astro';
+import { FRENTES, type Frente } from '../../config';
+import capa from '../../assets/fotos/bobina-tesla.jpg';
+
+const todos = await getCollection('projetos');
+const atuais = todos.filter((p) => p.data.situacao === 'andamento').sort((a, b) => a.data.ordem - b.data.ordem);
+const anteriores = todos
+  .filter((p) => p.data.situacao === 'anterior')
+  .sort((a, b) => b.data.ano - a.data.ano || a.data.titulo.localeCompare(b.data.titulo));
+const anoAtual = Math.max(...atuais.map((p) => p.data.ano));
+const horas = atuais.reduce((s, p) => s + (p.data.cargaHoraria ?? 0), 0);
+const frentes = Object.keys(FRENTES) as Frente[];
+---
+
+<Base
+  titulo="Projetos"
+  descricao={`As ${atuais.length} atividades de ensino, pesquisa e extensão do PET Elétrica UNIFEI em ${anoAtual} e os projetos anteriores do grupo.`}
+>
+  <Cabecalho
+    titulo="Projetos"
+    intro={`Em ${anoAtual}, o planejamento do grupo tem ${atuais.length} atividades e ${horas.toLocaleString('pt-BR')} horas de trabalho, definidas em conjunto por alunos e tutor.`}
+    imagem={capa}
+    imagemAlt="Jovem sorri no laboratório enquanto segura uma lâmpada que acende perto de uma bobina de Tesla"
+    fotoLateral
+  />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="barra">
+        <h2>Atividades de {anoAtual}</h2>
+        <div class="filtros" role="group" aria-label="Filtrar por frente">
+          <button type="button" aria-pressed="true" data-filtro="todas">
+            Todas <span>{atuais.length}</span>
+          </button>
+          {
+            frentes.map((f) => (
+              <button type="button" aria-pressed="false" data-filtro={f} id={f}>
+                {FRENTES[f].nome} <span>{atuais.filter((p) => p.data.frentes.includes(f)).length}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-contagem></p>
+      <div data-lista>
+        <ProjetoLista projetos={atuais} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--papel" aria-labelledby="anteriores-titulo">
+    <div class="wrap trilho">
+      <div class="trilho__lado">
+        <h2 class="trilho__titulo" id="anteriores-titulo">Projetos anteriores</h2>
+        <p class="trilho__nota">Trabalhos desenvolvidos pelo grupo entre 2019 e 2021.</p>
+      </div>
+      <ProjetoLista projetos={anteriores} compacto />
+    </div>
+  </section>
+</Base>
+
+<script>
+  const botoes = document.querySelectorAll<HTMLButtonElement>('.filtros button');
+  const itens = document.querySelectorAll<HTMLLIElement>('[data-lista] .item');
+  const contagem = document.querySelector('[data-contagem]');
+
+  function aplicar(filtro: string) {
+    let n = 0;
+    itens.forEach((item) => {
+      const mostrar = filtro === 'todas' || (item.dataset.frentes ?? '').split(' ').includes(filtro);
+      item.hidden = !mostrar;
+      if (mostrar) n++;
+    });
+    botoes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === filtro)));
+    if (contagem) contagem.textContent = `${n} ${n === 1 ? 'atividade' : 'atividades'}`;
+  }
+
+  botoes.forEach((b) => b.addEventListener('click', () => aplicar(b.dataset.filtro ?? 'todas')));
+  const inicial = location.hash.slice(1);
+  aplicar(['ensino', 'pesquisa', 'extensao'].includes(inicial) ? inicial : 'todas');
+</script>
+
+<style>
+  .barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-4) var(--sp-6);
+    margin-bottom: var(--sp-5);
+  }
+
+  .barra h2 {
+    font-size: var(--fs-xl);
+    margin: 0;
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--sp-5);
+  }
+
+  .filtros button {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0.5rem 0;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink-3);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .filtros button span {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .filtros button::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.25rem;
+    height: 2px;
+    background: var(--yellow);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease);
+  }
+
+  .filtros button:hover {
+    color: var(--ink);
+  }
+
+  .filtros button[aria-pressed='true'] {
+    color: var(--ink);
+  }
+
+  .filtros button[aria-pressed='true']::after {
+    transform: scaleX(1);
+  }
+</style>

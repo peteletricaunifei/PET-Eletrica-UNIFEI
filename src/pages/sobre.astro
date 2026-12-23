@@ -1,0 +1,201 @@
+---
+import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import Seta from '../components/Seta.astro';
+import { CONTATO, SITE } from '../config';
+import { url } from '../lib/url';
+import foto from '../assets/fotos/pet-auditorio.jpg';
+
+const anos = new Date().getFullYear() - SITE.anoFundacao;
+const missao = [
+  'Desenvolver atividades acadêmicas com padrão de excelência.',
+  'Elevar a qualidade da formação dos alunos de Engenharia Elétrica da UNIFEI.',
+  'Formar profissionais com alta qualificação técnica, científica, tecnológica e acadêmica.',
+  'Estimular o espírito crítico e uma atuação profissional guiada pela ética e pela cidadania.',
+];
+const comissoes = [
+  { nome: 'Divulgação', texto: 'Redes sociais, site e comunicação do grupo com a comunidade.' },
+  { nome: 'RH', texto: 'Acompanhamento dos membros e da organização interna do grupo.' },
+  { nome: 'Eventos', texto: 'Organização dos eventos do grupo, como a SEMEEL, o Eureka e o InterPET.' },
+];
+---
+
+<Base titulo="Sobre" descricao="O que é o PET Elétrica UNIFEI, a missão do grupo, como ele se organiza e onde fica.">
+  <Cabecalho
+    atual="Sobre"
+    titulo="Um grupo de alunos, um tutor e três frentes de trabalho"
+    intro="O PET Elétrica faz parte do Programa de Educação Tutorial do Ministério da Educação. Foi o primeiro grupo PET criado na UNIFEI, em 1992."
+    imagem={foto}
+    imagemAlt="Integrantes do PET Elétrica posando com duas bandeiras azuis do grupo, em pé no fundo e sentados à frente, num auditório da UNIFEI"
+    posicao="center 50%"
+  />
+
+  <section class="section" aria-labelledby="pet">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="pet">O que é o PET</h2>
+      <div class="prose texto-grande">
+        <p>
+          O <strong>Programa de Educação Tutorial</strong> foi criado em 1979 e hoje é mantido pelo Ministério da
+          Educação. Cada grupo reúne alunos de graduação e um professor tutor, que trabalham juntos em ensino, pesquisa e
+          extensão, as três frentes da universidade pública.
+        </p>
+        <p>
+          O objetivo é oferecer uma formação ampla e de qualidade, que estimule o espírito crítico, a cidadania e a
+          consciência social, e que ajude a melhorar os próprios cursos de graduação.
+        </p>
+        <p>
+          No PET Elétrica, são até <strong>18 alunos</strong> de Engenharia Elétrica e Engenharia Eletrônica, 12 deles
+          bolsistas. Cada um dedica 20 horas por semana ao grupo.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="missao">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="missao">Missão</h2>
+      <ol class="missao">
+        {missao.map((m) => <li>{m}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="org">
+    <div class="wrap trilho">
+      <div class="trilho__lado">
+        <h2 class="trilho__titulo" id="org">Como o grupo se organiza</h2>
+        <p class="trilho__nota">
+          Grandes atividades em que todos trabalham juntos, pesquisas em grupos menores e uma comissão para cada membro.
+        </p>
+      </div>
+      <dl class="linhas">
+        {
+          comissoes.map((c) => (
+            <div>
+              <dt>{c.nome}</dt>
+              <dd>{c.texto}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section--papel" aria-labelledby="onde">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="onde">Onde estamos</h2>
+      <div class="onde">
+        <p class="onde__endereco">
+          Instituto QMAP, térreo do bloco J4<br />
+          <em>UNIFEI, campus Itajubá</em>
+        </p>
+        <p class="cinza">
+          A sala do PET e os laboratórios que o grupo usa ficam no QMAP, parceiro do grupo, que também oferece estrutura
+          para projetos como o rastreador solar. Em {anos} anos, o grupo se tornou referência para os alunos que buscam se
+          desenvolver técnica e profissionalmente.
+        </p>
+        <p class="links">
+          <a href={url('/contato')} class="link-seta">Contato <Seta /></a>
+          <a href={url('/historia')} class="link-seta">História do grupo <Seta /></a>
+          <a href={`mailto:${CONTATO.email}`} class="link-seta">{CONTATO.email} <Seta /></a>
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .texto-grande {
+    font-size: var(--fs-md);
+    line-height: 1.6;
+  }
+
+  .missao {
+    list-style: none;
+    counter-reset: m;
+    margin: 0;
+    padding: 0;
+  }
+
+  .missao li {
+    counter-increment: m;
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-block: var(--sp-4);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--serif);
+    font-size: var(--fs-lg);
+    line-height: 1.3;
+  }
+
+  .missao li:first-child {
+    padding-top: 0;
+  }
+
+  .missao li::before {
+    content: counter(m, decimal-leading-zero);
+    font-family: var(--sans);
+    font-size: var(--fs-xs);
+    font-weight: 650;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .linhas {
+    margin: 0;
+  }
+
+  .linhas div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.5fr) minmax(0, 1.5fr);
+    gap: var(--sp-2) var(--sp-6);
+    align-items: baseline;
+    padding-block: var(--sp-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .linhas div:first-child {
+    padding-top: 0;
+  }
+
+  @media (max-width: 40rem) {
+    .linhas div {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .linhas dt {
+    font-family: var(--serif);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+  }
+
+  .linhas dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .onde__endereco {
+    font-family: var(--serif);
+    font-size: var(--fs-xl);
+    line-height: 1.25;
+    margin-bottom: var(--sp-5);
+  }
+
+  .onde__endereco em {
+    color: var(--ink-2);
+  }
+
+  .cinza {
+    color: var(--ink-2);
+    max-width: 58ch;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3) var(--sp-6);
+    margin: var(--sp-5) 0 0;
+  }
+</style>

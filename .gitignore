@@ -1,0 +1,25 @@
+# Só o que o site precisa vai para o GitHub. Todo o resto fica no computador.
+# (Há chaves de acesso, anotações e dados de contato soltos na pasta: não troque por uma lista de exceções.)
+/*
+!/.gitignore
+!/.github/
+!/src/
+!/public/
+!/astro.config.mjs
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/COMO-ATUALIZAR.md
+
+# Fotos que o site não usa (tire a linha se passar a usar alguma)
+/src/assets/fotos/arraia-do-pet.jpg
+/src/assets/fotos/grupo-pet-2026.jpg
+/src/assets/fotos/oficina-arduino-bancada.jpg
+/src/assets/fotos/semana-profissao-petianos.jpg
+/src/assets/fotos/semana-profissao-tutor.jpg
+
+# sistema e ambiente
+.DS_Store
+Thumbs.db
+.env
+.env.*

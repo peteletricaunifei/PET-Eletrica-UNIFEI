@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Seta from '../components/Seta.astro';
+import { url } from '../lib/url';
+---
+
+<Base titulo="Página não encontrada">
+  <section class="section erro">
+    <div class="wrap" data-enter>
+      <h1>Circuito aberto:<br /> página não encontrada.</h1>
+      <p class="lead">Ela pode ter mudado de endereço ou nunca ter existido.</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href={url('/')}>Voltar para o início <Seta /></a>
+        <a class="btn btn--secondary" href={url('/projetos')}>Ver os projetos</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .erro {
+    min-height: 62svh;
+    display: grid;
+    align-items: center;
+  }
+
+  h1 {
+    max-width: 14ch;
+  }
+
+  .lead {
+    margin-bottom: var(--sp-6);
+  }
+</style>

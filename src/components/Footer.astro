@@ -1,0 +1,183 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-branca.webp';
+import { CONTATO, PAGINAS, SITE } from '../config';
+import { url } from '../lib/url';
+const ano = new Date().getFullYear();
+---
+
+<footer class="rodape escuro">
+  <div class="wrap rodape__grid">
+    <div class="rodape__marca">
+      <a href={url('/')} aria-label="PET Elétrica UNIFEI, página inicial">
+        <Image src={logo} alt="" width={480} height={295} class="rodape__logo" />
+      </a>
+      <p class="rodape__frase">
+        O primeiro grupo PET da UNIFEI. <em>Ensino, pesquisa e extensão desde {SITE.anoFundacao}.</em>
+      </p>
+      <p class="rodape__contato">
+        Fale com o PET:
+        <a class="rodape__email" href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>
+      </p>
+    </div>
+
+    <div>
+      <h2 class="rodape__titulo">Onde estamos</h2>
+      <address>
+        Sala do PET Elétrica<br />
+        {CONTATO.endereco}<br />
+        {CONTATO.cidade}
+      </address>
+    </div>
+
+    <nav aria-label="Páginas do site">
+      <h2 class="rodape__titulo">Páginas</h2>
+      <ul>
+        {PAGINAS.map((item) => <li><a href={url(item.href)}>{item.titulo}</a></li>)}
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="rodape__titulo">Redes</h2>
+      <ul>
+        {
+          CONTATO.redes.map((r) => (
+            <li>
+              <a href={r.url} rel="noopener">
+                {r.nome}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap rodape__base">
+    <p>© {ano} {SITE.nome}. Programa de Educação Tutorial, Ministério da Educação. Universidade Federal de Itajubá.</p>
+    <p><a href={url('/creditos')}>Créditos das fotos</a></p>
+  </div>
+</footer>
+
+<style>
+  .rodape {
+    background: var(--navy-deep);
+    border-top: 3px solid var(--yellow);
+    padding-block: var(--sp-8) var(--sp-5);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  .rodape__grid {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr 0.9fr 0.7fr;
+    gap: var(--sp-7) var(--sp-6);
+  }
+
+  @media (max-width: 60rem) {
+    .rodape__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .rodape__marca {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .rodape__logo {
+    width: 220px;
+    height: auto;
+    margin-bottom: var(--sp-5);
+  }
+
+  .rodape__frase {
+    font-family: var(--serif);
+    font-size: var(--fs-md);
+    line-height: 1.4;
+    color: var(--ink);
+    max-width: 30ch;
+  }
+
+  .rodape__frase em {
+    color: var(--ink-2);
+  }
+
+  .rodape__contato {
+    margin: var(--sp-5) 0 0;
+    color: var(--ink-2);
+  }
+
+  .rodape .rodape__email {
+    display: block;
+    margin-top: var(--sp-1);
+    font-family: var(--serif);
+    font-size: var(--fs-lg);
+    line-height: 1.25;
+    color: var(--on-navy);
+    text-decoration: underline;
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+  }
+
+  .rodape .rodape__email:hover {
+    color: var(--yellow);
+  }
+
+  .rodape__titulo {
+    font-family: var(--sans);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: var(--sp-4);
+  }
+
+  address {
+    font-style: normal;
+    margin-bottom: var(--sp-3);
+    line-height: 1.6;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li a,
+  .rodape a {
+    text-decoration: none;
+  }
+
+  li a {
+    display: inline-block;
+    padding-block: 0.28rem;
+  }
+
+  .rodape a {
+    color: var(--on-navy);
+  }
+
+  .rodape a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .rodape__base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--sp-2) var(--sp-5);
+    margin-top: var(--sp-8);
+    padding-top: var(--sp-5);
+    border-top: 1px solid var(--line-2);
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .rodape__base p {
+    margin: 0;
+  }
+</style>

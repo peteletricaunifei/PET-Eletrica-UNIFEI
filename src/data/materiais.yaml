@@ -1,0 +1,11 @@
+# MATERIAIS DE ESTUDO (Grupo de Estudos)
+# Um bloco por disciplina. Tipos de link: video, pdf, lista, outro.
+# Para arquivos PDF: coloque o arquivo em public/materiais/ e use o link "/materiais/nome-do-arquivo.pdf".
+
+- id: polifasicos
+  disciplina: Circuitos Polifásicos
+  descricao: Videoaulas produzidas pelo Grupo de Estudos do PET.
+  links:
+    - titulo: Playlist de videoaulas
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JqQobPY3iH-xuAVjcAmOhzW
+      tipo: video

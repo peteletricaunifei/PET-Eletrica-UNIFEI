@@ -1,0 +1,142 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cabecalho from '../../components/Cabecalho.astro';
+import FrenteTag from '../../components/FrenteTag.astro';
+import Seta from '../../components/Seta.astro';
+import { formatarData, url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const projetos = await getCollection('projetos');
+  return projetos.map((projeto) => ({ params: { id: projeto.id }, props: { projeto } }));
+}
+
+const { projeto } = Astro.props;
+const { Content } = await render(projeto);
+const d = projeto.data;
+const mesAno = { month: 'long', year: 'numeric' } as const;
+---
+
+<Base titulo={d.titulo} descricao={d.resumo}>
+  <Cabecalho
+    titulo={d.titulo}
+    intro={d.resumo}
+    trilha={[{ titulo: 'Projetos', href: '/projetos' }]}
+    imagem={d.imagem}
+    imagemAlt={d.imagemAlt}
+  >
+    <p class="frentes">
+      {d.frentes.map((f) => <FrenteTag frente={f} />)}
+    </p>
+  </Cabecalho>
+
+  <section class="section">
+    <div class="wrap projeto">
+      <aside class="ficha" aria-label="Ficha da atividade">
+        <dl>
+          <div>
+            <dt>Situação</dt>
+            <dd>{d.situacao === 'andamento' ? 'Em andamento' : `Realizado em ${d.ano}`}</dd>
+          </div>
+          {
+            d.cargaHoraria && (
+              <div>
+                <dt>Carga horária</dt>
+                <dd>{d.cargaHoraria} horas</dd>
+              </div>
+            )
+          }
+          {
+            d.inicio && d.fim && (
+              <div>
+                <dt>Período</dt>
+                <dd>
+                  {formatarData(d.inicio, mesAno)} a {formatarData(d.fim, mesAno)}
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+        {
+          d.inscricao && (
+            <a class="btn btn--primary" href={d.inscricao}>
+              Fazer inscrição
+              <Seta />
+            </a>
+          )
+        }
+        <a class="link-seta" href={url('/projetos')}>Todos os projetos <Seta /></a>
+      </aside>
+
+      <article class="prose">
+        <Content />
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .frentes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 0;
+  }
+
+  .projeto {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    gap: var(--sp-6) clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  @media (max-width: 56rem) {
+    .projeto {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .ficha {
+    position: sticky;
+    top: 7rem;
+    display: grid;
+    gap: var(--sp-5);
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--ink);
+  }
+
+  @media (max-width: 56rem) {
+    .ficha {
+      position: static;
+    }
+  }
+
+  .ficha dl {
+    margin: 0;
+  }
+
+  .ficha dl div {
+    padding-block: var(--sp-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ficha dl div:first-child {
+    padding-top: 0;
+  }
+
+  .ficha dt {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .ficha dd {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: var(--fs-md);
+  }
+
+  .prose {
+    font-size: var(--fs-md);
+  }
+</style>

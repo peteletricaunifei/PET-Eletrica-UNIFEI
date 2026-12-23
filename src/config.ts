@@ -1,0 +1,77 @@
+// =====================================================================
+// CONFIGURAÇÕES GERAIS DO SITE
+// Edite os textos entre aspas. Não apague vírgulas nem chaves.
+// =====================================================================
+
+export const SITE = {
+  nome: 'PET Elétrica UNIFEI',
+  nomeCompleto: 'Programa de Educação Tutorial de Engenharia Elétrica da UNIFEI',
+  descricao:
+    'O primeiro grupo PET da UNIFEI. Desde 1992, alunos de Engenharia Elétrica e Eletrônica fazem ensino, pesquisa e extensão juntos, com orientação tutorial.',
+  anoFundacao: 1992,
+};
+
+export const CONTATO = {
+  email: 'peteletrica@unifei.edu.br',
+  endereco: 'Instituto QMAP, térreo do bloco J4',
+  cidade: 'UNIFEI, campus Itajubá, Itajubá-MG',
+  redes: [
+    { nome: 'Instagram', usuario: '@peteletricaunifei', url: 'https://www.instagram.com/peteletricaunifei/' },
+    { nome: 'LinkedIn', usuario: 'PET Elétrica UNIFEI', url: 'https://br.linkedin.com/in/pet-eletrica-unifei-3b1037187' },
+    { nome: 'YouTube', usuario: 'PET Elétrica UNIFEI', url: 'https://www.youtube.com/channel/UC5Fy4NlGFrNFvTqVKUNhrag' },
+  ],
+};
+
+// ---------------------------------------------------------------------
+// PROCESSO SELETIVO
+// Quando abrir um edital: mude "aberto" para true e preencha os campos.
+// Um aviso aparece automaticamente na página inicial e no topo do site.
+// Quando encerrar: volte "aberto" para false.
+// ---------------------------------------------------------------------
+export const PROCESSO_SELETIVO = {
+  aberto: false,
+  edital: 'Edital PRG nº 228/2026',
+  inscricoes: '03 a 11/08/2026',
+  linkInscricao: 'https://forms.gle/32ThzsiMknMUt4DU6',
+  linkEdital: 'https://unifei.edu.br/',
+  vagas: '6 vagas (não bolsistas)',
+};
+
+// Menu principal (ordem em que aparece no topo).
+// "filhos" vira um submenu; o primeiro filho deve ser a própria página do grupo.
+export type ItemMenu = { titulo: string; href: string; filhos?: { titulo: string; href: string }[] };
+
+export const MENU: ItemMenu[] = [
+  {
+    titulo: 'Sobre',
+    href: '/sobre',
+    filhos: [
+      { titulo: 'O PET Elétrica', href: '/sobre' },
+      { titulo: 'História', href: '/historia' },
+      { titulo: 'Membros', href: '/membros' },
+    ],
+  },
+  { titulo: 'Projetos', href: '/projetos' },
+  { titulo: 'Eventos', href: '/eventos' },
+  { titulo: 'Materiais', href: '/materiais' },
+];
+
+// Botão amarelo de destaque, à direita do menu
+export const MENU_DESTAQUE = { titulo: 'Processo seletivo', href: '/processo-seletivo' };
+
+// Todas as páginas numa lista só (usada no rodapé). Contato não está no menu do topo,
+// mas continua no rodapé, junto do e-mail.
+export const PAGINAS = [
+  ...MENU.flatMap((i) => i.filhos ?? [i]),
+  MENU_DESTAQUE,
+  { titulo: 'Contato', href: '/contato' },
+];
+
+// Nomes das três frentes
+export const FRENTES = {
+  ensino: { nome: 'Ensino' },
+  pesquisa: { nome: 'Pesquisa' },
+  extensao: { nome: 'Extensão' },
+} as const;
+
+export type Frente = keyof typeof FRENTES;

@@ -1,0 +1,57 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cabecalho from '../../components/Cabecalho.astro';
+import Seta from '../../components/Seta.astro';
+import { formatarData, url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const noticias = await getCollection('noticias', (n) => !n.data.rascunho);
+  return noticias.map((noticia) => ({ params: { id: noticia.id }, props: { noticia } }));
+}
+
+const { noticia } = Astro.props;
+const { Content } = await render(noticia);
+const d = noticia.data;
+---
+
+<Base titulo={d.titulo} descricao={d.resumo}>
+  <Cabecalho
+    titulo={d.titulo}
+    intro={d.resumo}
+    trilha={[{ titulo: 'Eventos e notícias', href: '/eventos' }]}
+    imagem={d.imagem}
+    imagemAlt={d.imagemAlt}
+  >
+    <p class="data"><time datetime={d.data.toISOString()}>{formatarData(d.data)}</time></p>
+  </Cabecalho>
+
+  <section class="section">
+    <div class="wrap trilho">
+      <p class="rotulo">Notícia</p>
+      <article class="prose">
+        <Content />
+        <p class="voltar">
+          <a href={url('/eventos')} class="link-seta">Todas as notícias <Seta /></a>
+        </p>
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .data {
+    margin: 0;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .prose {
+    font-size: var(--fs-md);
+  }
+
+  .voltar {
+    margin-top: var(--sp-7) !important;
+  }
+</style>

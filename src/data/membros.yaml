@@ -1,0 +1,105 @@
+# =====================================================================
+# MEMBROS ATIVOS
+# Para adicionar alguém: copie um bloco inteiro (do "- id" até a última linha)
+# e cole no final. O "id" é o nome em minúsculas, sem acento, com hífens.
+#
+# Campos:
+#   nome:     nome completo
+#   curso:    "Engenharia Elétrica" ou "Engenharia Eletrônica"
+#   entrada:  data de entrada no PET (AAAA-MM-DD)
+#   comissao: Divulgação, RH ou Eventos (opcional)
+#   linkedin: link do perfil (opcional, só com autorização)
+#
+# Para tirar alguém que saiu: apague o bloco aqui e adicione em egressos.yaml.
+# ⚠️ Só publique com autorização de cada membro (LGPD).
+# =====================================================================
+
+- id: gustavo-venancio-sales-de-souza
+  nome: Gustavo Venâncio Sales de Souza
+  curso: Engenharia Elétrica
+  entrada: 2024-01-16
+
+- id: paulo-gustavo-bernardo-carvalho
+  nome: Paulo Gustavo Bernardo Carvalho
+  curso: Engenharia Eletrônica
+  entrada: 2024-08-21
+
+- id: davi-de-moura-bezerra
+  nome: Davi de Moura Bezerra
+  curso: Engenharia Elétrica
+  entrada: 2025-01-10
+
+- id: yasmin-reis-rodrigues
+  nome: Yasmin Reis Rodrigues
+  curso: Engenharia Elétrica
+  entrada: 2025-01-10
+
+- id: thyago-ritter-esteves
+  nome: Thyago Ritter Esteves
+  curso: Engenharia Elétrica
+  entrada: 2025-05-14
+
+- id: felipe-silva-braga
+  nome: Felipe Silva Braga
+  curso: Engenharia Elétrica
+  entrada: 2025-05-14
+
+- id: victor-samuel-silva-justiniano-roberto
+  nome: Victor Samuel Silva Justiniano Roberto
+  curso: Engenharia Elétrica
+  entrada: 2025-05-14
+
+- id: paulo-vinicius-pandelo-silva-reis
+  nome: Paulo Vinícius Pandelo Silva Reis
+  curso: Engenharia Elétrica
+  entrada: 2025-05-14
+
+- id: mariana-soares-e-souza
+  nome: Mariana Soares e Souza
+  curso: Engenharia Elétrica
+  entrada: 2025-08-05
+
+- id: fernanda-luiza-silva-coelho
+  nome: Fernanda Luiza Silva Coelho
+  curso: Engenharia Elétrica
+  entrada: 2026-03-30
+
+- id: andre-tsuyoshi-arasaki
+  nome: André Tsuyoshi Arasaki
+  curso: Engenharia Elétrica
+  entrada: 2026-05-04
+
+- id: gustavo-soria-villela
+  nome: Gustavo Soria Villela
+  curso: Engenharia Elétrica
+  entrada: 2026-08-28
+
+- id: caroline-natsumi-mukaibata
+  nome: Caroline Natsumi Mukaibata
+  curso: Engenharia Elétrica
+  entrada: 2026-09-30
+
+- id: guilherme-vilela-castro-cesario
+  nome: Guilherme Vilela Castro Cesário
+  curso: Engenharia Elétrica
+  entrada: 2026-09-30
+
+- id: joao-vitor-silva-peres
+  nome: João Vitor Silva Peres
+  curso: Engenharia Elétrica
+  entrada: 2026-09-30
+
+- id: roan-povoas-monteiro-dos-santos
+  nome: Roan Póvoas Monteiro dos Santos
+  curso: Engenharia Elétrica
+  entrada: 2026-09-30
+
+- id: mariana-oliveira-siqueira
+  nome: Mariana Oliveira Siqueira
+  curso: Engenharia Elétrica
+  entrada: 2026-10-01
+
+- id: pedro-lucas-fernandes-de-lima
+  nome: Pedro Lucas Fernandes de Lima
+  curso: Engenharia Elétrica
+  entrada: 2026-10-02

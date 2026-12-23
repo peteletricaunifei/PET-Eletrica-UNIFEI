@@ -1,0 +1,79 @@
+# LINHA DO TEMPO
+# Cada marco tem: id (único), ano, mes (opcional), titulo, texto e tipo.
+# Tipos: fundacao, tutoria, marco, projeto, programa (programa = PET nacional).
+# A ordem no site é automática, pelo ano.
+
+- id: pet-nacional
+  ano: 1979
+  titulo: Nasce o programa PET no Brasil
+  texto: Criado como Programa Especial de Treinamento e ligado à CAPES, com o objetivo de oferecer formação acadêmica de excelência na graduação.
+  tipo: programa
+
+- id: fundacao
+  ano: 1992
+  mes: março
+  titulo: Fundação do PET Elétrica, o primeiro PET da UNIFEI
+  texto: O grupo nasce no curso de Engenharia Elétrica com o professor Germano Lambert Torres como primeiro tutor e responsável pelo projeto inicial.
+  tipo: fundacao
+
+- id: sesu-mec
+  ano: 1999
+  titulo: O PET passa para o MEC
+  texto: A gestão do programa sai da CAPES e vai para a Secretaria de Educação Superior (SESu/MEC). Mais tarde, passa a se chamar Programa de Educação Tutorial.
+  tipo: programa
+
+- id: tutoria-bortoni
+  ano: 2006
+  titulo: Edson da Costa Bortoni assume a tutoria
+  texto: Segundo tutor do grupo, entre 2006 e 2007.
+  tipo: tutoria
+
+- id: tutoria-mauricio
+  ano: 2008
+  titulo: Maurílio Pereira Coutinho assume a tutoria
+  texto: Terceiro tutor, que conduz o grupo por quase uma década, de 2008 a 2016.
+  tipo: tutoria
+
+- id: tutoria-thiago
+  ano: 2016
+  mes: julho
+  titulo: Thiago Clé de Oliveira assume a tutoria
+  texto: O atual tutor reorganiza o trabalho do grupo em equipes, com atividades planejadas e executadas coletivamente.
+  tipo: tutoria
+
+- id: comissoes
+  ano: 2019
+  titulo: Criação das comissões internas
+  texto: O grupo se divide em comissões para organizar o trabalho. No mesmo ano, os PETianos fazem capacitações em Arduino e no software ANAFAS e visitam a fábrica da Balteau Produtos Elétricos, em Itajubá.
+  tipo: marco
+
+- id: pandemia
+  ano: 2020
+  titulo: Atividades a distância
+  texto: Durante a pandemia, o workshop de apresentação do grupo e as monitorias passam a acontecer de forma remota.
+  tipo: marco
+
+- id: trinta-anos
+  ano: 2022
+  mes: março
+  titulo: 30 anos de PET Elétrica
+  texto: O grupo completa três décadas formando engenheiros em ensino, pesquisa e extensão.
+  tipo: marco
+
+- id: ardueasy-material
+  ano: 2023
+  titulo: Placas e apostila próprias para o ArduEasy
+  texto: Os PETianos desenvolvem as placas e o material didático usados até hoje nas aulas de Arduino para estudantes da rede pública de Itajubá.
+  tipo: projeto
+
+- id: vtcd
+  ano: 2024
+  titulo: Pesquisa em qualidade da energia
+  texto: Começam os ensaios de sensibilidade de contatores industriais e controladores lógicos programáveis (CLPs) a variações de tensão de curta duração.
+  tipo: projeto
+
+- id: planejamento-2026
+  ano: 2026
+  titulo: Nove atividades e processo seletivo com trainee
+  texto: O planejamento do ano inclui um rastreador solar de duplo eixo, o projeto Elétrica das Coisas e um curso de Python. O processo seletivo passa a ter uma etapa trainee, em que os candidatos vivem as atividades do grupo por três semanas.
+  tipo: marco

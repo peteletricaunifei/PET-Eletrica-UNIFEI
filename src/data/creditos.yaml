@@ -1,0 +1,52 @@
+# CRÉDITOS DAS FOTOS
+# Fotos provisórias (licenças livres, Wikimedia Commons) usadas até o PET enviar fotos próprias.
+# Ao trocar uma foto por uma do grupo: substitua o arquivo em src/assets/fotos/ com o MESMO nome
+# e apague o bloco correspondente abaixo.
+
+- id: rastreador-solar
+  arquivo: rastreador-solar.jpg
+  descricao: Placas solares em rastreadores
+  autor: PDS.2016
+  licenca: CC BY-SA 4.0
+  licencaUrl: https://creativecommons.org/licenses/by-sa/4.0
+  fonte: https://commons.wikimedia.org/wiki/File:The_Solar_Panels.jpg
+
+- id: pesquisa-osciloscopio
+  arquivo: pesquisa-osciloscopio.jpg
+  descricao: Bancada com osciloscópio, multímetro e fonte
+  autor: Radarvector
+  licenca: CC BY-SA 4.0
+  licencaUrl: https://creativecommons.org/licenses/by-sa/4.0
+  fonte: https://commons.wikimedia.org/wiki/File:Keysight_InfiniiVision_DSOX_4024A_and_digital_multimeter_and_power_supply_in_laboratory_use.jpg
+
+- id: vtcd-quadro
+  arquivo: vtcd-quadro.jpg
+  descricao: Quadro com relés de proteção de tensão
+  autor: Retired electrician
+  licenca: CC0
+  licencaUrl: https://creativecommons.org/publicdomain/zero/1.0/
+  fonte: https://commons.wikimedia.org/wiki/File:Модульные_блоки_защиты_российских_брендов.jpg
+
+- id: ensino-bancada
+  arquivo: ensino-bancada.jpg
+  descricao: Bancada de eletrônica com osciloscópio e protoboard
+  autor: Windell Oskay
+  licenca: CC BY 2.0
+  licencaUrl: https://creativecommons.org/licenses/by/2.0
+  fonte: https://commons.wikimedia.org/wiki/File:Soldering_workbench.jpg
+
+- id: ardueasy-arduino
+  arquivo: ardueasy-arduino.jpg
+  descricao: Arduino com sensor ultrassônico e protoboard
+  autor: Pradana Aumars
+  licenca: CC BY-SA 4.0
+  licencaUrl: https://creativecommons.org/licenses/by-sa/4.0
+  fonte: https://commons.wikimedia.org/wiki/File:Arduino_UNO_%2B_HC-SR04_%2B_HC_05_%2B_breadboard_-_side_view_01.jpg
+
+- id: eot-capacitores
+  arquivo: eot-capacitores.jpg
+  descricao: Capacitores eletrolíticos numa placa de circuito
+  autor: Giovanna 27
+  licenca: CC BY 4.0
+  licencaUrl: https://creativecommons.org/licenses/by/4.0
+  fonte: https://commons.wikimedia.org/wiki/File:Electrolytic_capacitors_mounted_on_a_circuit_board.jpg

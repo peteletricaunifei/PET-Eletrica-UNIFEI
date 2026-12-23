@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import Seta from '../components/Seta.astro';
+import { CONTATO } from '../config';
+---
+
+<Base titulo="Contato" descricao="E-mail, redes sociais e endereço do PET Elétrica UNIFEI.">
+  <Cabecalho atual="Contato" titulo="Fale com o PET" intro="Dúvidas sobre o grupo, as monitorias, os cursos ou o processo seletivo? Escreva para nós.">
+    <div class="btn-row">
+      <a class="btn btn--primary" href={`mailto:${CONTATO.email}`}>
+        Enviar e-mail
+        <Seta />
+      </a>
+    </div>
+  </Cabecalho>
+
+  <section class="section">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo">E-mail</h2>
+      <p class="grande"><a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo">Redes</h2>
+      <ul class="redes">
+        {
+          CONTATO.redes.map((r) => (
+            <li>
+              <a href={r.url} rel="noopener">
+                <span class="redes__nome">{r.nome}</span>
+                <span class="redes__usuario">{r.usuario}</span>
+                <Seta />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--papel">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo">Endereço</h2>
+      <address class="grande">
+        Instituto QMAP, térreo do bloco J4<br />
+        <em>{CONTATO.cidade}</em>
+      </address>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .grande {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: var(--fs-xl);
+    font-style: normal;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .grande em {
+    color: var(--ink-2);
+  }
+
+  .redes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .redes a {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.6fr) minmax(0, 1fr) 1.3rem;
+    gap: var(--sp-5);
+    align-items: baseline;
+    padding-bottom: var(--sp-4);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .redes li + li a {
+    padding-top: var(--sp-4);
+  }
+
+  .redes__nome {
+    font-family: var(--serif);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+  }
+
+  .redes__usuario {
+    color: var(--ink-2);
+  }
+
+  .redes a:hover .redes__nome {
+    text-decoration: underline;
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 2px;
+  }
+
+  .redes :global(svg) {
+    width: 1.2rem;
+    height: 1.2rem;
+    color: var(--ink-3);
+    transition: transform 0.35s var(--ease);
+  }
+
+  .redes a:hover :global(svg) {
+    transform: translateX(4px);
+    color: var(--ink);
+  }
+</style>

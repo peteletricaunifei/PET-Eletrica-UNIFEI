@@ -1,0 +1,34 @@
+# EVENTOS QUE O PET ORGANIZA OU DE QUE PARTICIPA TODO ANO
+# Campos: id, ordem (posição na lista), nome, nomeCompleto (opcional), descricao, quando (opcional), publico (opcional)
+
+- id: semeel
+  ordem: 1
+  nome: SEMEEL
+  nomeCompleto: Semana da Engenharia Elétrica
+  descricao: Semana dedicada à Engenharia Elétrica na UNIFEI, organizada com a participação do PET.
+  publico: Comunidade acadêmica
+
+- id: eureka
+  ordem: 2
+  nome: Eureka
+  descricao: Recepção dos ingressantes dos cursos de Engenharia Elétrica e Eletrônica.
+  publico: Calouros
+
+- id: workshop
+  ordem: 3
+  nome: Workshop do PET Elétrica
+  descricao: Apresentação do grupo, das atividades do ano e de como funciona o processo seletivo, com depoimentos de PETianos e egressos.
+  quando: Início do ano
+  publico: Alunos de Engenharia Elétrica e Eletrônica
+
+- id: interpet
+  ordem: 4
+  nome: InterPET
+  descricao: Encontro dos grupos PET da UNIFEI para trocar experiências, assistir a palestras e criar parcerias entre os grupos.
+  publico: PETianos da UNIFEI
+
+- id: arraia
+  ordem: 5
+  nome: Arraiá do PET
+  descricao: Festa junina de integração entre os membros do grupo.
+  publico: Membros do PET

@@ -1,0 +1,199 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cabecalho from '../../components/Cabecalho.astro';
+import foto from '../../assets/fotos/arraia-2025.jpg';
+import { CONTATO } from '../../config';
+import { formatarData, url } from '../../lib/url';
+
+const eventos = (await getCollection('eventos')).sort((a, b) => a.data.ordem - b.data.ordem);
+const noticias = (await getCollection('noticias', (n) => !n.data.rascunho)).sort(
+  (a, b) => b.data.data.valueOf() - a.data.data.valueOf(),
+);
+const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
+---
+
+<Base titulo="Eventos e notícias" descricao="Os eventos que o PET Elétrica UNIFEI organiza todo ano e as notícias do grupo.">
+  <Cabecalho
+    titulo="Eventos e notícias"
+    intro="O que o PET organiza ao longo do ano e o que tem acontecido no grupo."
+    imagem={foto}
+    imagemAlt="Integrantes do PET Elétrica reunidos numa festa junina, alguns de chapéu de palha, sob o cartaz Arraiá do PET, em 2025"
+    fotoInteira
+  />
+
+  <section class="section" aria-labelledby="noticias-titulo">
+    <div class="wrap trilho">
+      <div class="trilho__lado">
+        <h2 class="trilho__titulo" id="noticias-titulo">Notícias</h2>
+        {
+          instagram && (
+            <p class="trilho__nota">
+              Avisos rápidos saem primeiro no <a href={instagram.url} rel="noopener">Instagram</a>.
+            </p>
+          )
+        }
+      </div>
+      {
+        noticias.length === 0 ? (
+          <p>Nenhuma notícia publicada ainda.</p>
+        ) : (
+          <ol class="noticias">
+            {noticias.map((n) => (
+              <li>
+                <a href={url(`/eventos/${n.id}`)}>
+                  <time datetime={n.data.data.toISOString()}>{formatarData(n.data.data)}</time>
+                  <span class="noticias__titulo">{n.data.titulo}</span>
+                  <span class="noticias__resumo">{n.data.resumo}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="eventos-titulo">
+    <div class="wrap trilho">
+      <div class="trilho__lado">
+        <h2 class="trilho__titulo" id="eventos-titulo">Eventos do ano</h2>
+        <p class="trilho__nota">Organizados pelo PET ou com a participação do grupo, todos os anos.</p>
+      </div>
+      <ol class="eventos">
+        {
+          eventos.map((e) => (
+            <li id={e.id}>
+              <div class="eventos__nome">
+                <h3>{e.data.nome}</h3>
+                {e.data.nomeCompleto && <p>{e.data.nomeCompleto}</p>}
+              </div>
+              <p class="eventos__desc">{e.data.descricao}</p>
+              <dl class="eventos__dados">
+                {e.data.publico && (
+                  <div>
+                    <dt>Para quem</dt>
+                    <dd>{e.data.publico}</dd>
+                  </div>
+                )}
+                {e.data.quando && (
+                  <div>
+                    <dt>Quando</dt>
+                    <dd>{e.data.quando}</dd>
+                  </div>
+                )}
+              </dl>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+
+  .noticias,
+  .eventos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .noticias a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-bottom: var(--sp-5);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .noticias li + li a {
+    padding-top: var(--sp-5);
+  }
+
+  .noticias time {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .noticias__titulo {
+    font-family: var(--serif);
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .noticias a:hover .noticias__titulo {
+    text-decoration: underline;
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+  }
+
+  .noticias__resumo {
+    color: var(--ink-2);
+    max-width: 60ch;
+  }
+
+  .eventos li {
+    display: grid;
+    grid-template-columns: minmax(10rem, 0.8fr) minmax(0, 1.4fr) minmax(9rem, 0.6fr);
+    gap: var(--sp-3) var(--sp-6);
+    padding-block: var(--sp-5);
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 8rem;
+  }
+
+  .eventos li:first-child {
+    padding-top: 0;
+  }
+
+  .eventos li:target {
+    background: linear-gradient(90deg, var(--yellow-soft), transparent 70%);
+  }
+
+  @media (max-width: 52rem) {
+    .eventos li {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .eventos__nome h3 {
+    font-size: var(--fs-lg);
+    margin: 0;
+  }
+
+  .eventos__nome p {
+    margin: 0.2rem 0 0;
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink-2);
+  }
+
+  .eventos__desc {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .eventos__dados {
+    margin: 0;
+    font-size: var(--fs-xs);
+  }
+
+  .eventos__dados div + div {
+    margin-top: var(--sp-2);
+  }
+
+  .eventos__dados dt {
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .eventos__dados dd {
+    margin: 0;
+    color: var(--ink);
+  }
+</style>

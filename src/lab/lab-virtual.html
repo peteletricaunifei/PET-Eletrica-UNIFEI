@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bancada Virtual de Circuitos 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: bancada (SVG fiel ao laboratório) à esquerda, prática guiada e instrumentos à direita; telas de análise sob a bancada. */
+:root{
+  --bg:#e9ecf0; --surface:#ffffff; --ink:#1b2430; --muted:#5a6676; --line:#d0d6de;
+  --accent:#b85f00; --accent-soft:#fdebcf; --good:#1c8548; --bad:#c22f28; --warn:#9a6700;
+  --display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",Consolas,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13171d; --surface:#1c222a; --ink:#e7ebf0; --muted:#9aa6b4; --line:#333c48;
+    --accent:#f5a31a; --accent-soft:#3b2c10; --good:#4fc582; --bad:#ff7066; --warn:#e5b34a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13171d; --surface:#1c222a; --ink:#e7ebf0; --muted:#9aa6b4; --line:#333c48;
+  --accent:#f5a31a; --accent-soft:#3b2c10; --good:#4fc582; --bad:#ff7066; --warn:#e5b34a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--surface)}
+.top h1{font-size:26px;font-weight:700;line-height:1.1}
+.top p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.top .grow{flex:1 1 260px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:7px 12px;font-size:13px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:500}
+.btn:hover{border-color:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ctl label{font-size:12px;color:var(--muted)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"bench side" "meters meters" "screens screens";gap:18px 16px;padding:16px 20px 28px;max-width:1640px;margin:0 auto}
+
+.benchcol{grid-area:bench;display:flex;flex-direction:column;gap:10px;min-width:0}
+.side{grid-area:side;position:relative;min-width:0;min-height:460px}
+.side>.card{position:absolute;inset:0;overflow-y:auto}   /* o roteiro ocupa a altura da bancada e rola por dentro */
+.band{display:flex;flex-direction:column;gap:10px;min-width:0}
+.band.m{grid-area:meters}
+.band.s{grid-area:screens}
+.band>h2{font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);padding-left:2px}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+@media (max-width:1080px){
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"bench" "side" "meters" "screens"}
+  .side{min-height:0}
+  .side>.card{position:static}
+}
+@media (max-width:900px){.meters{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card h2{font-size:18px;font-weight:600}
+.card h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tool{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-weight:500;font-size:14px}
+.tool svg{width:18px;height:18px;flex:none}
+.tool[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.pal{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.pal span{margin-right:4px}
+.pal button{height:28px;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:0 10px;font-size:13px}
+.pal .sw{width:28px;padding:0;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--muted)}
+.pal button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.pal .sw[aria-pressed="true"]{border-color:var(--surface);box-shadow:0 0 0 3px var(--accent)}
+.status{font-size:13px;color:var(--muted);min-height:20px}
+.alert{border-radius:8px;padding:9px 12px;font-size:14px;font-weight:500;border:1px solid var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
+.alert.warn{border-color:var(--warn);color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
+#alerts{display:flex;flex-direction:column;gap:6px}
+
+.benchwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#c9ced5}
+#bench{display:block;width:100%;min-width:900px;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+/* A bancada mantém as cores físicas do laboratório nos dois temas. */
+#bench text{font-family:var(--display)}
+.panel{fill:#e4e7eb;stroke:#b9c0c9}
+.mod{fill:#f6a821;stroke:#8a5a00;stroke-width:1.5}
+.modhead{fill:#22252a}
+.modt{fill:#f6a821;font-size:15px;font-weight:700;letter-spacing:.06em}
+.mods{fill:#e9e2d2;font-size:12.5px;font-weight:500}
+.grp{fill:none;stroke:#8a5a00;stroke-width:1;opacity:.55}
+.elab{fill:#2a1c00;font-size:13px;font-weight:600;text-anchor:middle}
+.sym{fill:none;stroke:#2a1c00;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sym.live{stroke:#b3140c;stroke-width:3}
+.sym.over{stroke:#ff0000;stroke-width:4}
+.jk{fill:#17191d;stroke:#000;stroke-width:1}
+.jh{fill:#454a52}
+.swl{fill:#2a1c00;font-size:10.5px;font-weight:600;letter-spacing:.08em}
+.hit{fill:transparent;cursor:pointer;outline:none;touch-action:none}
+.hit:focus-visible{stroke:#0b63f6;stroke-width:3}
+.ptxt{fill:#3d4652;font-size:14px;font-weight:600;letter-spacing:.08em}
+.plab{fill:#1b2430;font-size:22px;font-weight:700;text-anchor:middle}
+.psub{fill:#5a6676;font-size:11.5px;font-weight:500;text-anchor:middle}
+.wo{fill:none;stroke:#101214;stroke-width:8;stroke-linecap:round;opacity:.85}
+.wc{fill:none;stroke-width:5;stroke-linecap:round}
+.wh{fill:none;stroke:transparent;stroke-width:20;stroke-linecap:round;cursor:grab;touch-action:none}
+#bench text.lcdt{font-family:var(--mono);font-size:23px;font-weight:600;fill:#141a12;text-anchor:end}
+.itit{fill:#f2b705;font-size:14.5px;font-weight:700;letter-spacing:.07em;text-anchor:middle}
+.inote{fill:#cdd3da;font-size:10.5px;font-weight:500;letter-spacing:.04em;text-anchor:middle}
+.iterm{fill:#fff;font-size:12.5px;font-weight:700;text-anchor:middle}
+.nopick{pointer-events:none}
+.rub{fill:none;stroke:#101214;stroke-width:3;stroke-dasharray:7 6}
+
+.screens{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr) minmax(0,1fr);gap:12px}
+@media (max-width:900px){.screens{grid-template-columns:minmax(0,1fr)}}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--muted);font-size:12px}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+td:first-child{font-family:var(--body);font-weight:600}
+tr.tot td{border-bottom:0;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1px solid #0006;vertical-align:-1px}
+.kpis{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:13.5px}
+.kpis b{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
+.scr{background:#0c1512;border-radius:8px;display:block;width:100%;height:auto;margin-top:8px}
+.scr text{font-family:var(--mono);font-size:11px}
+.cap{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+
+.pnav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.pnav button{border:1px solid var(--line);background:var(--surface);border-radius:7px;min-width:36px;padding:5px 9px;font-weight:600;font-size:13px;font-family:var(--mono)}
+.pnav button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pnav button.done{border-color:var(--good);color:var(--good)}
+#pbody p{margin:8px 0}
+#pbody ol{margin:8px 0;padding-left:20px}
+#pbody li{margin:4px 0}
+.checks{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.checks li{display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:13.5px}
+.checks .mk{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1}
+.checks li.ok{border-color:var(--good)}
+.checks li.ok .mk{border-color:var(--good);background:var(--good);color:var(--surface)}
+.donebox{margin-top:12px;border-left:4px solid var(--good);padding:8px 12px;background:color-mix(in srgb,var(--good) 9%,var(--surface));border-radius:0 8px 8px 0;font-size:14px}
+.donebox strong{color:var(--good)}
+
+.meter{display:flex;flex-direction:column;gap:8px;border-left:6px solid #f2b705}
+.meter .lcd{background:#c5cfbb;color:#141a12;border-radius:6px;padding:8px 12px;font-family:var(--mono);font-weight:600;font-size:30px;text-align:right;font-variant-numeric:tabular-nums;border:1px solid #8f9a86}
+.meter .lcd small{font-size:16px;font-weight:500;margin-left:6px}
+.meter .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meter p{margin:0;font-size:12.5px;color:var(--muted)}
+.mlist{display:flex;flex-direction:column;gap:6px}
+.mrow{display:flex;align-items:center;gap:6px}
+.mrow .lcd{flex:1 1 auto;min-width:0;font-size:22px;padding:4px 10px}
+.mrow .lcd small{font-size:13px}
+.mname{border:1px solid var(--line);background:var(--surface);border-radius:7px;min-width:44px;padding:8px 6px;font-family:var(--mono);font-weight:600;font-size:13px}
+.mname[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn.mini{padding:6px 0;width:34px;flex:none;font-size:15px;line-height:1.2}
+.btn:disabled{opacity:.4;cursor:default}
+.grip{fill:transparent;cursor:grab;touch-action:none}
+.chlist{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.chrow{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
+.chrow select{flex:1 1 auto;min-width:0;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.chsw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #0006}
+.chread{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink)}
+.chread li{display:flex;gap:7px;align-items:baseline}
+.chread .chsw{position:relative;top:1px}
+#scopecap p{margin:8px 0 0}
+.wrow{display:flex;flex-direction:column;gap:4px}
+.wleads{display:flex;flex-wrap:wrap;gap:5px;padding-left:50px;font-size:11.5px;font-family:var(--mono)}
+.wleads span{border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--muted)}
+.wleads span.on{border-color:var(--good);color:var(--good);font-weight:600}
+.howto{display:block;width:100%;max-width:380px;height:auto;margin:2px 0;color:var(--ink)}
+.howto text{font-family:var(--body);font-size:11px;fill:currentColor}
+body[data-mode="dc"] .aconly{display:none}
+.meters .logcard{grid-column:1 / -1}
+.logbtns{display:flex;flex-wrap:wrap;gap:6px}
+.logtbl{max-height:280px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px}
+.logtbl table{font-size:12.5px}
+.logtbl th{position:sticky;top:0;background:var(--surface);white-space:nowrap}
+.logtbl p{margin:10px}
+.pacts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)}
+.pacts label{display:inline-flex;align-items:center;gap:6px}
+.pacts input{accent-color:var(--accent);margin:0}
+.checks .hint{display:block;margin-top:2px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.checks .prog{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.vh{position:absolute;left:-9999px}
+.btn.mini.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:900px){body[data-mode="dc"] .meters{grid-template-columns:minmax(0,1fr)}}
+.cfg{font-size:13px;color:var(--muted)}
+.cfg summary{cursor:pointer;width:max-content;padding:2px 0;font-weight:500}
+.cfg summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cfg[open]{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px 14px}
+.cfg p{margin:6px 0 10px;max-width:65ch}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.rgrid label{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-weight:600;color:var(--ink)}
+.rgrid input{flex:1 1 auto;min-width:0;width:100%;font:inherit;font-weight:500;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 6px;text-align:right}
+.rgrid input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rgrid span{font-weight:500;color:var(--muted)}
+.cfgact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+.cfgact select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.cfgnote{border-left:4px solid var(--warn);padding:6px 10px;background:color-mix(in srgb,var(--warn) 9%,var(--surface));border-radius:0 8px 8px 0;font-size:13px}
+.layout.noguide{grid-template-columns:minmax(0,1fr);grid-template-areas:"bench" "meters" "screens"}
+.layout.noguide .side{display:none}
+.chsel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.chsel label{display:inline-flex;align-items:center;gap:5px}
+.chsel input{accent-color:var(--accent);margin:0}
+.chsel select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+</style>
+</head>
+<body data-mode="ac1">
+<header class="top">
+  <div class="grow">
+    <h1>Bancada Virtual de Circuitos</h1>
+    <p id="sub">Módulos de carga resistiva, indutiva e capacitiva · varivolt trifásico de 0 a 220 V por fase, 60 Hz</p>
+  </div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Tipo de bancada">
+      <button type="button" id="modeac1" aria-pressed="true">CA monofásica</button>
+      <button type="button" id="modeac3" aria-pressed="false">CA trifásica</button>
+      <button type="button" id="modedc" aria-pressed="false">Fonte CC</button>
+    </div>
+    <button type="button" class="btn" id="tguide" aria-pressed="true">Ocultar guia</button>
+    <button type="button" class="btn" id="clear">Limpar montagem</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="benchcol" aria-label="Bancada">
+    <div class="toolbar" role="group" aria-label="Ferramentas">
+      <button type="button" class="tool" data-tool="wire" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5c0 9 14 1 14 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="3" cy="5" r="2.2" fill="currentColor"/><circle cx="17" cy="15" r="2.2" fill="currentColor"/></svg>Cabo</button>
+      <button type="button" class="tool" data-tool="volt" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 7l3.5 7 3.5-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltímetro / Ohmímetro</button>
+      <button type="button" class="tool" data-tool="clamp" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 4.2A6 6 0 1 0 15 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M10 13v5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Alicate amperímetro</button>
+      <button type="button" class="tool aconly" data-tool="watt" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 7l2.2 6.5L10 8.5l2.3 5L14.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Wattímetro</button>
+      <button type="button" class="tool" data-tool="del" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Remover</button>
+    </div>
+    <div class="pal" id="pal" role="group" aria-label="Cor do cabo"></div>
+    <div id="alerts" aria-live="assertive"></div>
+    <div class="status" id="status" role="status"></div>
+    <div class="benchwrap">
+      <svg id="bench" viewBox="0 0 1200 588" role="group" aria-label="Bancada com os módulos de carga e o painel de alimentação">
+        <g id="static"></g>
+        <g id="dyn"></g>
+        <g id="wires"></g>
+        <g id="hits"></g>
+        <g id="marks" class="nopick"></g>
+        <g id="grips"></g>
+      </svg>
+    </div>
+    <details class="cfg">
+      <summary>Configurar caixa resistiva</summary>
+      <p>Na bancada real os estágios não têm exatamente 150 Ω. Digite aqui o valor medido de cada um; o simulador e o ohmímetro passam a usar esses valores.</p>
+      <div class="rgrid" id="rcfg"></div>
+      <div class="cfgact">
+        <label for="rtol">Tolerância <select id="rtol"><option value="1">± 1 %</option><option value="2">± 2 %</option><option value="5" selected>± 5 %</option><option value="10">± 10 %</option></select></label>
+        <button type="button" class="btn" id="rrand">Sortear valores na tolerância</button>
+        <button type="button" class="btn" id="rreset">Voltar todos a 150 Ω</button>
+      </div>
+    </details>
+
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <h3>Práticas</h3>
+      <div class="pnav" id="pnav" role="group" aria-label="Escolher prática"></div>
+      <div id="pbody"></div>
+    </div>
+  </aside>
+
+  <section class="band m" aria-labelledby="hmed">
+    <h2 id="hmed">Medidores</h2>
+    <div class="meters">
+    <div class="card meter">
+      <div class="row"><h3>Voltímetros / Ohmímetros</h3><button type="button" class="btn" id="addv" aria-label="Adicionar voltímetro / ohmímetro">+ Medidor</button></div>
+      <div id="vlist" class="mlist"></div>
+      <svg class="howto" viewBox="0 0 320 118" role="img" aria-label="Esquema de ligação do voltímetro: as duas pontas ficam em paralelo com a carga, a vermelha no lado positivo e a preta (COM) no outro">
+        <g fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M34,30H262M34,100H262"/>
+          <rect x="262" y="22" width="34" height="86" rx="4"/>
+        </g>
+        <g fill="currentColor"><circle cx="34" cy="30" r="3"/><circle cx="34" cy="100" r="3"/></g>
+        <text x="34" y="18" text-anchor="middle">fonte +</text><text x="34" y="116" text-anchor="middle">fonte −</text>
+        <text x="279" y="69" text-anchor="middle" transform="rotate(-90 279 65)">carga</text>
+        <g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="196" cy="65" r="17"/><path d="M196,30V48M196,82V100"/></g>
+        <g fill="currentColor"><circle cx="196" cy="30" r="3"/><circle cx="196" cy="100" r="3"/></g>
+        <text x="196" y="70.5" text-anchor="middle" style="font-size:15px;font-weight:700">V</text>
+        <text x="190" y="44" text-anchor="end">+ (vermelha)</text><text x="190" y="92" text-anchor="end">COM (preta)</text>
+        <text x="120" y="69" text-anchor="middle">em paralelo</text>
+      </svg>
+      <p>Duas pontas, sempre em paralelo com o que se quer medir: a vermelha no ponto de referência positiva e a preta (COM) no outro. Com as pontas trocadas, em CC a leitura fica negativa. Toque no nome (V1, V2…) para escolher qual posicionar; o botão Ω troca para ohmímetro, que mede com as fontes desligadas.</p>
+    </div>
+    <div class="card meter">
+      <div class="row"><h3>Alicates amperímetros</h3><button type="button" class="btn" id="adda">+ Alicate</button></div>
+      <div id="alist" class="mlist"></div>
+      <svg class="howto" viewBox="0 0 320 118" role="img" aria-label="Esquema do alicate amperímetro: a garra abraça um único cabo, sem abrir o circuito; a seta indica o sentido tomado como positivo">
+        <g fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M34,30H262M34,100H262"/>
+          <rect x="262" y="22" width="34" height="86" rx="4"/>
+        </g>
+        <g fill="currentColor"><circle cx="34" cy="30" r="3"/><circle cx="34" cy="100" r="3"/></g>
+        <text x="34" y="18" text-anchor="middle">fonte +</text><text x="34" y="116" text-anchor="middle">fonte −</text>
+        <text x="279" y="69" text-anchor="middle" transform="rotate(-90 279 65)">carga</text>
+        <g fill="none" stroke="currentColor" stroke-width="2.4"><path d="M136,30m-3,-19a19,19 0 1 0 6,0"/></g>
+        <path d="M174,23L186,30L174,37" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M136,49V64" stroke="currentColor" stroke-width="2.4"/><rect x="122" y="64" width="28" height="22" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <text x="136" y="79.5" text-anchor="middle" style="font-size:13px;font-weight:700">A</text>
+        <text x="180" y="18" text-anchor="middle">sentido +</text><text x="166" y="78">um único cabo,</text><text x="166" y="92">circuito fechado</text>
+      </svg>
+      <p>Cada alicate abraça um único cabo, sem abrir o circuito. A seta mostra o sentido tomado como positivo; o botão ⇄ inverte. Para medir a corrente de um ramo, o cabo precisa levar só a corrente daquele ramo.</p>
+    </div>
+    <div class="card meter aconly">
+      <div class="row"><h3>Wattímetros</h3><button type="button" class="btn" id="addw">+ Wattímetro</button></div>
+      <div id="wlist" class="mlist"></div>
+      <svg class="howto" viewBox="0 0 320 118" role="img" aria-label="Esquema de ligação do wattímetro: os cabos ±I e I ficam em série entre a fonte e a carga; os cabos ±V e V ficam em paralelo com a carga">
+        <g fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M34,30H112M196,30H262M34,100H262"/>
+          <rect x="112" y="12" width="84" height="56" rx="6"/>
+          <rect x="262" y="22" width="34" height="86" rx="4"/>
+          <path d="M130,68C130,84 84,60 84,30" stroke-dasharray="4 3"/><path d="M178,68V100" stroke-dasharray="4 3"/>
+        </g>
+        <g fill="currentColor"><circle cx="34" cy="30" r="3"/><circle cx="34" cy="100" r="3"/><circle cx="84" cy="30" r="3"/><circle cx="178" cy="100" r="3"/></g>
+        <text x="154" y="36" text-anchor="middle" style="font-size:15px;font-weight:700">W</text>
+        <text x="106" y="24" text-anchor="end">1 · ±I</text><text x="202" y="24">2 · I</text>
+        <text x="122" y="94" text-anchor="end">3 · ±V</text><text x="184" y="86">4 · V</text>
+        <text x="34" y="18" text-anchor="middle">fase</text><text x="34" y="116" text-anchor="middle">retorno</text>
+        <text x="279" y="69" text-anchor="middle" transform="rotate(-90 279 65)">carga</text>
+      </svg>
+      <p>O wattímetro tem quatro cabos. <b>1 e 2, corrente:</b> em série, no lugar do cabo que alimenta a carga (±I do lado da fonte, I do lado da carga). <b>3 e 4, tensão:</b> em paralelo, ±V no mesmo ponto de ±I e V no retorno (neutro ou outra fase). O botão ⇄ troca os cabos de corrente entre si; com eles invertidos a leitura fica negativa.</p>
+    </div>
+    <div class="card logcard">
+      <div class="row"><h3>Registro de leituras</h3><div class="logbtns"><button type="button" class="btn" id="logadd">Registrar leitura</button><button type="button" class="btn" id="logcopy">Copiar tabela</button><button type="button" class="btn" id="logclear">Limpar</button></div></div>
+      <div class="logtbl tblwrap" id="logtbl"></div>
+      <p class="cap">Cada linha guarda a frequência, as fontes, todos os medidores e os ângulos dos canais do osciloscópio. “Copiar tabela” copia em colunas separadas por tabulação, prontas para colar numa planilha.</p>
+    </div>
+    </div>
+  </section>
+
+  <section class="band s aconly" aria-labelledby="hana">
+    <h2 id="hana">Análise do circuito</h2>
+    <div class="screens">
+      <div class="card">
+        <h3>Analisador nas fontes</h3>
+        <div class="tblwrap">
+        <table>
+          <thead id="anhead"></thead>
+          <tbody id="antab"></tbody>
+        </table>
+        </div>
+        <div class="kpis" id="kpis"></div>
+      </div>
+      <div class="card">
+        <h3>Diagrama fasorial</h3>
+        <svg class="scr" id="phasor" viewBox="0 0 260 260" role="img" aria-label="Diagrama fasorial das tensões e correntes"></svg>
+        <p class="cap" id="phcap"></p>
+      </div>
+      <div class="card">
+        <h3>Osciloscópio</h3>
+        <div class="chsel">
+          <button type="button" class="btn" id="addch">+ Canal</button>
+          <label for="showph"><input type="checkbox" id="showph" checked> Medir fase</label>
+        </div>
+        <div id="chlist" class="chlist"></div>
+        <svg class="scr" id="scope" viewBox="0 0 320 180" role="img" aria-label="Formas de onda dos canais escolhidos"></svg>
+        <div class="cap" id="scopecap"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script id="core">
+/* Motor de cálculo: análise nodal com fasores. Sem dependência de DOM.
+   Modos: 'ac1' (duas fontes monofásicas isoladas, frequência ajustável), 'ac3' (rede trifásica 60 Hz), 'dc' (duas fontes CC). */
+var Core = (function(){
+  const F = 60, W = 2*Math.PI*F;
+  const P = {
+    R: 150,        // ohms por estágio resistivo
+    L: 1.0,        // henry por estágio indutivo
+    C: 19e-6,      // farad por estágio capacitivo
+    ZS: 0.05,      // impedância interna de cada fonte (ohms)
+    RN: 0.01,      // resistência do retorno de neutro da rede trifásica (ohms)
+    RWIRE: 0.01,   // resistência de um cabo (ohms)
+    GMIN: 1e-7,    // fuga de cada borne para a referência (S)
+    RVOLT: 10e6,   // impedância de entrada do voltímetro (ohms)
+    RAMM: 0.01,    // resistência da bobina de corrente do wattímetro (ohms)
+    RWPOT: 1e6,    // resistência da bobina de tensão do wattímetro (ohms)
+    RLDC: 0.01,    // resistência em CC de um estágio indutivo, para o ohmímetro (ohms)
+    ITRIP: 20,     // desarme do disjuntor da rede trifásica (A)
+    ITRIP1: 10,    // proteção de cada fonte monofásica (A)
+    IDC: 3,        // limite de corrente de cada fonte CC, quando não ajustado (A)
+    VMAX: 250,     // tensão máxima por estágio antes do alerta (V); nominal 220 V
+    OHM_OL: 1e6    // acima disto o ohmímetro indica OL
+  };
+  const PH = ['R','S','T'];
+  const ELEMS = [];
+  ['res','ind','cap'].forEach(k=>{ for (let n=1;n<=9;n++) ELEMS.push({id:k+n, kind:k}); });
+  const SRC = [{k:1, p:'bus.A', n:'bus.B'}, {k:2, p:'bus.C', n:'bus.D'}];
+
+  const nodeOf = j => j.startsWith('bus.') ? j.slice(0,5) : j;
+  const abs = z => Math.hypot(z.re, z.im);
+  const deg = z => Math.atan2(z.im, z.re)*180/Math.PI;
+  const fmt = (x,d=2) => (Math.abs(x) < 0.5*Math.pow(10,-d) ? 0 : x).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const near = (a,b,tol) => Math.abs(a-b) <= tol*Math.abs(b) + 1e-9;
+  const freqOf = st => st.mode==='ac3' ? F : (st.mode==='dc' ? 0 : st.f);
+
+  /* álgebra complexa mínima, usada nas práticas */
+  const cx = {
+    c:(re,im=0)=>({re,im}),
+    add:(a,b)=>({re:a.re+b.re, im:a.im+b.im}),
+    sub:(a,b)=>({re:a.re-b.re, im:a.im-b.im}),
+    mul:(a,b)=>({re:a.re*b.re-a.im*b.im, im:a.re*b.im+a.im*b.re}),
+    div:(a,b)=>{ const d=b.re*b.re+b.im*b.im; return {re:(a.re*b.re+a.im*b.im)/d, im:(a.im*b.re-a.re*b.im)/d}; },
+  };
+  cx.inv = a => cx.div(cx.c(1),a);
+  cx.par = (...zs) => cx.inv(zs.reduce((s,z)=>cx.add(s,cx.inv(z)),cx.c(0)));
+  cx.sc = (a,k) => ({re:a.re*k, im:a.im*k});
+
+  /* R: resistência real do estágio, quando a caixa foi ajustada (st.rv); sem ajuste vale o nominal */
+  function yElem(kind, w, R){
+    if (kind==='res') return {r:1/(R>0?R:P.R), i:0};
+    if (kind==='ind') return w>0 ? {r:0, i:-1/(w*P.L)} : {r:1/P.RLDC, i:0};
+    return w>0 ? {r:0, i:w*P.C} : {r:0, i:0};
+  }
+
+  function linsolve(Ar,Ai,br,bi,n){
+    for (let k=0;k<n;k++){
+      let p=k, best=Ar[k][k]*Ar[k][k]+Ai[k][k]*Ai[k][k];
+      for (let r=k+1;r<n;r++){ const m=Ar[r][k]*Ar[r][k]+Ai[r][k]*Ai[r][k]; if (m>best){best=m;p=r;} }
+      if (p!==k){ let t=Ar[k];Ar[k]=Ar[p];Ar[p]=t; t=Ai[k];Ai[k]=Ai[p];Ai[p]=t; t=br[k];br[k]=br[p];br[p]=t; t=bi[k];bi[k]=bi[p];bi[p]=t; }
+      const pr=Ar[k][k], pi=Ai[k][k], den=pr*pr+pi*pi;
+      for (let r=k+1;r<n;r++){
+        const ar=Ar[r][k], ai=Ai[r][k];
+        if (ar===0 && ai===0) continue;
+        const fr=(ar*pr+ai*pi)/den, fi=(ai*pr-ar*pi)/den;
+        const Rk=Ar[k], Ik=Ai[k], Rr=Ar[r], Ir=Ai[r];
+        for (let c=k;c<n;c++){ Rr[c]-=fr*Rk[c]-fi*Ik[c]; Ir[c]-=fr*Ik[c]+fi*Rk[c]; }
+        br[r]-=fr*br[k]-fi*bi[k]; bi[r]-=fr*bi[k]+fi*br[k];
+      }
+    }
+    const xr=new Float64Array(n), xi=new Float64Array(n);
+    for (let k=n-1;k>=0;k--){
+      let sr=br[k], si=bi[k];
+      for (let c=k+1;c<n;c++){ sr-=Ar[k][c]*xr[c]-Ai[k][c]*xi[c]; si-=Ar[k][c]*xi[c]+Ai[k][c]*xr[c]; }
+      const pr=Ar[k][k], pi=Ai[k][k], den=pr*pr+pi*pi;
+      xr[k]=(sr*pr+si*pi)/den; xi[k]=(si*pr-sr*pi)/den;
+    }
+    return [xr,xi];
+  }
+
+  /* Monta a matriz de admitâncias. opt.sources: inclui as fontes; opt.cc: fontes CC em limite de corrente; opt.skipV: voltímetro que não entra (ohmímetro medindo). */
+  const ilim = q => q.ilim==null ? P.IDC : q.ilim;
+  function build(st, w, opt){
+    const idx={}; let n=0;
+    const N=id=>(id in idx)?idx[id]:(idx[id]=n++);
+    ['bus.R','bus.S','bus.T','bus.N','bus.A','bus.B','bus.C','bus.D','bus.G'].forEach(N);
+    ELEMS.forEach(e=>{ N(e.id+'.a'); N(e.id+'.b'); });
+    const Ar=[], Ai=[]; for (let i=0;i<n;i++){ Ar.push(new Float64Array(n)); Ai.push(new Float64Array(n)); }
+    const br=new Float64Array(n), bi=new Float64Array(n);
+    const gnd=(a,yr,yi)=>{ Ar[a][a]+=yr; Ai[a][a]+=yi; };
+    const stamp=(a,b,yr,yi)=>{ if (a===b) return; Ar[a][a]+=yr;Ai[a][a]+=yi;Ar[b][b]+=yr;Ai[b][b]+=yi;Ar[a][b]-=yr;Ai[a][b]-=yi;Ar[b][a]-=yr;Ai[b][a]-=yi; };
+    const J=j=>idx[nodeOf(j)];
+    for (let i=0;i<n;i++) gnd(i,P.GMIN,0);
+    gnd(idx['bus.G'],1/P.RN,0);   /* borne de terra das fontes CC */
+    const E={};
+    if (st.mode==='ac3'){
+      gnd(idx['bus.N'],1/P.RN,0);
+      const vf=st.vll/Math.sqrt(3);
+      PH.forEach((p,k)=>{
+        const a=[0,-120,120][k]*Math.PI/180;
+        E[p]={re:vf*Math.cos(a), im:vf*Math.sin(a)};
+        if (opt.sources && st.breaker){ const i=idx['bus.'+p]; gnd(i,1/P.ZS,0); br[i]+=E[p].re/P.ZS; bi[i]+=E[p].im/P.ZS; }
+      });
+    } else if (opt.sources){
+      SRC.forEach(s=>{
+        const q=st.src[s.k]; if (!q.on) return;
+        const e=q.v, a=idx[s.p], b=idx[s.n];
+        if (opt.cc&&opt.cc[s.k]){ const il=ilim(q); br[a]+=il; br[b]-=il; return; }   /* em limite: fonte de corrente */
+        stamp(a,b,1/P.ZS,0); br[a]+=e/P.ZS; br[b]-=e/P.ZS;   /* fonte flutuante: Norton entre + e − */
+      });
+    }
+    ELEMS.forEach(e=>{ if (st.sw[e.id]){ const y=yElem(e.kind,w,st.rv&&st.rv[e.id]); stamp(idx[e.id+'.a'],idx[e.id+'.b'],y.r,y.i); } });
+    st.wires.forEach(x=>stamp(J(x.a),J(x.b),1/P.RWIRE,0));
+    st.volts.forEach(m=>{ if (m.red && m.black && !m.ohm && m.id!==opt.skipV) stamp(J(m.red),J(m.black),1/P.RVOLT,0); });
+    st.watts.forEach(x=>{
+      if (x.ip && x.in) stamp(J(x.ip),J(x.in),1/P.RAMM,0);
+      if (x.vp && x.vn) stamp(J(x.vp),J(x.vn),1/P.RWPOT,0);
+    });
+    return {idx,n,Ar,Ai,br,bi,E,J};
+  }
+
+  function solveOnce(st, cc){
+    const w=2*Math.PI*freqOf(st), M=build(st,w,{sources:true,cc});
+    const [xr,xi]=linsolve(M.Ar,M.Ai,M.br,M.bi,M.n);
+    const V=id=>{ const i=M.J(id); return {re:xr[i], im:xi[i]}; };
+    const sub=cx.sub;
+    const res={mode:st.mode, f:freqOf(st), elem:{}, wireI:{}, over:[], culprits:[], tripped:false, trip:[]};
+    const tot=(ps,qs)=>{ const s=Math.hypot(ps,qs); return {p:ps,q:qs,s,fp:s>0.05?Math.abs(ps)/s:null,kind:s>0.05?(qs>0.01*s?'indutivo':(qs<-0.01*s?'capacitivo':'unitário')):null}; };
+    if (st.mode==='ac3'){
+      res.on=!!st.breaker; res.vf=st.vll/Math.sqrt(3); res.phase={};
+      let ps=0, qs=0, imax=0;
+      PH.forEach(p=>{
+        const v=V('bus.'+p), i=st.breaker?{re:(M.E[p].re-v.re)/P.ZS, im:(M.E[p].im-v.im)/P.ZS}:{re:0,im:0};
+        const pp=v.re*i.re+v.im*i.im, qq=v.im*i.re-v.re*i.im;
+        res.phase[p]={v,i,vabs:abs(v),iabs:abs(i),p:pp,q:qq}; ps+=pp; qs+=qq; imax=Math.max(imax,abs(i));
+      });
+      const vn=V('bus.N'); res.iN={re:vn.re/P.RN, im:vn.im/P.RN}; res.iNabs=abs(res.iN); imax=Math.max(imax,res.iNabs);
+      if (st.breaker && imax>P.ITRIP){ res.tripped=true; res.itrip=imax; }
+      res.total=tot(ps,qs);
+    } else {
+      res.src={}; let ps=0, qs=0;
+      SRC.forEach(s=>{
+        const q=st.src[s.k], v=sub(V(s.p),V(s.n)), e=q.on?q.v:0;
+        const i=!q.on?{re:0,im:0}:(cc&&cc[s.k])?{re:ilim(q),im:0}:{re:(e-v.re)/P.ZS, im:(0-v.im)/P.ZS};
+        const pp=v.re*i.re+v.im*i.im, qq=v.im*i.re-v.re*i.im;
+        res.src[s.k]=Object.assign({on:!!q.on, set:q.v, v, i, vabs:abs(v), iabs:abs(i)}, tot(pp,qq));
+        ps+=pp; qs+=qq;
+        if (st.mode==='ac1' && q.on && abs(i)>P.ITRIP1) res.trip.push(s.k);
+      });
+      res.on=SRC.some(s=>st.src[s.k].on);
+      res.total=tot(ps,qs);
+    }
+    const w0=w;
+    ELEMS.forEach(e=>{
+      const v=sub(V(e.id+'.a'),V(e.id+'.b')), on=!!st.sw[e.id], y=yElem(e.kind,w0,st.rv&&st.rv[e.id]);
+      const i=on?{re:v.re*y.r-v.im*y.i, im:v.re*y.i+v.im*y.r}:{re:0,im:0};
+      res.elem[e.id]={v,i,vabs:abs(v),iabs:abs(i)};
+      if (on && abs(v)>P.VMAX) res.over.push(e.id);
+    });
+    st.wires.forEach(x=>{ const d=sub(V(x.a),V(x.b)); res.wireI[x.id]={re:d.re/P.RWIRE, im:d.im/P.RWIRE}; });
+    res.volts={};
+    st.volts.forEach(m=>{ const z=(m.red&&m.black)?sub(V(m.red),V(m.black)):null; res.volts[m.id]=m.ohm?{ohm:true}:(z?{z,abs:abs(z)}:null); });
+    res.w={};
+    st.watts.forEach(x=>{
+      let i=null; if (x.ip && x.in){ const d=sub(V(x.ip),V(x.in)); i={re:d.re/P.RAMM, im:d.im/P.RAMM}; }
+      const v=(x.vp&&x.vn)?sub(V(x.vp),V(x.vn)):null;
+      res.w[x.id]={v,i,vabs:v?abs(v):null,iabs:i?abs(i):null,p:(v&&i)?v.re*i.re+v.im*i.im:null};
+      if (i && abs(i)>Math.min(P.ITRIP,P.ITRIP1)) res.culprits.push('W'+x.id);
+    });
+    res.clamps={};
+    st.clamps.forEach(m=>{ const c=m.wire!=null?res.wireI[m.wire]:null; const z=c?(m.flip?{re:-c.re,im:-c.im}:c):null; res.clamps[m.id]=z?{z,abs:abs(z)}:null; });
+    return res;
+  }
+
+  /* Ohmímetro: injeta 1 A entre as pontas com todas as fontes fora do circuito (resistência em CC). */
+  function ohm(st, m){
+    const M=build(st,0,{sources:false, skipV:m.id});
+    const a=M.J(m.red), b=M.J(m.black);
+    if (a===b) return 0;
+    M.br[a]+=1; M.br[b]-=1;
+    const [xr]=linsolve(M.Ar,M.Ai,M.br,M.bi,M.n);
+    return xr[a]-xr[b];
+  }
+
+  function solve(st){
+    let r;
+    if (st.mode==='dc'){
+      /* cada fonte CC regula tensão (CV) até a corrente chegar ao limite; daí em diante regula corrente (CC) */
+      const cc={1:false,2:false}; r=solveOnce(st,cc);
+      for (let it=0; it<8; it++){
+        let ch=false;
+        SRC.forEach(s=>{ const q=r.src[s.k]; if (!q.on) return;
+          if (!cc[s.k] && q.i.re>ilim(st.src[s.k])+1e-5){ cc[s.k]=true; ch=true; }
+          else if (cc[s.k] && q.v.re>q.set+1e-6){ cc[s.k]=false; ch=true; } });
+        if (!ch) break; r=solveOnce(st,cc);
+      }
+      SRC.forEach(s=>{ r.src[s.k].cc = cc[s.k]; });
+      r.cc = cc[1]||cc[2];
+    } else r=solveOnce(st);
+    st.volts.forEach(m=>{
+      if (!m.ohm) return;
+      if (!(m.red&&m.black)) { r.volts[m.id]={ohm:true, R:null}; return; }
+      if (r.on) { r.volts[m.id]={ohm:true, live:true}; return; }
+      const R=ohm(st,m); r.volts[m.id]={ohm:true, R: R>P.OHM_OL?Infinity:R};
+    });
+    return r;
+  }
+
+  /* ---------------- práticas ---------------- */
+  const has=(arr,x,t=0.03)=>arr.some(v=>near(v,x,t));
+  function meas(r, ctx){
+    const V=[], A=[], O=[];
+    Object.values(r.volts).forEach(v=>{ if (!v) return; if (v.ohm){ if (v.R!=null && isFinite(v.R)) O.push(v.R); } else V.push(v.abs); });
+    Object.values(r.clamps).forEach(v=>{ if (v) A.push(v.abs); });
+    Object.values(r.w).forEach(q=>{ if (q.i) A.push(q.iabs); });
+    return {V, A, O, chs:(ctx&&ctx.chs)||[]};
+  }
+  const angDiff=(a,b)=>{ let d=a-b; while(d>180)d-=360; while(d<=-180)d+=360; return d; };
+  /* canal do osciloscópio com o módulo e o ângulo esperados (aceita o medidor invertido, 180° a mais) */
+  const onScope=(m,kind,z,tm=0.03,ta=2.5)=>m.chs.some(c=>c.z && c.kind===kind && near(abs(c.z),abs(z),tm) && (Math.abs(angDiff(deg(c.z),deg(z)))<=ta || Math.abs(angDiff(deg(c.z),deg(z)+180))<=ta));
+  /* a corrente que sai do + da fonte k confere com a esperada, em módulo e ângulo: é assim que a prática reconhece o circuito montado */
+  const srcIs=(r,k,z,tm=0.025,ta=2.5)=>{ const q=r.src&&r.src[k]; if (!q||!q.on||q.iabs<1e-6) return false; return near(q.iabs,abs(z),tm) && Math.abs(angDiff(deg(q.i),deg(z)))<=ta; };
+  const setIs=(st,k,v,f)=>Math.abs(st.src[k].v-v)<=Math.max(0.011,0.002*v) && (f==null || Math.abs(st.f-f)<0.5);
+  const off=(r,k)=>!r.src[k].on;
+  /* marca, na memória da prática, quais valores esperados já apareceram em algum medidor */
+  function seen(mem,key,cond,vals,list,t=0.03){
+    const s=mem[key]||(mem[key]=new Set());
+    if (cond) vals.forEach((x,i)=>{ if (has(list,x,t)) s.add(i); });
+    return s.size;
+  }
+  const mA=x=>fmt(x*1000,1)+' mA', VV=(x,d=2)=>fmt(x,d)+' V', OH=x=>fmt(x,x<100?1:0)+' Ω', AN=z=>(deg(z)>=0?'+':'')+fmt(deg(z),1)+'°';
+  const pol=(z,u,d=2)=>`${fmt(abs(z),d)} ${u} ∠ ${AN(z)}`;
+
+  function practicesAC1(){
+    const w=W, j=x=>cx.c(0,x), c=cx.c;
+    const L=[];
+    L.push({id:'livre', nav:'Livre', title:'Montagem livre (CA monofásica)',
+      html:`<p>Bancada com duas fontes CA isoladas, E1 e E2, cada uma com bornes + e −. As duas trabalham em fase (∠ 0°) e na mesma frequência, ajustada no controle de frequência de E1 (10 a 1000 Hz).</p>
+<ol><li><b>Fontes:</b> gire o botão de tensão de cada uma e ligue a saída no interruptor ao lado dos bornes. Fonte desligada fica aberta: para anular uma fonte, desligue-a e ponha um cabo no lugar dela.</li><li><b>Cabos:</b> toque em um borne e depois em outro, ou arraste. As pontas dos medidores e os alicates também podem ser arrastados.</li><li><b>Estágios:</b> cada estágio só conduz com a chave em LIGA. Para 500 mH, ponha dois indutores em paralelo; para 9,5 µF, dois capacitores em série; para 75 Ω, dois resistores em paralelo.</li><li><b>Osciloscópio:</b> mostra módulo, valor de pico e ângulo de cada canal, sempre com E1 como referência (0°).</li></ol>
+<p>A bancada abre com R1 em paralelo com L1, alimentados por E1 em 30 V.</p>`, checks:[]});
+
+    { /* Lab 01 – RC */
+      const E=30, Xc=1/(w*P.C), Z=c(P.R,-Xc), I=cx.div(c(E),Z), VR=cx.sc(I,P.R), VC=cx.mul(I,j(-Xc));
+      const base=r=>srcIs(r,1,I)&&off(r,2);
+      L.push({id:'l1rc', nav:'1 RC', title:'Lab 01 · Circuito RC',
+        html:`<p>Roteiro: E = 30 V, R = 150 Ω, C = 19 µF, em série.</p>
+<ol><li>Com a saída de E1 desligada, ajuste 30 V e 60 Hz.</li><li>Ligue + de E1 ao borne de cima de C1, o borne de baixo de C1 ao de cima de R1 e o de baixo de R1 ao − de E1. A ordem de R e C pode ser trocada, como nos dois desenhos do roteiro.</li><li>Ligue as chaves de R1 e C1 e a saída de E1.</li><li><b>Tabela 1:</b> meça E, VR e VC com voltímetros e I com o alicate.</li><li><b>Tabela 2:</b> ponha VR e VC em canais do osciloscópio. Ele mostra o valor de pico (VRmax, VCmax) e o ângulo em relação a E.</li></ol>`,
+        checks:[
+          {text:'Fonte E1 ajustada em 30 V e 60 Hz, com a saída ligada', ok:(r,st)=>setIs(st,1,30,60)&&r.src[1].on},
+          {text:'Circuito RC série montado (a corrente da fonte confere)', hint:`I = ${pol(I,'A',3)}`, ok:base},
+          {text:'Tabela 1 · E medida', hint:`≈ ${VV(E,1)}`, ok:(r,st,m)=>base(r)&&has(m.V,E,0.02)},
+          {text:'Tabela 1 · VR medida', hint:`≈ ${VV(abs(VR))}`, ok:(r,st,m)=>base(r)&&has(m.V,abs(VR))},
+          {text:'Tabela 1 · VC medida', hint:`≈ ${VV(abs(VC))}`, ok:(r,st,m)=>base(r)&&has(m.V,abs(VC))},
+          {text:'Tabela 1 · I medida', hint:`≈ ${mA(abs(I))}`, ok:(r,st,m)=>base(r)&&has(m.A,abs(I))},
+          {text:'Tabela 2 · VRmax e ϕR (= ϕI) no osciloscópio', hint:`VRmax ≈ ${VV(abs(VR)*Math.SQRT2)} · ϕR ≈ ${AN(VR)}`, ok:(r,st,m)=>base(r)&&(onScope(m,'v',VR)||onScope(m,'i',I))},
+          {text:'Tabela 2 · VCmax e ϕC no osciloscópio', hint:`VCmax ≈ ${VV(abs(VC)*Math.SQRT2)} · ϕC ≈ ${AN(VC)}`, ok:(r,st,m)=>base(r)&&onScope(m,'v',VC)}],
+        done:'Registre os valores e use-os nas questões de Resultados e Conclusões do roteiro (defasagem entre tensão e corrente, soma dos ângulos, diagrama fasorial).'});
+    }
+    { /* Lab 01 – RL */
+      const E=30, XL=w*P.L, Z=c(P.R,XL), I=cx.div(c(E),Z), VR=cx.sc(I,P.R), VLz=cx.mul(I,j(XL));
+      const base=r=>srcIs(r,1,I)&&off(r,2);
+      L.push({id:'l1rl', nav:'1 RL', title:'Lab 01 · Circuito RL',
+        html:`<p>Roteiro: E = 30 V, R = 150 Ω, L = 1 H, em série.</p>
+<ol><li>Com a saída de E1 desligada, ajuste 30 V e 60 Hz.</li><li>Ligue + de E1 ao borne de cima de L1, o de baixo de L1 ao de cima de R1 e o de baixo de R1 ao − de E1.</li><li>Ligue as chaves e a saída de E1.</li><li>Meça VR, VL e I. <b>Tabela 3:</b> ponha VR (ou a corrente) em um canal do osciloscópio e leia ϕR.</li></ol>`,
+        checks:[
+          {text:'Fonte E1 ajustada em 30 V e 60 Hz, com a saída ligada', ok:(r,st)=>setIs(st,1,30,60)&&r.src[1].on},
+          {text:'Circuito RL série montado (a corrente da fonte confere)', hint:`I = ${pol(I,'A',3)}`, ok:base},
+          {text:'VR medida', hint:`≈ ${VV(abs(VR))}`, ok:(r,st,m)=>base(r)&&has(m.V,abs(VR))},
+          {text:'VL medida', hint:`≈ ${VV(abs(VLz))}`, ok:(r,st,m)=>base(r)&&has(m.V,abs(VLz))},
+          {text:'I medida', hint:`≈ ${mA(abs(I))}`, ok:(r,st,m)=>base(r)&&has(m.A,abs(I))},
+          {text:'Tabela 3 · ϕR no osciloscópio', hint:`ϕR ≈ ${AN(VR)}`, ok:(r,st,m)=>base(r)&&(onScope(m,'v',VR)||onScope(m,'i',I))}],
+        done:'Compare com o circuito RC: em um a corrente está adiantada e no outro atrasada em relação à tensão. Responda aos itens 1a e 1b do roteiro com os seus valores.'});
+    }
+    { /* Lab 02 – Kirchhoff */
+      const E=20, XL=w*0.5, Xc=1/(w*9.5e-6);
+      const Z1=c(150,XL), Z2=c(150,-Xc), Z3=c(75,XL), Zp=cx.par(Z2,Z3);
+      const I1=cx.div(c(E),cx.add(Z1,Zp)), VZ2=cx.mul(I1,Zp), VZ1=cx.mul(I1,Z1), I2=cx.div(VZ2,Z2), I3=cx.div(VZ2,Z3);
+      const base=r=>srcIs(r,1,I1)&&off(r,2);
+      L.push({id:'l2', nav:'2', title:'Lab 02 · Leis de Kirchhoff',
+        html:`<p>Roteiro: E = 20 V ∠ 0°, Z1 = R1 + jXL1, Z2 = R2 − jXC, Z3 = R3 + jXL2. Na bancada, os valores do roteiro se montam assim:</p>
+<ol><li><b>R1 = 150 Ω:</b> estágio R1. <b>L1 = 500 mH:</b> estágios L1 e L2 em paralelo. Z1 = R1 em série com esse par, do + de E1 até o nó a.</li><li><b>C = 9,5 µF:</b> estágios C1 e C2 em série. <b>R2 = 150 Ω:</b> estágio R2. Z2 = C em série com R2, do nó a até o − de E1.</li><li><b>L2 = 500 mH:</b> estágios L3 e L4 em paralelo. <b>R3 = 75 Ω:</b> estágios R3 e R4 em paralelo. Z3 = L2 em série com R3, também do nó a até o − de E1.</li><li>Ajuste E1 em 20 V, 60 Hz, ligue as chaves e a saída.</li><li>Para cada grandeza das Tabelas 1 e 2, ponha o medidor em um canal do osciloscópio: ele dá o módulo e o ângulo (referência: E).</li></ol>`,
+        checks:[
+          {text:'Fonte E1 ajustada em 20 V e 60 Hz, com a saída ligada', ok:(r,st)=>setIs(st,1,20,60)&&r.src[1].on},
+          {text:'Circuito montado (a corrente da fonte confere)', hint:`I = ${pol(I1,'A',3)}`, ok:base},
+          {text:'Tabela 1 · VZ1 (módulo e ângulo)', hint:pol(VZ1,'V'), ok:(r,st,m)=>base(r)&&onScope(m,'v',VZ1)},
+          {text:'Tabela 1 · VZ2 (módulo e ângulo)', hint:pol(VZ2,'V'), ok:(r,st,m)=>base(r)&&onScope(m,'v',VZ2)},
+          {text:'Tabela 2 · IZ1 (módulo e ângulo)', hint:pol(I1,'A',3), ok:(r,st,m)=>base(r)&&onScope(m,'i',I1)},
+          {text:'Tabela 2 · IZ2 (módulo e ângulo)', hint:pol(I2,'A',3), ok:(r,st,m)=>base(r)&&onScope(m,'i',I2)},
+          {text:'Tabela 2 · IZ3 (módulo e ângulo)', hint:pol(I3,'A',3), ok:(r,st,m)=>base(r)&&onScope(m,'i',I3)}],
+        done:'Com os valores medidos, verifique a lei das malhas na malha 1 (E = VZ1 + VZ2, somando fasores) e a lei dos nós no nó a (IZ1 = IZ2 + IZ3).'});
+    }
+    { /* Lab 03 – Superposição */
+      const E1=20, E2=40, Z1=c(150,w*1), Z2=c(75,-1/(w*38e-6)), Z3=c(75);
+      const Yt=cx.add(cx.add(cx.inv(Z1),cx.inv(Z2)),cx.inv(Z3));
+      const Vm=cx.div(cx.add(cx.div(c(E1),Z1),cx.div(c(E2),Z2)),Yt), Vm1=cx.div(cx.div(c(E1),Z1),Yt), Vm2=cx.div(cx.div(c(E2),Z2),Yt);
+      const I3=cx.div(Vm,Z3), I31=cx.div(Vm1,Z3), I32=cx.div(Vm2,Z3);
+      const Is1=cx.div(cx.sub(c(E1),Vm),Z1), Is1p=cx.div(cx.sub(c(E1),Vm1),Z1), Is2pp=cx.div(cx.sub(c(E2),Vm2),Z2);
+      const tot=r=>r.src[1].on&&r.src[2].on&&srcIs(r,1,Is1), p1=r=>off(r,2)&&srcIs(r,1,Is1p), p2=r=>off(r,1)&&srcIs(r,2,Is2pp);
+      L.push({id:'l3', nav:'3', title:'Lab 03 · Superposição',
+        html:`<p>Roteiro: E1 = 20 V ∠ 0°, E2 = 40 V ∠ 0°, R1 = 150 Ω, L = 1 H, R2 = 75 Ω, C = 38 µF, R3 = 75 Ω. I3 é a corrente em R3.</p>
+<ol><li><b>Ramo de E1:</b> + de E1 → R1 → L1 → nó central.</li><li><b>R3 = 75 Ω</b> (estágios R4 e R5 em paralelo): do nó central ao − comum.</li><li><b>Ramo de E2:</b> nó central → R2 = 75 Ω (estágios R2 e R3 em paralelo) → C = 38 µF (estágios C1 e C2 em paralelo) → + de E2.</li><li>Ligue o − de E1 e o − de E2 ao mesmo ponto, embaixo de R3.</li><li><b>Tabela 1:</b> as duas fontes ligadas. <b>Tabela 2:</b> só E1; desligue E2 e ponha um cabo no lugar dela (do capacitor ao − comum). <b>Tabela 3:</b> só E2, com E1 trocada por um cabo.</li><li>Meça I3 com um alicate em um canal do osciloscópio, para ter módulo e ângulo.</li></ol>`,
+        checks:[
+          {text:'Fontes ajustadas: E1 = 20 V e E2 = 40 V, 60 Hz', ok:(r,st)=>setIs(st,1,20,60)&&setIs(st,2,40)},
+          {text:'Tabela 1 · I3 com as duas fontes', hint:pol(I3,'A',3), ok:(r,st,m)=>tot(r)&&onScope(m,'i',I3)},
+          {text:'Tabela 2 · I′3 só com E1 (E2 trocada por um curto)', hint:pol(I31,'A',3), ok:(r,st,m)=>p1(r)&&onScope(m,'i',I31)},
+          {text:'Tabela 3 · I″3 só com E2 (E1 trocada por um curto)', hint:pol(I32,'A',3), ok:(r,st,m)=>p2(r)&&onScope(m,'i',I32)}],
+        done:'Some I′3 e I″3 como fasores e compare com I3 da Tabela 1. Se uma das parciais não marcou, confira se a fonte anulada foi trocada por um cabo, e não só desligada.'});
+    }
+    { /* Lab 04 – Potência e FP */
+      const E=30, XL=w*0.5, Yc=w*P.C;
+      const Ia=c(E/P.R), Zrl=c(P.R,XL), Ib=cx.div(c(E),Zrl), VRb=cx.sc(Ib,P.R), VLb=cx.mul(Ib,j(XL)), Icap=c(0,E*Yc), Ic=cx.add(Ib,Icap);
+      const c1=r=>srcIs(r,1,Ia)&&off(r,2), c2=r=>srcIs(r,1,Ib)&&off(r,2), c3=r=>srcIs(r,1,Ic)&&off(r,2);
+      L.push({id:'l4', nav:'4', title:'Lab 04 · Potência e fator de potência',
+        html:`<p>Roteiro: E = 30 V, R = 150 Ω, L = 500 mH (estágios L1 e L2 em paralelo), C = 19 µF. São três montagens, uma depois da outra.</p>
+<ol><li><b>Circuito 1 (Tabela 1):</b> só R1 ligado a E1. Meça VR e I.</li><li><b>Circuito 2 (Tabelas 2 e 3):</b> R1 em série com L (L1 ∥ L2). Meça E, VR, VL e I.</li><li><b>Circuito 3 (Tabelas 4 e 5):</b> mantenha R em série com L e ligue C1 entre o borne de cima de R1 e o − de E1, em paralelo com o conjunto. Assim o cabo que sai do + de E1 leva a corrente total: ponha nele um alicate (IF) e outro alicate no cabo de C1 (ICap).</li><li>Opcional: um wattímetro na fonte confere o P calculado nas Tabelas 3 e 5.</li></ol>`,
+        checks:[
+          {text:'Fonte E1 ajustada em 30 V e 60 Hz, com a saída ligada', ok:(r,st)=>setIs(st,1,30,60)&&r.src[1].on},
+          {text:'Circuito 1 · VR e I medidos', hint:`VR ≈ ${VV(E,1)} · I ≈ ${mA(abs(Ia))}`, ok:(r,st,m)=>c1(r)&&has(m.V,E,0.02)&&has(m.A,abs(Ia))},
+          {text:'Circuito 2 · I medida', hint:`≈ ${mA(abs(Ib))}`, ok:(r,st,m)=>c2(r)&&has(m.A,abs(Ib))},
+          {text:'Circuito 2 · VR medida', hint:`≈ ${VV(abs(VRb))}`, ok:(r,st,m)=>c2(r)&&has(m.V,abs(VRb))},
+          {text:'Circuito 2 · VL medida', hint:`≈ ${VV(abs(VLb))}`, ok:(r,st,m)=>c2(r)&&has(m.V,abs(VLb))},
+          {text:'Circuito 3 · IF medida', hint:`≈ ${mA(abs(Ic))}`, ok:(r,st,m)=>c3(r)&&has(m.A,abs(Ic))},
+          {text:'Circuito 3 · ICap medida', hint:`≈ ${mA(abs(Icap))}`, ok:(r,st,m)=>c3(r)&&has(m.A,abs(Icap))}],
+        done:'Calcule fp, S, P e Q das Tabelas 3 e 5 com os valores medidos e responda às questões do roteiro, incluindo a capacitância para fator de potência unitário.'});
+    }
+    { /* Lab 05 – Ressonância */
+      const E=10, R=150, Lh=0.5, Cf=9.5e-6, f0=1/(2*Math.PI*Math.sqrt(Lh*Cf));
+      const ser=f=>{ const ww=2*Math.PI*f, Z=c(R,ww*Lh-1/(ww*Cf)), I=cx.div(c(E),Z); return {I, VL:cx.mul(I,j(ww*Lh)), VC:cx.mul(I,j(-1/(ww*Cf)))}; };
+      const par=f=>{ const ww=2*Math.PI*f, IL=c(0,-E/(ww*Lh)), IC=c(0,E*ww*Cf); return {IL, IC, I:cx.add(cx.add(c(E/R),IL),IC)}; };
+      const isS=(r,st)=>off(r,2)&&srcIs(r,1,ser(st.f).I,0.03,3), isP=(r,st)=>off(r,2)&&srcIs(r,1,par(st.f).I,0.03,3);
+      const atF0=st=>Math.abs(st.f-f0)<=1;
+      const sweep=(mem,key,cond,st)=>{ const s=mem[key]||(mem[key]=new Set()); if (cond) s.add(Math.round(st.f)); return s; };
+      const sweepOK=s=>s.size>=8 && [...s].some(x=>x<f0-1) && [...s].some(x=>x>f0+1);
+      L.push({id:'l5', nav:'5', title:'Lab 05 · Ressonância série e paralela',
+        html:`<p>Roteiro: R = 150 Ω, L = 500 mH (estágios L1 e L2 em paralelo), C = 9,5 µF (estágios C1 e C2 em série). O roteiro não fixa a tensão da fonte; aqui usamos E1 = 10 V.</p>
+<ol><li><b>Série:</b> + de E1 → R1 → L (L1 ∥ L2) → C (C1 e C2 em série) → − de E1.</li><li>Varie a frequência no controle de E1 e procure a corrente máxima: essa é a frequência de ressonância. Anote VL e IL nela.</li><li><b>Tabela 1:</b> meça I, VL e VC em frequências de 10 a 1000 Hz, abaixo e acima da ressonância. Use “Registrar leitura” para montar a tabela.</li><li><b>Paralela:</b> ligue R1, L (L1 ∥ L2) e C (C1 + C2 em série) os três em paralelo nos terminais de E1. Ponha um alicate no cabo do ramo de L e outro no do ramo de C.</li><li><b>Tabela 4:</b> meça IL e IC na mesma faixa de frequências e encontre a frequência em que IL = IC.</li></ol>`,
+        checks:[
+          {text:'Fonte E1 ajustada em 10 V, com a saída ligada', ok:(r,st)=>setIs(st,1,10)&&r.src[1].on},
+          {text:'Série · frequência de ressonância encontrada', hint:`≈ ${fmt(f0,1)} Hz: corrente máxima, em fase com E`, ok:(r,st,m)=>isS(r,st)&&atF0(st)&&has(m.A,abs(ser(st.f).I),0.04)},
+          {text:'Série · VL e IL medidos na ressonância', hint:`VL ≈ ${VV(abs(ser(f0).VL))} · IL ≈ ${mA(abs(ser(f0).I))}`, ok:(r,st,m)=>isS(r,st)&&atF0(st)&&has(m.V,abs(ser(st.f).VL),0.04)&&has(m.A,abs(ser(st.f).I),0.04)},
+          {text:'Tabela 1 · série medida em 8 frequências, abaixo e acima da ressonância', progress:mem=>`${(mem.s||new Set()).size} de 8`, ok:(r,st,m,mem)=>sweepOK(sweep(mem,'s',isS(r,st)&&has(m.A,abs(ser(st.f).I),0.04),st))},
+          {text:'Paralela · frequência em que IL = IC', hint:`≈ ${fmt(f0,1)} Hz, com IL = IC ≈ ${mA(abs(par(f0).IL))}`, ok:(r,st,m)=>isP(r,st)&&atF0(st)&&has(m.A,abs(par(st.f).IL),0.04)&&has(m.A,abs(par(st.f).IC),0.04)},
+          {text:'Tabela 4 · paralela medida em 8 frequências, abaixo e acima da ressonância', progress:mem=>`${(mem.p||new Set()).size} de 8`, ok:(r,st,m,mem)=>sweepOK(sweep(mem,'p',isP(r,st)&&has(m.A,abs(par(st.f).IL),0.04)&&has(m.A,abs(par(st.f).IC),0.04),st))}],
+        done:'Com o registro de leituras, faça os gráficos pedidos (XL e XC, |Z| e θ, IL e IC em função da frequência) e compare a frequência de ressonância medida com a calculada.'});
+    }
+    return L;
+  }
+
+  function practicesDC(){
+    const L=[];
+    const anyOn=(r,v)=>[1,2].find(k=>r.src[k].on&&near(r.src[k].set,v,0.002));
+    L.push({id:'livre', nav:'Livre', title:'Montagem livre (corrente contínua)',
+      html:`<p>Bancada com o módulo de resistores (150 Ω por estágio) e duas fontes CC de bancada isoladas, E1 e E2, de 0 a 30 V, com limite de corrente ajustável de 0 a 5 A.</p>
+<ol><li><b>Tensão:</b> GROSSO ajusta de 1 em 1 V e FINO soma de 0 a 1 V, em passos de 0,05 V. Para 26,25 V: grosso em 26 e fino em 0,25. Depois de tocar num botão, as setas do teclado dão o ajuste passo a passo.</li><li><b>Corrente:</b> o botão da esquerda define o limite. Abaixo dele a fonte mantém a tensão (luz CV); se a carga pedir mais, ela mantém a corrente e a tensão cai (luz CC).</li><li><b>Bornes:</b> − preto, ⏚ terra verde e + vermelho. O circuito vai entre + e −; o terra é a carcaça e não está ligado ao −. Cabem vários cabos no mesmo borne.</li><li><b>Combinações:</b> 75 Ω = dois estágios em paralelo; 300 Ω = dois em série; 50 Ω = três em paralelo; 100 Ω = um em paralelo com dois em série; 200 Ω = um em série com três em paralelo.</li><li><b>Ohmímetro:</b> o botão Ω no painel Voltímetros / Ohmímetros troca a função. Desligue as fontes antes de medir resistência.</li><li><b>Alicate:</b> indica em mA, com sinal conforme o sentido da seta.</li></ol>`, checks:[]});
+    { /* Lab 01 – Lei de Ohm */
+      const RS=[[150,'R1 = 150 Ω (estágio R1)'],[300,'R2 = 300 Ω (estágios R2 e R3 em série)'],[75,'R3 = 75 Ω (estágios R4 e R5 em paralelo)']], VS=[1,3,10,15,20];
+      const rec=(r,st,m,mem,R)=>{
+        const s=mem['r'+R]||(mem['r'+R]=new Set());
+        [1,2].forEach(k=>{ const q=r.src[k]; if (!q.on||q.cc||q.iabs<1e-5) return;
+          const V=VS.find(v=>Math.abs(q.set-v)<0.026); if (V==null) return;
+          if (near(q.set/q.iabs,R,0.02) && has(m.V,V,0.02) && has(m.A,V/R,0.02)) s.add(V); });
+        return s; };
+      L.push({id:'d1', nav:'1', title:'Lab 01 · Lei de Ohm',
+        html:`<p>O roteiro usa resistores de protoboard; aqui eles são formados com a caixa de 150 Ω:</p>
+<ol><li><b>Tabela 2:</b> com as fontes desligadas, meça R1, R2 e R3 com o ohmímetro.</li><li><b>Tabela 3:</b> ligue um resistor de cada vez a E1 e meça a corrente em 1, 3, 10, 15 e 20 V, com o voltímetro conferindo a tensão sobre ele.</li></ol><p>${RS.map(x=>x[1]).join('; ')}.</p>`,
+        checks:[
+          {text:'Tabela 2 · R1, R2 e R3 medidos com o ohmímetro', progress:mem=>`${(mem.o||new Set()).size} de 3`, hint:'150, 300 e 75 Ω', ok:(r,st,m,mem)=>seen(mem,'o',true,[150,300,75],m.O,0.01)===3},
+          ...RS.map(([R,t])=>({text:`Tabela 3 · ${t.split(' (')[0]} em 1, 3, 10, 15 e 20 V`, progress:mem=>`${(mem['r'+R]||new Set()).size} de 5`, hint:VS.map(v=>mA(v/R)).join(' · '), ok:(r,st,m,mem)=>rec(r,st,m,mem,R).size===5}))],
+        done:'Faça o gráfico de tensão por corrente dos três resistores e calcule R pela inclinação de cada reta.'});
+    }
+    { /* Lab 02 – Divisores e Kirchhoff */
+      const E=12, sE=r=>anyOn(r,E)!=null, I=r=>{ const k=anyOn(r,E); return k?r.src[k].iabs:0; };
+      const vb=[75,150,300], Rsb=525, Ib=E/Rsb, Rpd=1/(1/75+1/150+1/300);
+      L.push({id:'d2', nav:'2', title:'Lab 02 · Divisores de tensão e de corrente',
+        html:`<p>Use E = 12 V. Valores iguais: três estágios de 150 Ω. Valores diferentes: 75 Ω (R1 ∥ R2 da caixa), 150 Ω (R3) e 300 Ω (R4 + R5).</p>
+<ol><li><b>a) Divisor de tensão, iguais:</b> três resistores em série. Meça Req com o ohmímetro (fonte desligada) e depois as tensões com E1 ligada.</li><li><b>b) Divisor de tensão, diferentes:</b> o mesmo com 75, 150 e 300 Ω em série.</li><li><b>c) Divisor de corrente, iguais:</b> três resistores em paralelo. Leve um único cabo do + de E1 até o ponto de união dos resistores: o alicate nesse cabo mede I. Meça também Req e a corrente de cada ramo.</li><li><b>d) Divisor de corrente, diferentes:</b> 75, 150 e 300 Ω em paralelo, também com um único cabo da fonte até a união. No ramo de 75 Ω, meça a corrente em um cabo que alimente os dois estágios juntos.</li></ol>`,
+        checks:[
+          {text:'a) Req de três resistores iguais em série', hint:OH(450), ok:(r,st,m)=>has(m.O,450,0.01)},
+          {text:'a) VR1, VR2 e VR3', hint:VV(4), ok:(r,st,m)=>sE(r)&&near(I(r),E/450,0.02)&&has(m.V,4,0.02)},
+          {text:'b) Req com 75, 150 e 300 Ω em série', hint:OH(Rsb), ok:(r,st,m)=>has(m.O,Rsb,0.01)},
+          {text:'b) VR1, VR2 e VR3', progress:mem=>`${(mem.b||new Set()).size} de 3`, hint:vb.map(x=>VV(Ib*x)).join(' · '), ok:(r,st,m,mem)=>seen(mem,'b',sE(r)&&near(I(r),Ib,0.02),vb.map(x=>Ib*x),m.V,0.02)===3},
+          {text:'c) Req de três resistores iguais em paralelo', hint:OH(50), ok:(r,st,m)=>has(m.O,50,0.01)},
+          {text:'c) I, IR1, IR2 e IR3', progress:mem=>`${(mem.c||new Set()).size} de 2`, hint:`${mA(0.24)} · ${mA(0.08)} em cada ramo`, ok:(r,st,m,mem)=>seen(mem,'c',sE(r)&&near(I(r),0.24,0.02),[0.24,0.08],m.A,0.02)===2},
+          {text:'d) Req com 75, 150 e 300 Ω em paralelo', hint:OH(Rpd), ok:(r,st,m)=>has(m.O,Rpd,0.01)},
+          {text:'d) I, IR1, IR2 e IR3', progress:mem=>`${(mem.d||new Set()).size} de 4`, hint:[0.28,0.16,0.08,0.04].map(mA).join(' · '), ok:(r,st,m,mem)=>seen(mem,'d',sE(r)&&near(I(r),0.28,0.02),[0.28,0.16,0.08,0.04],m.A,0.02)===4}],
+        done:'Verifique, com os valores medidos, a lei das malhas no divisor de tensão e a lei dos nós no divisor de corrente.'});
+    }
+    { /* Lab 03 – Estrela-triângulo */
+      const E=12, used=st=>Object.keys(st.sw).filter(id=>id.startsWith('res')&&st.sw[id]&&st.wires.some(w=>w.a===id+'.a'||w.b===id+'.a')&&st.wires.some(w=>w.a===id+'.b'||w.b===id+'.b')).length;
+      const Y=st=>used(st)<=5, D=st=>used(st)>=7, sI=(r,i)=>{ const k=anyOn(r,E); return k&&near(r.src[k].iabs,i,0.02); };
+      L.push({id:'d3', nav:'3', title:'Lab 03 · Conversão estrela-triângulo',
+        html:`<p>Roteiro: estrela com R1 = R2 = 150 Ω e R3 = 75 Ω. Na bancada: R1 no terminal a, R2 no terminal b e R3 (estágios R3 ∥ R4) no terminal c, com as outras pontas unidas no centro. Fonte: E1 = 12 V.</p>
+<ol><li><b>A) Estrela:</b> com a fonte desligada, meça a resistência entre cada par de terminais. Depois ligue E1 entre a e c, e depois entre a e b, medindo a corrente.</li><li>Calcule Ra, Rb e Rc pelas equações 4 a 6 do roteiro.</li><li><b>B) Triângulo:</b> desmonte a estrela e monte o triângulo com os valores calculados, usando combinações de estágios. Repita as medições de corrente.</li></ol>`,
+        checks:[
+          {text:'A) Estrela: resistências entre terminais medidas', progress:mem=>`${(mem.y||new Set()).size} de 2 valores`, hint:'225 Ω (a–c e b–c) e 300 Ω (a–b)', ok:(r,st,m,mem)=>seen(mem,'y',Y(st),[225,300],m.O,0.01)===2},
+          {text:'A) Estrela: fonte entre a e c', hint:mA(E/225), ok:(r,st,m)=>Y(st)&&sI(r,E/225)&&has(m.A,E/225,0.02)},
+          {text:'A) Estrela: fonte entre a e b', hint:mA(E/300), ok:(r,st,m)=>Y(st)&&sI(r,E/300)&&has(m.A,E/300,0.02)},
+          {text:'B) Triângulo: fonte entre a e c', hint:`${mA(E/225)} (triângulo com 300, 300 e 600 Ω)`, ok:(r,st,m)=>D(st)&&sI(r,E/225)&&has(m.A,E/225,0.02)},
+          {text:'B) Triângulo: fonte entre a e b', hint:mA(E/300), ok:(r,st,m)=>D(st)&&sI(r,E/300)&&has(m.A,E/300,0.02)}],
+        done:'Compare as correntes da estrela e do triângulo e responda ao item C do roteiro.'});
+    }
+    { /* Lab 04 – Superposição CC */
+      const E1=26.25, E2=14, R1=75, R2=150, R3=300;
+      const tot=r=>r.src[1].on&&r.src[2].on&&srcIs(r,1,cx.c((E1-17)/R1),0.02);
+      const p1=r=>off(r,2)&&srcIs(r,1,cx.c(0.15),0.02), p2=r=>off(r,1)&&srcIs(r,2,cx.c(0.04),0.02);
+      const T={v:[9.25,17,3], i:[(E1-17)/R1,17/R2,(17-E2)/R3]}, A1={v:[11.25,15], i:[0.15,0.1,0.05]}, A2={v:[2,12], i:[2/R1,2/R2,0.04]};
+      L.push({id:'d4', nav:'4', title:'Lab 04 · Superposição em CC',
+        html:`<p>Roteiro: E1 = 26,25 V, E2 = 14,0 V, R1 = 75 Ω (estágios R1 ∥ R2), R2 = 150 Ω (R3) e R3 = 300 Ω (R4 + R5).</p>
+<ol><li>+ de E1 → R1 → nó central; nó central → R2 → − comum; nó central → R3 → + de E2. Os − das duas fontes vão ao − comum.</li><li><b>Tabelas 2 e 3:</b> as duas fontes ligadas; meça a tensão e a corrente de cada resistor.</li><li><b>Tabelas 4 e 5:</b> só E1 (desligue E2 e ponha um cabo no lugar dela); depois só E2, com E1 trocada por um cabo.</li></ol>`,
+        checks:[
+          {text:'Fontes ajustadas: E1 = 26,25 V e E2 = 14,00 V', ok:(r,st)=>setIs(st,1,E1)&&setIs(st,2,E2)},
+          {text:'Totais · VR1, VR2 e VR3', progress:mem=>`${(mem.tv||new Set()).size} de 3`, hint:T.v.map(x=>VV(x)).join(' · '), ok:(r,st,m,mem)=>seen(mem,'tv',tot(r),T.v,m.V)===3},
+          {text:'Totais · IR1, IR2 e IR3', progress:mem=>`${(mem.ti||new Set()).size} de 3`, hint:T.i.map(mA).join(' · '), ok:(r,st,m,mem)=>seen(mem,'ti',tot(r),T.i,m.A)===3},
+          {text:'Parciais só com E1 · tensões', progress:mem=>`${(mem.av||new Set()).size} de 2 valores`, hint:'VR1 = 11,25 V · VR2 = VR3 = 15,00 V', ok:(r,st,m,mem)=>seen(mem,'av',p1(r),A1.v,m.V)===2},
+          {text:'Parciais só com E1 · correntes', progress:mem=>`${(mem.ai||new Set()).size} de 3`, hint:A1.i.map(mA).join(' · '), ok:(r,st,m,mem)=>seen(mem,'ai',p1(r),A1.i,m.A)===3},
+          {text:'Parciais só com E2 · tensões', progress:mem=>`${(mem.bv||new Set()).size} de 2 valores`, hint:'VR1 = VR2 = 2,00 V · VR3 = 12,00 V', ok:(r,st,m,mem)=>seen(mem,'bv',p2(r),A2.v,m.V)===2},
+          {text:'Parciais só com E2 · correntes', progress:mem=>`${(mem.bi||new Set()).size} de 3`, hint:A2.i.map(mA).join(' · '), ok:(r,st,m,mem)=>seen(mem,'bi',p2(r),A2.i,m.A)===3}],
+        done:'Some as parciais, respeitando o sentido de cada corrente, e compare com os totais.'});
+    }
+    { /* Lab 05 – Método dos nós */
+      const V1=15, V2=6;
+      const m1=r=>r.src[1].on&&r.src[2].on&&srcIs(r,1,cx.c(8/150),0.02), m2=r=>r.src[1].on&&r.src[2].on&&srcIs(r,1,cx.c(0.0575),0.02);
+      L.push({id:'d5', nav:'5', title:'Lab 05 · Método das tensões de nó',
+        html:`<p>O roteiro não fixa os valores; aqui todos os resistores são de 150 Ω, V1 = 15 V e V2 = 6 V. O − das duas fontes é o nó de referência.</p>
+<ol><li><b>Montagem 1:</b> + de V1 → R1 → nó; nó → R2 → referência; nó → R3 → + de V2. Meça a tensão do nó em relação à referência e as correntes i1, i2 e i3.</li><li><b>Montagem 2:</b> + de V1 → R1 → nó x; x → R2 → referência; x → R3 → nó y; y → R4 → referência; y → R5 → + de V2. Meça as tensões de x e y e as cinco correntes.</li></ol>`,
+        checks:[
+          {text:'Fontes ajustadas: V1 = 15 V e V2 = 6 V', ok:(r,st)=>setIs(st,1,V1)&&setIs(st,2,V2)},
+          {text:'Montagem 1 · tensão do nó', hint:VV(7), ok:(r,st,m)=>m1(r)&&has(m.V,7,0.02)},
+          {text:'Montagem 1 · i1, i2 e i3', progress:mem=>`${(mem.a||new Set()).size} de 3`, hint:[8/150,7/150,1/150].map(mA).join(' · '), ok:(r,st,m,mem)=>seen(mem,'a',m1(r),[8/150,7/150,1/150],m.A)===3},
+          {text:'Montagem 2 · tensões dos nós x e y', progress:mem=>`${(mem.v||new Set()).size} de 2`, hint:'6,375 V e 4,125 V', ok:(r,st,m,mem)=>seen(mem,'v',m2(r),[6.375,4.125],m.V,0.02)===2},
+          {text:'Montagem 2 · i1 a i5', progress:mem=>`${(mem.b||new Set()).size} de 5`, hint:[0.0575,0.0425,0.015,0.0275,0.0125].map(mA).join(' · '), ok:(r,st,m,mem)=>seen(mem,'b',m2(r),[0.0575,0.0425,0.015,0.0275,0.0125],m.A)===5}],
+        done:'Escreva as equações de nó com os valores medidos e compare a solução com as tensões medidas.'});
+    }
+    { /* Lab 06 – Thévenin */
+      const E=18, Vth=6, Rth=200, RLs=[100,200,300];
+      const orig=(r,m)=>RLs.some(RL=>{ const k=anyOn(r,E); if (!k) return false; const IL=Vth/(Rth+RL), Is=E/(150+cx.par(cx.c(75),cx.c(150+RL)).re);
+        return near(r.src[k].iabs,Is,0.02)&&has(m.V,IL*RL,0.02)&&has(m.A,IL,0.02); });
+      const eqv=(r,m)=>RLs.some(RL=>{ const k=anyOn(r,Vth); if (!k) return false; const IL=Vth/(Rth+RL); return near(r.src[k].iabs,IL,0.02)&&has(m.V,IL*RL,0.02)&&has(m.A,IL,0.02); });
+      L.push({id:'d6', nav:'6', title:'Lab 06 · Equivalente de Thévenin',
+        html:`<p>Roteiro: E1 = 18 V, R1 = 150 Ω (estágio R1), R2 = 75 Ω (R2 ∥ R3), R3 = 150 Ω (R4) e carga RL de 100, 200 ou 300 Ω.</p>
+<ol><li>+ de E1 → R1 → nó; nó → R2 → − de E1 (terminal b); nó → R3 → terminal a; RL entre a e b. RL = 300 Ω: R5 + R6. RL = 100 Ω: R5 ∥ (R6 + R7). RL = 200 Ω: R5 em série com R6 ∥ R7 ∥ R8.</li><li><b>Tabela 2:</b> meça VL e IL.</li><li><b>Tabela 3:</b> retire a carga, desligue E1 e ponha um cabo no lugar dela; meça Rab com o ohmímetro. Depois volte a fonte, ligue-a e meça Vab em aberto.</li><li><b>Tabela 4:</b> monte o equivalente: uma fonte ajustada em Vth em série com Rth (combine estágios) e a mesma carga. Meça VL e IL.</li></ol>`,
+        checks:[
+          {text:'Tabela 2 · VL e IL com a carga', hint:RLs.map(RL=>`${RL} Ω: ${VV(Vth*RL/(Rth+RL))}, ${mA(Vth/(Rth+RL))}`).join(' · '), ok:(r,st,m)=>orig(r,m)},
+          {text:'Tabela 3 · Rab com a fonte trocada por um curto', hint:OH(Rth), ok:(r,st,m)=>has(m.O,Rth,0.01)},
+          {text:'Tabela 3 · Vab em aberto', hint:VV(Vth), ok:(r,st,m)=>{ const k=anyOn(r,E); return k&&near(r.src[k].iabs,E/225,0.02)&&has(m.V,Vth,0.02); }},
+          {text:'Tabela 4 · VL e IL no circuito equivalente', hint:`fonte em ${VV(Vth,1)} com ${OH(Rth)} em série`, ok:(r,st,m)=>eqv(r,m)}],
+        done:'Compare as Tabelas 2 e 4: o equivalente reproduz a tensão e a corrente na carga.'});
+    }
+    return L;
+  }
+
+  /* Práticas trifásicas (não fazem parte dos roteiros): rede em 127/220 V. */
+  function practicesAC3(vll=127*Math.sqrt(3)){
+    const vf=vll/Math.sqrt(3), i1=vf/P.R, XL=W*P.L, pR=vf*vf/P.R;
+    const iF=vll/P.R, iL=Math.sqrt(3)*iF, iY7=vf*Math.hypot(1/P.R,1/XL), p7=3*pR;
+    const anyV=(r,x,t)=>Object.values(r.volts).some(v=>v&&!v.ohm&&near(v.abs,x,t));
+    const anyA=(r,x,t)=>Object.values(r.clamps).some(v=>v&&near(v.abs,x,t));
+    const lineW=r=>Object.values(r.w).filter(q=>q.p!=null&&near(q.iabs,iY7,0.04)&&near(q.vabs,vll,0.03));
+    const vchk={text:`Varivolt em ${fmt(vf,0)} V entre fase e neutro, disjuntor ligado`, ok:(r,st)=>near(st.vll,vll,0.015)&&r.on};
+    const L=[
+      {id:'livre', nav:'Livre', title:'Montagem livre (CA trifásica)',
+       html:`<p>Rede trifásica com neutro, de 0 a 220 V por fase no varivolt, em 60 Hz. Nenhum roteiro usa esta bancada; as práticas T1 a T4 são complementares.</p><p>A bancada abre com R1 em paralelo com L1 entre a fase R e o neutro.</p>`, checks:[]},
+      {id:'t1', nav:'T1', title:'Carga trifásica em estrela equilibrada',
+       html:`<ol><li>R → R1, S → R4, T → R7 (bornes de cima).</li><li>Una os bornes de baixo de R1, R4 e R7 e ligue esse ponto ao N.</li><li>Um voltímetro entre duas fases e outro entre uma fase e o neutro.</li></ol>`,
+       checks:[vchk,
+        {text:'Três correntes de linha iguais', hint:fmt(i1)+' A', ok:r=>PH.every(p=>near(r.phase[p].iabs,i1,0.04))},
+        {text:'Corrente de neutro ≈ 0', ok:r=>r.on&&r.iNabs<0.03&&PH.every(p=>r.phase[p].iabs>0.1)},
+        {text:'Tensões de linha e de fase medidas', hint:`${fmt(vll,0)} V e ${fmt(vf,0)} V`, ok:r=>anyV(r,vll,0.03)&&anyV(r,vf,0.03)}],
+       done:'Na estrela a tensão de linha é √3 vezes a de fase, e com carga equilibrada as correntes se cancelam no neutro.'},
+      {id:'t2', nav:'T2', title:'Estrela desequilibrada a quatro fios',
+       html:`<ol><li>Fase R: R1. Fase S: R4 ∥ R5. Fase T: R7 ∥ R8 ∥ R9.</li><li>Una os bornes de baixo e ligue ao N com um único cabo; ponha um alicate nele.</li></ol>`,
+       checks:[vchk,
+        {text:'Correntes de linha na proporção 1 : 2 : 3', hint:`${fmt(i1)} A, ${fmt(2*i1)} A e ${fmt(3*i1)} A`, ok:r=>near(r.phase.R.iabs,i1,0.04)&&near(r.phase.S.iabs,2*i1,0.04)&&near(r.phase.T.iabs,3*i1,0.04)},
+        {text:'Alicate medindo a corrente do neutro', hint:fmt(Math.sqrt(3)*i1)+' A', ok:r=>near(r.iNabs,Math.sqrt(3)*i1,0.05)&&anyA(r,Math.sqrt(3)*i1,0.05)}],
+       done:'O neutro conduz a soma fasorial das correntes. Sem o neutro, o ponto comum se desloca e as tensões de fase deixam de ser iguais.'},
+      {id:'t3', nav:'T3', title:'Carga trifásica em triângulo',
+       html:`<ol><li>R1 entre R e S, R4 entre S e T, R7 entre T e R. Sem neutro.</li><li>Um alicate em um cabo que leve a um único resistor.</li></ol>`,
+       checks:[vchk,
+        {text:'Nenhum estágio acima da tensão nominal', ok:r=>r.on&&r.over.length===0},
+        {text:'Correntes de linha iguais, sem neutro', hint:fmt(iL)+' A', ok:r=>PH.every(p=>near(r.phase[p].iabs,iL,0.04))&&r.iNabs<0.03},
+        {text:'Alicate na corrente de um ramo', hint:fmt(iF)+' A', ok:r=>anyA(r,iF,0.04)}],
+       done:'No triângulo a corrente de linha é √3 vezes a de ramo.'},
+      {id:'t4', nav:'T4', title:'Método dos dois wattímetros',
+       html:`<ol><li>Carga em estrela sem neutro: R1 ∥ L1, R4 ∥ L4, R7 ∥ L7.</li><li>W1 na linha R (±I no borne R, I na carga; ±V em R, V em T). W2 na linha S (±V em S, V em T).</li></ol>`,
+       checks:[vchk,
+        {text:'Carga equilibrada sem neutro', hint:fmt(iY7)+' A por linha', ok:r=>PH.every(p=>near(r.phase[p].iabs,iY7,0.04))&&r.iNabs<0.03},
+        {text:'Dois wattímetros ligados corretamente', ok:r=>lineW(r).length>=2},
+        {text:'Soma das leituras', hint:fmt(p7,0)+' W', ok:r=>{ const w=lineW(r); return w.some((a,i)=>w.some((b,k)=>k>i&&near(a.p+b.p,p7,0.03))); }}],
+       done:'A soma das duas leituras dá a potência ativa total, mesmo sem acesso ao neutro.'}
+    ];
+    return L;
+  }
+
+  const practices = mode => mode==='dc' ? practicesDC() : (mode==='ac3' ? practicesAC3() : practicesAC1());
+  return {P, PH, ELEMS, SRC, F, W, cx, solve, practices, meas, nodeOf, abs, deg, fmt, near, freqOf};
+})();
+</script>
+
+<script>
+(function(){
+  const {PH, ELEMS, solve, practices, meas, abs, deg, fmt, freqOf} = Core;
+  const $ = id => document.getElementById(id);
+  const bench = $('bench');
+  const MY=14, MW=384, MH=240;
+  const MODS=[
+    {key:'res', x:12,  pre:'R', title:'CARGA RESISTIVA',  sub:'150 Ω · 350 W por estágio'},
+    {key:'ind', x:408, pre:'L', title:'CARGA INDUTIVA',   sub:'1 H · 350 VA por estágio'},
+    {key:'cap', x:804, pre:'C', title:'CARGA CAPACITIVA', sub:'19 µF · 350 VAr por estágio'}];
+  const BY={R:336,S:400,T:464,N:528};
+  const PT=326;
+  const PCOL={R:'#d3302a',S:'#f0c419',T:'#f4f5f6',N:'#1b1d21'};
+  const PNAME={R:'fase R',S:'fase S',T:'fase T',N:'neutro'};
+  const wcol=id=>['#1f62c4','#7d4cc2','#0e8f8a','#b0347e','#5b6b1e','#8a5a00'][(id-1)%6];
+  const WCOL=['#d3302a','#1f62c4','#1c9950','#e0a800','#7d4cc2','#3a3f47'];
+  const PAL=[['#d3302a','Vermelho'],['#23262b','Preto'],['#1f62c4','Azul'],['#1c9950','Verde'],['#f0c419','Amarelo'],['#f4f5f6','Branco'],['#ef7d1a','Laranja'],['#7d4cc2','Roxo']];
+  const J={}, SW={}, KN={};
+  const BRK={x:92,y:432};
+  const UX=[24,606], UY=284;          /* posição das duas fontes monofásicas no painel */
+  const SN={1:{p:'A',n:'B'},2:{p:'C',n:'D'}};
+
+  const newWatt=()=>[{id:1,ip:null,in:null,vp:null,vn:null}];
+  const WL=['ip','in','vp','vn'], WLAB={ip:'±I',in:'I',vp:'±V',vn:'V'};
+  let GR={};
+  const MODE_TXT={
+    ac1:'Circuitos II · duas fontes CA isoladas, de 0 a 100 V, com frequência de 10 a 1000 Hz',
+    ac3:'Rede trifásica com neutro · varivolt de 0 a 220 V por fase, 60 Hz',
+    dc:'Circuitos I · módulo de resistores de 150 Ω e duas fontes CC de bancada, de 0 a 30 V e 0 a 5 A'};
+  const state={mode:'ac1', f:60, src:{1:{v:30,on:false},2:{v:0,on:false}}, vf:127, vll:127*Math.sqrt(3), breaker:false, sw:{}, wires:[], volts:[{id:1,red:null,black:null,ohm:false}], clamps:[{id:1,wire:null,flip:false}], watts:newWatt(), rv:{}};
+  const RIDS=[1,2,3,4,5,6,7,8,9].map(n=>'res'+n), rOf=id=>state.rv[id]>0?state.rv[id]:150, custom=()=>RIDS.some(id=>Math.abs(rOf(id)-150)>1e-9);
+  const isDC=()=>state.mode==='dc', is3=()=>state.mode==='ac3', is1=()=>state.mode==='ac1';
+  const mods=()=>isDC()?[Object.assign({},MODS[0],{x:408})]:MODS;
+  const selW=()=>state.watts.find(m=>m.id===ui.selW)||state.watts[0];
+  const MAXM=6;
+  const selV=()=>state.volts.find(m=>m.id===ui.selV)||state.volts[0];
+  const selA=()=>state.clamps.find(m=>m.id===ui.selA)||state.clamps[0];
+  const freeId=list=>{ let n=1; while (list.some(m=>m.id===n)) n++; return n; };
+  const ui={tool:'wire', pending:null, probe:'red', selV:1, selA:1, selW:1, wstep:0, chs:[{src:'v1'},{src:'a1'}], grip:null, showph:true, wid:1, trip:null, trip1:null, culprits:[], prac:'livre', done:new Set(), sticky:{}, mem:{}, showExp:false, ptr:null, color:null, dragEnd:null, suppress:false, log:{cols:[],rows:[]}};
+  ELEMS.forEach(e=>state.sw[e.id]=false);
+  try{ ui.showExp=localStorage.getItem('bancada-esperados')==='1'; }catch(e){}
+
+  /* controles giratórios: tensão de cada fonte, varivolt e frequência */
+  function kspec(key){
+    if (key==='va') return {min:0,max:220,step:1,log:false,get:()=>state.vf,set:v=>{state.vf=v; state.vll=v*Math.sqrt(3);},unit:'V'};
+    if (key==='f') return {min:10,max:1000,step:1,log:true,get:()=>state.f,set:v=>{state.f=v;},unit:'Hz'};
+    const k=+key[1], q=state.src[k], r2=v=>+v.toFixed(2);
+    /* fonte CC: tensão = grosso + fino; o limite de corrente é independente */
+    const co=()=>q.co!=null?q.co:Math.min(29,Math.floor(q.v+1e-9));
+    if (key[0]==='c') return {min:0,max:29,step:1,big:5,label:`Fonte E${k}: ajuste grosso de tensão, em volts`,get:co,set:v=>{ const f=q.v-co(); q.co=v; q.v=r2(v+f); }};
+    if (key[0]==='g') return {min:0,max:1,step:0.05,big:0.25,label:`Fonte E${k}: ajuste fino de tensão, em volts`,get:()=>r2(q.v-co()),set:v=>{ const c=co(); q.co=c; q.v=r2(c+v); }};
+    if (key[0]==='i') return {min:0,max:5,step:0.05,big:0.5,label:`Fonte E${k}: limite de corrente, em ampères`,get:()=>q.ilim==null?Core.P.IDC:q.ilim,set:v=>{q.ilim=v;}};
+    return {min:0,max:100,step:1,log:false,get:()=>state.src[k].v,set:v=>{state.src[k].v=v;},unit:'V'};
+  }
+  const kfrac=(s,v)=>s.log?Math.log(v/s.min)/Math.log(s.max/s.min):(v-s.min)/(s.max-s.min);
+  const kval=(s,t)=>s.log?s.min*Math.pow(s.max/s.min,t):s.min+t*(s.max-s.min);
+  function setK(key,v){
+    const s=kspec(key); v=Math.round(v/s.step)*s.step; v=Math.max(s.min,Math.min(s.max,+v.toFixed(4)));
+    if (Math.abs(v-s.get())<1e-9) return; s.set(v); render();
+  }
+  function knobStatic(key,cx,cy,r,lo,hi){
+    KN[key]={cx,cy};
+    let s='', h='';
+    for (let k=0;k<=10;k++){ const a=(-135+k*27)*Math.PI/180, big=k%5===0, r1=r+3, r2=r+(big?12:8);
+      s+=`<line x1="${cx+r1*Math.sin(a)}" y1="${cy-r1*Math.cos(a)}" x2="${cx+r2*Math.sin(a)}" y2="${cy-r2*Math.cos(a)}" stroke="#cdd3da" stroke-width="${big?2.2:1.2}"/>`; }
+    s+=`<text x="${cx-r-4}" y="${cy+r+14}" text-anchor="middle" style="font-size:11.5px;font-weight:600" fill="#cdd3da">${lo}</text><text x="${cx+r+6}" y="${cy+r+14}" text-anchor="middle" style="font-size:11.5px;font-weight:600" fill="#cdd3da">${hi}</text>`;
+    s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#14171b" stroke="#000"/>`;
+    const sp=kspec(key);
+    h+=`<circle class="hit" data-knob="${key}" cx="${cx}" cy="${cy}" r="${r+3}" tabindex="0" role="slider" aria-label="${key==='f'?'Frequência das fontes, em hertz':key==='va'?'Varivolt: tensão entre fase e neutro, em volts':'Tensão da fonte E'+key[1]+', em volts'}" aria-valuemin="${sp.min}" aria-valuemax="${sp.max}" style="cursor:grab"/>`;
+    return [s,h];
+  }
+  function knobDyn(key,r){
+    const k=KN[key]; if (!k) return '';
+    const s=kspec(key), a=-135+270*kfrac(s,s.get());
+    const hit=bench.querySelector(`[data-knob="${key}"]`); if (hit) hit.setAttribute('aria-valuenow',s.get());
+    return `<g transform="rotate(${a} ${k.cx} ${k.cy})"><circle cx="${k.cx}" cy="${k.cy}" r="${r-7}" fill="#4a505a" stroke="#70777f" stroke-width="1.5"/><circle cx="${k.cx}" cy="${k.cy}" r="${r-17}" fill="#3a3f47"/><rect x="${k.cx-3}" y="${k.cy-r+8}" width="6" height="18" rx="3" fill="#f6a821"/></g>`;
+  }
+  function stepBtns(key,x,y,w,steps){
+    let s='', h=''; const bw=(w-(steps.length-1)*4)/steps.length;
+    steps.forEach(([d,t],i)=>{ const bx=x+i*(bw+4);
+      s+=`<rect x="${bx}" y="${y}" width="${bw}" height="26" rx="5" fill="#454b55" stroke="#0f1114"/><text x="${bx+bw/2}" y="${y+17.5}" text-anchor="middle" style="font-size:${bw<40?11:13}px;font-weight:700" fill="#fff">${t}</text>`;
+      h+=`<rect class="hit" data-vstep="${key}:${d}" x="${bx}" y="${y}" width="${bw}" height="26" rx="5" tabindex="0" role="button" aria-label="${d>0?'Aumentar':'Diminuir'} ${t.replace(/[+−-]/,'')}"/>`; });
+    return [s,h];
+  }
+
+  /* ---- fonte CC de bancada: mesmas cores das fontes CA; visor com A e V, três botões, POWER e bornes − ⏚ + ---- */
+  const DK={i:[104,164,30],g:[322,164,30],c:[434,164,34]}, DP=[['B',1,92,'#1b1d21'],['G',0,162,'#1c9950'],['A',1,232,'#d3302a']];
+  function dcStatic(k){
+    const x0=UX[k-1], y0=UY, n=SN[k], tx=(x,y,t,sz,w,an,extra='')=>`<text x="${x0+x}" y="${y0+y}" text-anchor="${an||'middle'}" style="font-size:${sz}px;font-weight:${w};letter-spacing:.08em" fill="${extra||'#cdd3da'}">${t}</text>`;
+    let s='', h='';
+    s+=`<rect x="${x0}" y="${y0}" width="570" height="280" rx="8" fill="#2a2f37" stroke="#0f1114" stroke-width="1.5"/>`;
+    s+=tx(16,25,`FONTE E${k} · CORRENTE CONTÍNUA`,15,700,'start','#f6a821')+tx(552,24,'0 … 30 V / 0 … 5 A',12,600,'end');
+    s+=`<rect x="${x0+16}" y="${y0+38}" width="262" height="60" rx="4" fill="#c5cfbb" stroke="#8f9a86"/><rect x="${x0+292}" y="${y0+38}" width="262" height="60" rx="4" fill="#c5cfbb" stroke="#8f9a86"/>`;
+    const ticks=(cx,cy,r)=>{ let t=''; for (let i=0;i<=10;i++){ const a=(-135+i*27)*Math.PI/180, r1=r+3, r2=r+(i%5?7:10); t+=`<line x1="${cx+r1*Math.sin(a)}" y1="${cy-r1*Math.cos(a)}" x2="${cx+r2*Math.sin(a)}" y2="${cy-r2*Math.cos(a)}" stroke="#cdd3da" stroke-width="${i%5?1.2:2.2}"/>`; } return t; };
+    for (const t in DK){
+      const [dx,dy,r]=DK[t], cx=x0+dx, cy=y0+dy, key=t+k, sp=kspec(key); KN[key]={cx,cy};
+      s+=ticks(cx,cy,r)+`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#14171b" stroke="#000"/>`;
+      h+=`<circle class="hit" data-knob="${key}" cx="${cx}" cy="${cy}" r="${r+4}" tabindex="0" role="slider" aria-label="${sp.label}" aria-valuemin="${sp.min}" aria-valuemax="${sp.max}" style="cursor:grab"/>`;
+    }
+    s+=tx(152,150,'CORRENTE',12.5,700,'start')+tx(152,167,'0 … 5 A',12.5,600,'start');
+    s+=tx(378,122,'TENSÃO 0 … 30 V',12.5,700)+tx(322,214,'FINO',12.5,700)+tx(434,218,'GROSSO',12.5,700);
+    DP.forEach(([p,,dx,col])=>{
+      const id=p==='G'?`bus.G.${k}`:`bus.${p==='A'?n.p:n.n}.1`, x=x0+dx, y=y0+246, nm=p==='A'?'positivo (+)':p==='B'?'negativo (−)':'de terra';
+      J[id]={x,y,label:`Borne ${nm} da fonte E${k}`};
+      s+=`<circle cx="${x}" cy="${y}" r="17" fill="${col}" stroke="#8a9099" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="6" fill="#3a3e45"/>`;
+      if (p==='G') s+=`<path d="M${x},${y-34}v7M${x-9},${y-27}h18M${x-6},${y-23.5}h12M${x-3},${y-20}h6" stroke="#cdd3da" stroke-width="1.8" fill="none"/>`;
+      else s+=`<text x="${x}" y="${y-21}" text-anchor="middle" style="font-size:22px;font-weight:700" fill="#cdd3da">${p==='A'?'+':'−'}</text>`;
+    });
+    s+=tx(462,251,'POWER',13,700,'end');
+    h+=`<rect class="hit" data-out="${k}" x="${x0+396}" y="${y0+226}" width="152" height="42" rx="6" tabindex="0" role="switch" aria-label="Power da fonte E${k}"/>`;
+    return [s,h];
+  }
+  function dcDyn(k,rs){
+    const x0=UX[k-1], y0=UY, on=rs.on, q=state.src[k]; let d='', top='';
+    for (const t in DK){
+      const [dx,dy,r]=DK[t], cx=x0+dx, cy=y0+dy, sp=kspec(t+k), a=-135+270*kfrac(sp,sp.get());
+      const hit=bench.querySelector(`[data-knob="${t+k}"]`); if (hit) hit.setAttribute('aria-valuenow',sp.get());
+      d+=`<g transform="rotate(${a} ${cx} ${cy})"><circle cx="${cx}" cy="${cy}" r="${r-6}" fill="#4a505a" stroke="#70777f" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="${r-14}" fill="#3a3f47"/><rect x="${cx-3}" y="${cy-r+7}" width="6" height="15" rx="3" fill="#f6a821"/></g>`;
+    }
+    let lim=`<text x="${x0+152}" y="${y0+184}" style="font-size:12.5px;font-weight:700" fill="#f6a821" stroke="#2a2f37" stroke-width="4" paint-order="stroke">limite ${fmt(kspec('i'+k).get(),2)} A</text>`;
+    const lamp=(x,t,lit,c)=>`<circle cx="${x0+x}" cy="${y0+68}" r="5.5" fill="${lit?c:'#9da894'}" stroke="#5f6a57"/><text x="${x0+x+11}" y="${y0+72.5}" style="font-size:13px;font-weight:700" fill="#2b3327">${t}</text>`;
+    const num=(x,t)=>`<text x="${x0+x}" y="${y0+79}" class="lcdt" style="font-size:32px" stroke="#c5cfbb" stroke-width="5" paint-order="stroke"${on?'':' opacity=".5"'}>${t}</text>`;
+    top+=lim+num(268,fmt(on?rs.i.re:0,2)+' A')+num(544,fmt(on?rs.v.re:q.v,2)+' V');
+    d+=lamp(34,'CC',on&&rs.cc,'#d3302a')+lamp(310,on?'CV':'AJUSTE',on&&!rs.cc,'#1f9a4c');
+    d+=`<rect x="${x0+472}" y="${y0+229}" width="76" height="36" rx="5" fill="#f7f8f9" stroke="#8d96a1" stroke-width="1.5"/><rect x="${x0+(on?476:516)}" y="${y0+233}" width="28" height="28" rx="4" fill="${on?'#1f9a4c':'#2b2f35'}" stroke="#111"/><text x="${x0+(on?526:494)}" y="${y0+251}" text-anchor="middle" style="font-size:11px;font-weight:700" fill="${on?'#1c8548':'#5a6676'}">${on?'LIG.':'DESL.'}</text>`;
+    bench.querySelector(`[data-out="${k}"]`).setAttribute('aria-checked',on?'true':'false');
+    return [d,top];
+  }
+
+  function symPath(kind,x,y){
+    if (kind==='res') return `M${x},${y}v12l7,3l-14,6l14,6l-14,6l14,6l-14,6l7,3v12`;
+    if (kind==='ind') return `M${x},${y}v12a6,4.5 0 0 1 0,9a6,4.5 0 0 1 0,9a6,4.5 0 0 1 0,9a6,4.5 0 0 1 0,9v12`;
+    return `M${x},${y}v26M${x-10},${y+26}h20M${x-10},${y+34}h20M${x},${y+34}v26`;
+  }
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
+  function buildStatic(){
+    let s='', h='';
+    for (const k in J) delete J[k];
+    for (const k in SW) delete SW[k];
+    for (const k in KN) delete KN[k];
+    s+=`<rect x="12" y="272" width="1176" height="304" rx="6" class="panel"/>`;
+    mods().forEach(m=>{
+      s+=`<rect x="${m.x}" y="${MY}" width="${MW}" height="${MH}" rx="5" class="mod"/>`;
+      s+=`<path d="M${m.x+5},${MY}h${MW-10}a5,5 0 0 1 5,5v25h-${MW}v-25a5,5 0 0 1 5,-5z" class="modhead"/>`;
+      s+=`<text x="${m.x+12}" y="${MY+21}" class="modt">${m.title}</text>`;
+      s+=`<text x="${m.x+MW-12}" y="${MY+20}" class="mods" text-anchor="end">${m.key==='res'&&custom()?'resistências ajustadas · 350 W':m.sub}</text>`;
+      for (let g=0;g<3;g++) s+=`<rect x="${m.x+21+g*122}" y="${MY+38}" width="114" height="194" rx="4" class="grp"/>`;
+      for (let n=1;n<=9;n++){
+        const g=Math.floor((n-1)/3), k=(n-1)%3, x=m.x+40+g*122+k*38, id=m.key+n, nm=m.pre+n;
+        J[id+'.a']={x,y:MY+72,label:`${nm}, borne de cima`};
+        J[id+'.b']={x,y:MY+152,label:`${nm}, borne de baixo`};
+        SW[id]={x,y:MY+200,name:nm};
+        s+=`<text x="${x}" y="${MY+55}" class="elab">${nm}</text>`;
+        s+=`<path id="sym-${id}" class="sym" d="${symPath(m.key,x,MY+82)}"/>`;
+        s+=`<circle cx="${x}" cy="${MY+72}" r="10" class="jk"/><circle cx="${x}" cy="${MY+72}" r="4.5" class="jh"/>`;
+        s+=`<circle cx="${x}" cy="${MY+152}" r="10" class="jk"/><circle cx="${x}" cy="${MY+152}" r="4.5" class="jh"/>`;
+        h+=`<rect class="hit" data-sw="${id}" x="${x-17}" y="${MY+178}" width="34" height="46" rx="5" tabindex="0" role="switch" aria-label="Chave de ${nm}"/>`;
+      }
+    });
+    const jack=(id,x,y,col,label)=>{ J[id]={x,y,label}; s+=`<circle cx="${x}" cy="${y}" r="12" fill="${col}" stroke="#30343a" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="5" fill="#2c3036"/>`; };
+    let kh='';
+    if (is3()){
+      s+=`<text x="30" y="298" class="ptxt">PAINEL DA BANCADA · ALIMENTAÇÃO TRIFÁSICA + NEUTRO</text>`;
+      PH.concat('N').forEach(p=>{
+        s+=`<text x="178" y="${BY[p]+8}" class="plab">${p}</text><text x="178" y="${BY[p]+24}" class="psub">${p==='N'?'neutro':'fase'}</text>`;
+        for (let c=1;c<=6;c++) jack(`bus.${p}.${c}`,250+(c-1)*130,BY[p],PCOL[p],`Borne ${c} da ${PNAME[p]}`.replace('da neutro','do neutro'));
+      });
+      s+=`<rect x="${BRK.x-34}" y="${BRK.y-78}" width="68" height="156" rx="5" fill="#f7f8f9" stroke="#8d96a1" stroke-width="1.5"/>`;
+      s+=`<text x="${BRK.x}" y="${BRK.y+100}" class="psub" style="font-size:13px;font-weight:600">DISJUNTOR 20 A</text>`;
+      h+=`<rect class="hit" data-breaker="1" x="${BRK.x-34}" y="${BRK.y-78}" width="68" height="156" rx="5" tabindex="0" role="switch" aria-label="Disjuntor geral"/>`;
+      s+=`<rect x="1000" y="${PT-12}" width="176" height="240" rx="7" fill="#2a2f37" stroke="#0f1114" stroke-width="1.5"/>`;
+      s+=`<text x="1088" y="${PT+7}" text-anchor="middle" style="font-size:13.5px;font-weight:700;letter-spacing:.08em" fill="#f6a821">VARIVOLT TRIFÁSICO</text>`;
+      s+=`<rect x="1012" y="${PT+16}" width="152" height="54" rx="4" fill="#c5cfbb" stroke="#8f9a86"/>`;
+      let [a,b]=knobStatic('va',1088,PT+124,41,0,220); s+=a; kh+=b;
+      [a,b]=stepBtns('va',1014,PT+190,150,[[-1,'−1 V'],[1,'+1 V']]); s+=a; kh+=b;
+    } else {
+      s+=`<text x="30" y="298" class="ptxt"></text>`;
+      [1,2].forEach(k=>{
+        if (isDC()){ const [a,b]=dcStatic(k); s+=a; kh+=b; return; }
+        const x0=UX[k-1], y0=UY, n=SN[k];
+        s+=`<rect x="${x0}" y="${y0}" width="570" height="280" rx="8" fill="#2a2f37" stroke="#0f1114" stroke-width="1.5"/>`;
+        s+=`<text x="${x0+16}" y="${y0+25}" style="font-size:15px;font-weight:700;letter-spacing:.08em" fill="#f6a821">FONTE E${k} · CORRENTE ALTERNADA</text>`;
+        s+=`<rect x="${x0+14}" y="${y0+40}" width="176" height="226" rx="6" fill="#e4e7eb" stroke="#b9c0c9"/>`;
+        s+=`<text x="${x0+36}" y="${y0+112}" class="plab" style="font-size:30px">+</text><text x="${x0+36}" y="${y0+212}" class="plab" style="font-size:30px">−</text>`;
+        [0,1,2].forEach(c=>{ const x=x0+76+c*44;
+          jack(`bus.${n.p}.${c+1}`,x,y0+102,'#d3302a',`Borne ${c+1} do + da fonte E${k}`);
+          jack(`bus.${n.n}.${c+1}`,x,y0+202,'#1b1d21',`Borne ${c+1} do − da fonte E${k}`); });
+        s+=`<rect x="${x0+204}" y="${y0+78}" width="48" height="132" rx="5" fill="#f7f8f9" stroke="#8d96a1" stroke-width="1.5"/>`;
+        s+=`<text x="${x0+228}" y="${y0+234}" text-anchor="middle" style="font-size:12px;font-weight:700;letter-spacing:.06em" fill="#cdd3da">SAÍDA</text>`;
+        h+=`<rect class="hit" data-out="${k}" x="${x0+204}" y="${y0+78}" width="48" height="132" rx="5" tabindex="0" role="switch" aria-label="Saída da fonte E${k}"/>`;
+        s+=`<rect x="${x0+264}" y="${y0+40}" width="140" height="54" rx="4" fill="#c5cfbb" stroke="#8f9a86"/>`;
+        let [a,b]=knobStatic('v'+k,x0+334,y0+160,38,0,100); s+=a; kh+=b;
+        [a,b]=stepBtns('v'+k,x0+264,y0+222,140,[[-1,'−1 V'],[1,'+1 V']]); s+=a; kh+=b;
+        if (is1() && k===1){
+          s+=`<rect x="${x0+418}" y="${y0+40}" width="140" height="54" rx="4" fill="#c5cfbb" stroke="#8f9a86"/>`;
+          [a,b]=knobStatic('f',x0+488,y0+160,38,10,1000); s+=a; kh+=b;
+          [a,b]=stepBtns('f',x0+418,y0+222,140,[[-1,'−1 Hz'],[1,'+1 Hz']]); s+=a; kh+=b;
+          s+=`<text x="${x0+488}" y="${y0+36}" text-anchor="middle" style="font-size:11px;font-weight:700;letter-spacing:.08em" fill="#cdd3da">FREQUÊNCIA</text>`;
+        } else {
+          s+=`<rect x="${x0+418}" y="${y0+40}" width="140" height="212" rx="5" fill="none" stroke="#454b55" stroke-dasharray="4 4"/>`;
+        }
+        s+=`<text x="${x0+334}" y="${y0+36}" text-anchor="middle" style="font-size:11px;font-weight:700;letter-spacing:.08em" fill="#cdd3da">TENSÃO</text>`;
+      });
+    }
+    Object.keys(J).forEach(id=>{ h+=`<circle class="hit" data-jack="${id}" cx="${J[id].x}" cy="${J[id].y}" r="17" tabindex="0" role="button" aria-label="${esc(J[id].label)}"/>`; });
+    $('static').innerHTML=s; $('hits').innerHTML=h+kh;
+  }
+
+  function wireGeom(w){
+    let a=J[w.a], b=J[w.b];
+    const de=ui.dragEnd;
+    if (de && de.id===w.id){ if (de.end==='a') a=de.pt; else b=de.pt; }
+    const d=Math.hypot(b.x-a.x,b.y-a.y), sag=Math.min(80,18+d*0.16);
+    const cx=(a.x+b.x)/2+(w.bend?w.bend.dx:0), cy=(a.y+b.y)/2+(w.bend?w.bend.dy:sag);
+    return {at:t=>({x:(1-t)*(1-t)*a.x+2*t*(1-t)*cx+t*t*b.x, y:(1-t)*(1-t)*a.y+2*t*(1-t)*cy+t*t*b.y}), d:`M${a.x},${a.y}Q${cx},${cy} ${b.x},${b.y}`, mx:(a.x+2*cx+b.x)/4, my:(a.y+2*cy+b.y)/4, ang:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI, a, b};
+  }
+
+  function compute(){
+    let r=solve(state);
+    if (r.tripped){ ui.trip=r.itrip; ui.culprits=r.culprits; state.breaker=false; r=solve(state); }
+    if (r.trip && r.trip.length){ ui.trip1={k:r.trip.slice(), culprits:r.culprits}; r.trip.forEach(k=>{ state.src[k].on=false; }); r=solve(state); }
+    return r;
+  }
+
+  const fV=(x)=>fmt(x,Math.abs(x)<100?2:1);
+  function render(){
+    const r=compute();
+    let d='', top='';   /* top: dígitos da fonte CC, por cima dos cabos */
+    ELEMS.forEach(e=>{
+      const p=SW[e.id], on=state.sw[e.id];
+      if (!p) return;
+      d+=`<rect x="${p.x-9}" y="${p.y-15}" width="18" height="30" rx="5" fill="#d7dade" stroke="#4a4f57" stroke-width="1.2"/>`;
+      d+=`<circle cx="${p.x}" cy="${on?p.y-7:p.y+7}" r="6.5" fill="${on?'#1f9a4c':'#50565f'}" stroke="#16181b" stroke-width="1"/>`;
+      const sym=$('sym-'+e.id);
+      sym.setAttribute('class','sym'+(r.over.includes(e.id)?' over':(r.elem[e.id].iabs>0.01?' live':'')));
+      bench.querySelector(`[data-sw="${e.id}"]`).setAttribute('aria-checked',on?'true':'false');
+    });
+    mods().forEach(m=>{ d+=`<text x="${m.x+MW/2}" y="${MY+MH-3.5}" class="swl" text-anchor="middle" style="font-size:9.5px;opacity:.75">CHAVE PARA CIMA = LIGA</text>`; });
+    if (is3()){
+      const bo=state.breaker;
+      d+=`<rect x="${BRK.x-22}" y="${BRK.y-62}" width="44" height="124" rx="4" fill="#e1e4e8" stroke="#8d96a1"/>`;
+      d+=`<rect x="${BRK.x-14}" y="${bo?BRK.y-52:BRK.y+6}" width="28" height="46" rx="4" fill="${bo?'#1f9a4c':'#2b2f35'}" stroke="#111" stroke-width="1"/>`;
+      d+=`<text x="${BRK.x}" y="${bo?BRK.y+34:BRK.y-22}" text-anchor="middle" style="font-size:13px;font-weight:700" fill="${bo?'#1c8548':'#5a6676'}">${bo?'LIGADO':'DESL.'}</text>`;
+      bench.querySelector('[data-breaker]').setAttribute('aria-checked',bo?'true':'false');
+      d+=`<text x="1156" y="${PT+46}" class="lcdt" style="font-size:27px">${fmt(state.vf,0)} V</text>`;
+      d+=`<text x="1088" y="${PT+63}" text-anchor="middle" style="font-size:11.5px;font-weight:600" fill="#2b3327">fase-neutro · ${fmt(state.vll,0)} V linha</text>`;
+      d+=knobDyn('va',41);
+    } else {
+      [1,2].forEach(k=>{
+        if (isDC()){ const [a,b]=dcDyn(k,r.src[k]); d+=a; top+=b; return; }
+        const x0=UX[k-1], y0=UY, q=state.src[k], rs=r.src[k], on=q.on;
+        d+=`<rect x="${x0+214}" y="${on?y0+88:y0+150}" width="28" height="50" rx="4" fill="${on?'#1f9a4c':'#2b2f35'}" stroke="#111"/>`;
+        d+=`<text x="${x0+228}" y="${on?y0+170:y0+120}" text-anchor="middle" style="font-size:11px;font-weight:700" fill="${on?'#1c8548':'#5a6676'}">${on?'LIG.':'DESL.'}</text>`;
+        bench.querySelector(`[data-out="${k}"]`).setAttribute('aria-checked',on?'true':'false');
+        d+=`<text x="${x0+398}" y="${y0+70}" class="lcdt" style="font-size:24px">${fmt(q.v,0)} V</text>`;
+        const cur=on?(rs.iabs<1?fmt(rs.iabs*1000,0)+' mA':fmt(rs.iabs,2)+' A'):'saída desligada';
+        d+=`<text x="${x0+334}" y="${y0+88}" text-anchor="middle" style="font-size:11.5px;font-weight:600" fill="#2b3327">${cur}</text>`;
+        d+=knobDyn('v'+k,38);
+        if (is1() && k===1){
+          d+=`<text x="${x0+552}" y="${y0+70}" class="lcdt" style="font-size:24px">${fmt(state.f,0)} Hz</text>`;
+          d+=`<text x="${x0+488}" y="${y0+88}" text-anchor="middle" style="font-size:11.5px;font-weight:600" fill="#2b3327">E1 e E2 em fase</text>`;
+          d+=knobDyn('f',38);
+        } else {
+          const t=['Frequência e fase','iguais às de E1',`${fmt(state.f,0)} Hz · ∠ 0°`];
+          t.forEach((x,i)=>{ d+=`<text x="${x0+488}" y="${y0+120+i*26}" text-anchor="middle" style="font-size:${i===2?15:13}px;font-weight:${i===2?700:600}" fill="#cdd3da">${x}</text>`; });
+        }
+      });
+    }
+    $('dyn').innerHTML=d;
+
+    let w='', mk=top, gr=''; GR={};
+    state.wires.forEach(x=>{
+      const g=wireGeom(x);
+      w+=`<g data-wire="${x.id}"><path class="wo" d="${g.d}"/><path class="wc" stroke="${x.color}" d="${g.d}"/><circle cx="${g.a.x}" cy="${g.a.y}" r="7" fill="${x.color}" stroke="#101214" stroke-width="1.5"/><circle cx="${g.b.x}" cy="${g.b.y}" r="7" fill="${x.color}" stroke="#101214" stroke-width="1.5"/><path class="wh" d="${g.d}"/></g>`;
+      state.clamps.filter(m=>m.wire===x.id).forEach((m,n)=>{
+        const dg=ui.grip&&ui.grip.key==='a:'+m.id?ui.grip.pt:null;
+        /* na bancada CC, o alicate não para em cima dos visores das fontes */
+        const TT=[0.5,0.38,0.62,0.3,0.7,0.45,0.78,0.22,0.85,0.15], ok=isDC()?TT.filter(t=>{ const y=g.at(t).y; return y<298; }):TT.slice(0,6), T2=ok.length?ok:TT;
+        const pt=dg||g.at(T2[n%T2.length]), a=g.ang+(m.flip?180:0), on=m.id===ui.selA&&ui.tool==='clamp';
+        mk+=`<circle cx="${pt.x}" cy="${pt.y}" r="15" fill="#fff" fill-opacity=".85" stroke="#f08a00" stroke-width="${on?8:5.5}"/><polygon points="-8,-6 9,0 -8,6" fill="#1b2430" transform="translate(${pt.x} ${pt.y}) rotate(${a})"/><text x="${pt.x}" y="${pt.y-22}" text-anchor="middle" style="font-size:14px;font-weight:700" fill="#1b2430" stroke="#fff" stroke-width="3" paint-order="stroke">A${m.id}</text>`;
+        gr+=`<circle class="grip" data-grip="a:${m.id}" cx="${pt.x}" cy="${pt.y}" r="18"/>`;
+      });
+    });
+    $('wires').innerHTML=w;
+    if (ui.pending){
+      const p=J[ui.pending];
+      mk+=`<circle cx="${p.x}" cy="${p.y}" r="16" fill="none" stroke="#0b63f6" stroke-width="3.5"/>`;
+      if (ui.ptr) mk+=`<path class="rub" d="M${p.x},${p.y}L${ui.ptr.x},${ui.ptr.y}"/>`;
+    }
+    const tip=(key,j)=>(ui.grip&&ui.grip.key===key)?ui.grip.pt:(j?J[j]:null);
+    const lab='style="font-size:13px;font-weight:700" stroke="#fff" stroke-width="3" paint-order="stroke"';
+    const probe=(key,label,c,j,dx,dy)=>{
+      const p=tip(key,j); if (!p) return; const hx=p.x+dx, hy=p.y+dy;
+      mk+=`<path d="M${p.x},${p.y}L${hx},${hy}" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="${p.x}" cy="${p.y}" r="6.5" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="${hx}" cy="${hy}" r="7.5" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${hx+(dx>0?11:-11)}" y="${hy+(dy<0?-7:15)}" text-anchor="${dx>0?'start':'end'}" ${lab} fill="${c}">${label}</text>`;
+      gr+=`<circle class="grip" data-grip="${key}" cx="${hx}" cy="${hy}" r="14"/>`; GR[key]={ox:-dx,oy:-dy};
+    };
+    state.volts.forEach((m,n)=>{ const k=n%3, nm=(m.ohm?'Ω':'V')+m.id; probe(`v:${m.id}:red`,`${nm}+`,'#e3281f',m.red,22+k*10,-24-k*12); probe(`v:${m.id}:black`,`${nm}−`,'#15171a',m.black,-22-k*10,-24-k*12); });
+    state.watts.forEach(q=>{
+      const col=wcol(q.id), T={}; WL.forEach(t=>{ T[t]=tip(`w:${q.id}:${t}`,q[t]); });
+      const placed=WL.filter(t=>T[t]); if (!placed.length) return;
+      const bk=`w:${q.id}:body`; let bx,by;
+      if (ui.grip&&ui.grip.key===bk){ bx=ui.grip.pt.x; by=ui.grip.pt.y; }
+      else if (q.pos){ bx=q.pos.x; by=q.pos.y; }
+      else if (T.ip&&T.in){ bx=(T.ip.x+T.in.x)/2; by=(T.ip.y+T.in.y)/2+40; } else { bx=T[placed[0]].x+56; by=T[placed[0]].y+46; }
+      bx=Math.max(34,Math.min(1166,bx)); by=Math.max(22,Math.min(566,by));
+      placed.forEach(t=>{
+        const p=T[t], cur=t==='ip'||t==='in', L=Math.hypot(bx-p.x,by-p.y)||1, hd=Math.min(32,L*0.45), hx=p.x+(bx-p.x)/L*hd, hy=p.y+(by-p.y)/L*hd, key=`w:${q.id}:${t}`;
+        mk+=`<path d="M${p.x},${p.y}L${bx},${by}" stroke="#101214" stroke-width="${cur?8:4.5}" stroke-linecap="round" opacity=".85"/><path d="M${p.x},${p.y}L${bx},${by}" stroke="${col}" stroke-width="${cur?5:2.2}" stroke-linecap="round"/>`;
+        mk+=`<circle cx="${p.x}" cy="${p.y}" r="${cur?7:5.5}" fill="${cur?col:'#fff'}" stroke="${cur?'#101214':col}" stroke-width="${cur?1.5:2.5}"/>`;
+        mk+=`<circle cx="${hx}" cy="${hy}" r="10.5" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="${hx}" y="${hy+3.6}" text-anchor="middle" style="font-size:10px;font-weight:700" fill="#1b2430">${WLAB[t]}</text>`;
+        gr+=`<circle class="grip" data-grip="${key}" cx="${hx}" cy="${hy}" r="14"/>`; GR[key]={ox:p.x-hx,oy:p.y-hy};
+      });
+      const on=q.id===ui.selW&&ui.tool==='watt';
+      mk+=`<rect x="${bx-25}" y="${by-15}" width="50" height="30" rx="7" fill="${col}" stroke="${on?'#fff':'#101214'}" stroke-width="${on?3:1.5}"/><text x="${bx}" y="${by+5.5}" text-anchor="middle" style="font-size:16px;font-weight:700" fill="#fff">W${q.id}</text>`;
+      gr+=`<rect class="grip" data-grip="${bk}" x="${bx-27}" y="${by-17}" width="54" height="34" rx="8"/>`; GR[bk]={ox:0,oy:0};
+    });
+    $('grips').innerHTML=gr;
+    $('marks').innerHTML=mk;
+    renderPanels(r);
+  }
+
+  function renderPanels(r){
+    let al='';
+    if (is3() && ui.trip) al+=`<div class="alert">O disjuntor desarmou: a corrente chegou a ${ui.trip>999?'mais de 999':fmt(ui.trip,0)} A (limite de 20 A). ${ui.culprits.length?`O curto passa pelos cabos de corrente de ${ui.culprits.join(' e ')}: eles têm resistência quase nula e ficam em série com a carga, nunca em paralelo.`:'Há um curto-circuito ou carga demais.'} Corrija os cabos e religue.</div>`;
+    if (is1() && ui.trip1) al+=`<div class="alert">A proteção desligou a saída de ${ui.trip1.k.map(k=>'E'+k).join(' e ')}: a corrente passou de 10 A. ${ui.trip1.culprits.length?`O curto passa pelos cabos de corrente de ${ui.trip1.culprits.join(' e ')}, que ficam em série com a carga, nunca em paralelo.`:'Há um curto-circuito na saída.'} Corrija os cabos e religue a saída.</div>`;
+    if (isDC()) [1,2].forEach(k=>{ const q=r.src[k]; if (q.cc) al+=`<div class="alert warn">E${k} entrou em limite de corrente (${fmt(kspec('i'+k).get(),2)} A, luz CC) e a tensão de saída caiu para ${fmt(q.v.re,2)} V. Há um curto-circuito, resistência baixa demais ou limite ajustado abaixo do que a carga pede.</div>`; });
+    if (r.over.length) al+=`<div class="alert warn">Sobretensão em ${r.over.map(id=>SW[id]?SW[id].name:id).join(', ')}: mais de 250 V em estágio de 220 V. No laboratório isso danifica o módulo.</div>`;
+    const live=state.volts.filter(m=>r.volts[m.id]&&r.volts[m.id].live);
+    if (live.length) al+=`<div class="alert warn">${live.map(m=>'V'+m.id).join(', ')} em função ohmímetro com o circuito energizado. Desligue as fontes antes de medir resistência.</div>`;
+    $('alerts').innerHTML=al;
+    const WH=['cabo 1 de 4, entrada de corrente (±I): toque no borne de onde a corrente vem, do lado da fonte.','cabo 2 de 4, saída de corrente (I): toque no borne da carga. A corrente passa por dentro do wattímetro, que fica em série, no lugar de um cabo.','cabo 3 de 4, tensão (±V): toque no mesmo ponto da entrada de corrente.','cabo 4 de 4, tensão (V): toque no retorno da carga, o neutro ou a outra fase.'];
+    const v=selV();
+    const hints={
+      wire: ui.pending ? 'Agora toque no segundo borne para concluir o cabo. Esc cancela.' : 'Cabo: toque em dois bornes para ligá-los. Arraste a ponta de um cabo para trocá-la de borne, ou o meio do cabo para tirá-lo do caminho. Toque num cabo pronto para pintá-lo com a cor escolhida.',
+      volt: `${v.ohm?'Ohmímetro':'Voltímetro'} V${v.id}: toque no borne onde vai a ponta ${ui.probe==='red'?'vermelha (+)':'preta (COM)'}.${v.ohm?' Meça com as fontes desligadas.':''}`,
+      clamp: `Alicate A${selA().id}: toque em um cabo para abraçá-lo. Toque de novo no mesmo cabo para retirar.`,
+      watt: `Wattímetro W${selW().id}, ${WH[ui.wstep]} Arraste o corpo do wattímetro para mudá-lo de lugar.`,
+      del: 'Remover: toque em um cabo para retirá-lo, ou na ponta de um medidor, em um alicate ou no corpo de um wattímetro para tirá-lo.'};
+    $('status').textContent=hints[ui.tool];
+    document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===ui.tool?'true':'false'));
+    document.querySelectorAll('#pal button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.col||null)===ui.color?'true':'false'));
+    renderMeters(r);
+    renderAnalyzer(r);
+    const ctx=scopeCtx(r);
+    if (!isDC()){ renderPhasor(r,ctx); renderScope(r,ctx); }
+    renderPractice(r,ctx);
+    renderLog();
+  }
+
+  function renderAnalyzer(r){
+    let t='', head='';
+    if (is3()){
+      head='<tr><th>Fase</th><th>V (V)</th><th>I (A)</th><th>ângulo</th><th>P (W)</th><th>Q (VAr)</th></tr>';
+      PH.forEach(p=>{ const x=r.phase[p];
+        t+=`<tr><td><span class="dot" style="background:${PCOL[p]}"></span>${p}</td><td>${fmt(x.vabs,1)}</td><td>${fmt(x.iabs,3)}</td><td>${x.iabs>0.0005?fmt(deg(x.i),1)+'°':'–'}</td><td>${fmt(x.p,1)}</td><td>${fmt(x.q,1)}</td></tr>`; });
+      $('kpis').innerHTML=`<span>S = <b>${fmt(r.total.s,1)} VA</b></span><span>FP = <b>${r.total.fp==null?'–':fmt(r.total.fp,3)+' '+r.total.kind}</b></span><span>Neutro = <b>${fmt(r.iNabs,3)} A</b></span>`;
+    } else {
+      head='<tr><th>Fonte</th><th>V (V)</th><th>I (A)</th><th>ângulo de I</th><th>P (W)</th><th>Q (VAr)</th></tr>';
+      [1,2].forEach(k=>{ const x=r.src[k];
+        t+=`<tr><td>E${k}</td><td>${x.on?fmt(x.vabs,2):'desl.'}</td><td>${x.on?fmt(x.iabs,3):'–'}</td><td>${x.on&&x.iabs>0.0005?fmt(deg(x.i),1)+'°':'–'}</td><td>${x.on?fmt(x.p,2):'–'}</td><td>${x.on?fmt(x.q,2):'–'}</td></tr>`; });
+      const s1=r.src[1];
+      $('kpis').innerHTML=`<span>f = <b>${fmt(r.f,0)} Hz</b></span><span>S de E1 = <b>${fmt(s1.s,2)} VA</b></span><span>FP de E1 = <b>${s1.fp==null?'–':fmt(s1.fp,3)+' '+s1.kind}</b></span>`;
+    }
+    $('anhead').innerHTML=head; $('antab').innerHTML=t;
+  }
+
+  const CHC=['#f5d90a','#3fd0ff','#ff7eb6','#7dff8a','#ffa64d','#c7a8ff'];
+  function sources(r){
+    const L=[];
+    state.volts.forEach(m=>{ if (!m.ohm) L.push({key:'v'+m.id,name:'V'+m.id,kind:'v',z:r.volts[m.id]&&!r.volts[m.id].ohm?r.volts[m.id].z:null}); });
+    state.clamps.forEach(m=>L.push({key:'a'+m.id,name:'A'+m.id,kind:'i',z:r.clamps[m.id]?r.clamps[m.id].z:null}));
+    state.watts.forEach(m=>{ L.push({key:'wv'+m.id,name:`W${m.id} tensão`,kind:'v',z:r.w[m.id].v}); L.push({key:'wi'+m.id,name:`W${m.id} corrente`,kind:'i',z:r.w[m.id].i}); });
+    return L;
+  }
+  /* canais do osciloscópio: as práticas leem os ângulos daqui */
+  function scopeCtx(r){
+    const S=sources(r), by={}; S.forEach(x=>{ by[x.key]=x; });
+    if (!S.length) return {S, by, chs:[], C:[]};
+    ui.chs.forEach(c=>{ if (c.src==null){ const free=S.find(x=>!ui.chs.some(o=>o.src===x.key)); c.src=(free||S[0]).key; } });
+    ui.chs=ui.chs.filter(c=>by[c.src]); if (!ui.chs.length) ui.chs=[{src:S[0].key}];
+    const C=ui.chs.map((c,i)=>{ const x=by[c.src], a=x.z?abs(x.z):0; return {i,x,col:CHC[i],a,on:!!x.z&&a>(x.kind==='v'?0.05:0.0005),ph:x.z?Math.atan2(x.z.im,x.z.re):0}; });
+    return {S, by, C, chs:C.map(c=>({kind:c.x.kind, z:c.on?c.x.z:null}))};
+  }
+  const refName=()=>is3()?'tensão da fase R':'E1';
+
+  function renderPhasor(r,ctx){
+    const c=130; let s='';
+    [100,66,33].forEach(q=>s+=`<circle cx="${c}" cy="${c}" r="${q}" fill="none" stroke="#24423a" stroke-width="1"/>`);
+    s+=`<path d="M20,${c}H240M${c},20V240" stroke="#24423a" stroke-width="1"/>`;
+    const items=[], specs=[];
+    const add=(z,scale,color,wd,label,dash,halo)=>{ const m=abs(z)*scale; if (m>=2) specs.push({a:Math.atan2(z.im,z.re),m,color,wd,label,dash,halo}); };
+    /* desenha depois de reunir todos: fasores com o mesmo ângulo (até 6°) ficam lado a lado, deslocados na perpendicular */
+    const draw=()=>{
+      const left=specs.slice().sort((p,q)=>p.a-q.a), groups=[];
+      left.forEach(sp=>{ const g=groups.find(g=>g.some(o=>{ let d=Math.abs(o.a-sp.a)*180/Math.PI; if (d>180) d=360-d; return d<6; })); if (g) g.push(sp); else groups.push([sp]); });
+      groups.forEach(g=>{ g.sort((p,q)=>p.wd-q.wd); g.forEach((sp,i)=>{ sp.off=(i-(g.length-1)/2)*9; }); });
+      specs.slice().sort((p,q)=>p.wd-q.wd).forEach(sp=>{
+        const {a,m,color,wd,label,dash,halo,off}=sp, ux=Math.cos(a), uy=-Math.sin(a), px=Math.sin(a)*off, py=Math.cos(a)*off;
+        const x0=c+px, y0=c+py, x=x0+m*ux, y=y0+m*uy, hl=Math.min(m,7+wd*2.2), hw=3+wd*1.3;
+        const bx=x0+(m-hl)*ux, by=y0+(m-hl)*uy, nx=Math.sin(a)*hw, ny=Math.cos(a)*hw;
+        if (halo) s+=`<line x1="${x0}" y1="${y0}" x2="${bx}" y2="${by}" stroke="#0c1512" stroke-width="${wd+3}"/><polygon points="${x},${y} ${bx+nx},${by+ny} ${bx-nx},${by-ny}" fill="none" stroke="#0c1512" stroke-width="3" stroke-linejoin="round"/>`;
+        s+=`<line x1="${x0}" y1="${y0}" x2="${bx}" y2="${by}" stroke="${color}" stroke-width="${wd}"${dash?' stroke-dasharray="5 4"':''}/><polygon points="${x},${y} ${bx+nx},${by+ny} ${bx-nx},${by-ny}" fill="${color}"/>`;
+        items.push({x,y,a,m,color,label,x0,y0});
+      });
+    };
+    if (is3()){
+      const vs=100/220, im=Math.max(r.phase.R.iabs,r.phase.S.iabs,r.phase.T.iabs,r.iNabs), is=im>0.005?78/im:0;
+      PH.forEach(p=>add(r.phase[p].v,vs,PCOL[p],1.4,'V'+p));
+      if (is){
+        PH.forEach(p=>add(r.phase[p].i,is,PCOL[p],3.2,r.phase[p].iabs>0.03?'I'+p:'',false,true));
+        add(r.iN,is,'#c3ccd6',1.6,r.iNabs>0.03?'IN':'',true);
+        s+=`<text x="8" y="254" fill="#7fa89b">I: ${fmt(im/78*33,2)} A por anel</text>`;
+      } else s+=`<text x="${c}" y="254" text-anchor="middle" fill="#7fa89b">${r.on?'sem corrente':'bancada desligada'}</text>`;
+      $('phcap').textContent='Traço fino: tensões de fase, com o círculo externo em 220 V. Traço grosso: correntes de linha. Tracejado cinza: corrente de neutro. Fasores com o mesmo ângulo aparecem lado a lado.';
+    } else {
+      /* monofásica: desenha os canais do osciloscópio; tensões numa escala e correntes noutra */
+      const C=ctx.C.filter(q=>q.on), vm=Math.max(0,...C.filter(q=>q.x.kind==='v').map(q=>q.a)), am=Math.max(0,...C.filter(q=>q.x.kind==='i').map(q=>q.a));
+      const nm=q=>q.x.name.replace(' tensão',' V').replace(' corrente',' I');
+      /* tensões primeiro, por baixo; correntes por cima, mais curtas (70 % do raio) para as pontas não coincidirem */
+      C.filter(q=>q.x.kind==='v').forEach(q=>add(q.x.z,100/vm,q.col,1.6,nm(q)));
+      C.filter(q=>q.x.kind==='i').forEach(q=>add(q.x.z,70/am,q.col,3.2,nm(q),false,true));
+      if (!C.length) s+=`<text x="${c}" y="254" text-anchor="middle" fill="#7fa89b">ponha medidores nos canais do osciloscópio</text>`;
+      else s+=`<text x="8" y="254" fill="#7fa89b">${vm?`V: ${fmt(vm/3,vm<30?2:1)} V`:''}${vm&&am?' · ':''}${am?`I: ${fmt(am*1000*33/70,1)} mA`:''} por anel</text>`;
+      $('phcap').textContent='Os fasores são os canais do osciloscópio, com E1 como referência (0°). Traço fino: tensões; traço grosso: correntes. Fasores com o mesmo ângulo aparecem lado a lado.';
+    }
+    draw();
+    const boxes=items.map(it=>({x:it.x,y:it.y,w:8,h:8,own:it}));
+    items.forEach(it=>{ for (let d=10; d<it.m-4; d+=7) boxes.push({x:it.x0+d*Math.cos(it.a), y:it.y0-d*Math.sin(it.a), w:4, h:4, own:it}); });
+    const clash=(b,own)=>boxes.some(o=>o.own!==own&&Math.abs(o.x-b.x)<(o.w+b.w)/2+1.5&&Math.abs(o.y-b.y)<(o.h+b.h)/2+1.5);
+    const CAND=[[13,0],[13,13],[13,-13],[-4,15],[-4,-15],[27,0],[26,15],[26,-15],[-20,15],[-20,-15],[40,0],[38,16],[38,-16],[-36,15],[-36,-15],[52,0]];
+    items.filter(it=>it.label).forEach(it=>{
+      const w=it.label.length*7.2+4, h=13, ux=Math.cos(it.a), uy=-Math.sin(it.a), px=-uy, py=ux;
+      let best=null;
+      for (const [rr,tt] of CAND){
+        const b={x:it.x+ux*rr+px*tt, y:it.y+uy*rr+py*tt, w, h};
+        if (b.x-w/2<2||b.x+w/2>258||b.y-h/2<2||b.y+h/2>242) continue;
+        if (!clash(b,it)){ best=b; break; }
+        if (!best) best=b;
+      }
+      if (!best) best={x:Math.min(250,Math.max(12,it.x)), y:Math.min(236,Math.max(10,it.y)), w, h};
+      boxes.push({...best,own:null});
+      if (Math.hypot(best.x-it.x,best.y-it.y)>22) s+=`<line x1="${it.x}" y1="${it.y}" x2="${best.x}" y2="${best.y}" stroke="${it.color}" stroke-width=".7" stroke-dasharray="2 2" opacity=".8"/>`;
+      s+=`<text x="${best.x}" y="${best.y+4}" text-anchor="middle" fill="${it.color}" stroke="#0c1512" stroke-width="3" paint-order="stroke">${it.label}</text>`;
+    });
+    $('phasor').innerHTML=s;
+  }
+
+  function renderScope(r,ctx){
+    const {S,C}=ctx;
+    const opts=S.map(x=>`<option value="${x.key}">${x.name}</option>`).join('');
+    const hl=ui.chs.map((c,i)=>`<div class="chrow"><span class="chsw" style="background:${CHC[i]}"></span><label for="chs${i}">CH${i+1}</label><select id="chs${i}" data-ch="${i}">${opts}</select><button type="button" class="btn mini" data-chdel="${i}" ${ui.chs.length<2?'disabled':''} aria-label="Remover o canal ${i+1}" title="Remover canal">×</button></div>`).join('');
+    const el=$('chlist'); if (el.dataset.h!==hl){ el.innerHTML=hl; el.dataset.h=hl; }
+    ui.chs.forEach((c,i)=>{ const q=$('chs'+i); if (q) q.value=c.src; });
+    $('addch').disabled=ui.chs.length>=6||!S.length;
+    const f=r.f, msd=200/f;   /* a tela mostra dois períodos em dez divisões */
+    const Wd=320,H=180; let s='';
+    for (let i=0;i<=10;i++) s+=`<line x1="${i*32}" y1="0" x2="${i*32}" y2="${H}" stroke="#1f3a33" stroke-width="${i===5?1.4:.7}"/>`;
+    for (let i=0;i<=6;i++) s+=`<line x1="0" y1="${i*30}" x2="${Wd}" y2="${i*30}" stroke="#1f3a33" stroke-width="${i===3?1.4:.7}"/>`;
+    const vmax=Math.max(0,...C.filter(c=>c.on&&c.x.kind==='v').map(c=>c.a)), imax=Math.max(0,...C.filter(c=>c.on&&c.x.kind==='i').map(c=>c.a));
+    C.forEach(c=>{
+      if (!c.x.z) return;
+      const amp=c.on?(c.x.kind==='v'?70*c.a/vmax:48*c.a/imax):0; let d='';
+      for (let x=0;x<=Wd;x+=2){ const y=H/2-amp*Math.cos(4*Math.PI*x/Wd+c.ph); d+=(x?'L':'M')+x+','+y.toFixed(1); }
+      s+=`<path d="${d}" fill="none" stroke="${c.col}" stroke-width="2.2"/>`;
+    });
+    const ref=C.find(c=>c.on), per=Wd/2, dt=d=>fmt(Math.abs(d)/360*1000/f,2);
+    C.forEach(c=>{ if (c.on && ref){ let d=(ref.ph-c.ph)*180/Math.PI; while(d>180)d-=360; while(d<=-180)d+=360; c.d=d; } });
+    if (ui.showph && ref){
+      let x1=((-Math.PI/2-ref.ph)*Wd/(4*Math.PI))%per; if (x1<0) x1+=per; if (x1<per/2) x1+=per;
+      C.filter(c=>c.on).forEach(c=>{ const x=x1+c.d/360*per; c.xc=x; s+=`<line x1="${x}" y1="14" x2="${x}" y2="${H}" stroke="${c.col}" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="${x}" cy="${H/2}" r="3.5" fill="${c.col}"/>`; });
+      const o=C.find(c=>c.on&&c!==ref);
+      if (o){
+        const xa=Math.min(ref.xc,o.xc), xb=Math.max(ref.xc,o.xc);
+        if (xb-xa>3) s+=`<path d="M${xa},20H${xb}M${xa+5},17l-5,3l5,3M${xb-5},17l5,3l-5,3" fill="none" stroke="#e7ebf0" stroke-width="1.2"/>`;
+        const lab=`CH${ref.i+1}–CH${o.i+1}: φ = ${fmt(Math.abs(o.d),1)}° · Δt = ${dt(o.d)} ms`, lw=lab.length*6.7, lx=Math.min(Wd-lw/2-4,Math.max(lw/2+4,(xa+xb)/2));
+        s+=`<rect x="${lx-lw/2-3}" y="1" width="${lw+6}" height="14" rx="3" fill="#0c1512" fill-opacity=".85"/><text x="${lx}" y="12" text-anchor="middle" fill="#e7ebf0">${lab}</text>`;
+      }
+    }
+    $('scope').innerHTML=s;
+    let warn=false;
+    const rows=C.map(c=>{
+      let t=`<b>CH${c.i+1} · ${c.x.name}:</b> `;
+      if (!c.x.z) t+='medidor ainda fora do circuito';
+      else if (!c.on) t+='sem sinal';
+      else {
+        const v=c.x.kind==='v', u=v?'V':'A', val=x=>v?fV(x):(x<1?fmt(x*1000,1):fmt(x,3));
+        t+=`${val(c.a)} ${v||c.a>=1?u:'mA'} eficaz, ${val(c.a*Math.SQRT2)} ${v||c.a*Math.SQRT2>=1?u:'mA'} de pico`;
+        if (ui.showph){
+          t+=`, ∠ ${fmt(c.ph*180/Math.PI,1)}°`;
+          if (c!==ref){ t+=Math.abs(c.d)<0.7?`, em fase com CH${ref.i+1}`:`, ${c.d>0?'atrasado':'adiantado'} ${fmt(Math.abs(c.d),1)}° (${dt(c.d)} ms) em relação a CH${ref.i+1}`; if (c.x.kind!==ref.x.kind&&Math.abs(c.d)>90.5) warn=true; }
+        }
+      }
+      return `<li><span class="chsw" style="background:${c.col}"></span><span>${t}</span></li>`;
+    }).join('');
+    let note=`Tensões em uma escala e correntes em outra. Grade: ${fmt(msd,msd<1?3:2)} ms por divisão (${fmt(f,0)} Hz).`;
+    if (ui.showph) note+=` Ângulos em relação a ${refName()}.`;
+    if (warn) note+=' Mais de 90° entre tensão e corrente costuma indicar medidor com o sentido invertido.';
+    const hc=`<ul class="chread">${rows}</ul><p>${note}</p>`, cap=$('scopecap');
+    if (cap.dataset.h!==hc){ cap.innerHTML=hc; cap.dataset.h=hc; }
+  }
+
+  const dash='– – –';
+  function vread(q){
+    if (!q) return [dash,'V'];
+    if (q.ohm){ if (q.live) return ['ENERG.','Ω']; if (q.R==null) return [dash,'Ω']; if (!isFinite(q.R)) return ['OL','Ω']; return q.R>=1000?[fmt(q.R/1000,3),'kΩ']:[fmt(q.R,q.R<100?2:1),'Ω']; }
+    return isDC()?[fmt(q.z.re,2),'V']:[fV(q.abs),'V'];
+  }
+  function aread(q){
+    if (!q) return [dash,isDC()?'mA':'A'];
+    if (isDC()) return [fmt(q.z.re*1000,1),'mA'];
+    return q.abs<1?[fmt(q.abs*1000,1),'mA']:[fmt(q.abs,3),'A'];
+  }
+  function renderMeters(r){
+    const hv=state.volts.map(m=>{ const [t,u]=vread(r.volts[m.id]), sel=m.id===ui.selV;
+      return `<div class="mrow"><button type="button" class="mname" data-msel="${m.id}" aria-pressed="${sel}" title="Posicionar V${m.id} na bancada">V${m.id}</button><div class="lcd">${t}<small>${u}</small></div><button type="button" class="btn mini${m.ohm?' on':''}" data-mohm="${m.id}" aria-pressed="${m.ohm}" aria-label="Função ohmímetro em V${m.id}" title="${m.ohm?'Voltar para voltímetro':'Medir resistência (ohmímetro)'}">Ω</button><button type="button" class="btn mini" data-mdel="${m.id}" ${state.volts.length<2?'disabled':''} aria-label="Remover medidor V${m.id}" title="Remover">×</button></div>`; }).join('');
+    const ha=state.clamps.map(m=>{ const [t,u]=aread(r.clamps[m.id]), sel=m.id===ui.selA;
+      return `<div class="mrow"><button type="button" class="mname" data-msel="${m.id}" aria-pressed="${sel}" title="Posicionar A${m.id} na bancada">A${m.id}</button><div class="lcd">${t}<small>${u}</small></div><button type="button" class="btn mini" data-mflip="${m.id}" ${m.wire==null?'disabled':''} aria-label="Inverter sentido do alicate A${m.id}" title="Inverter sentido">⇄</button><button type="button" class="btn mini" data-mdel="${m.id}" ${state.clamps.length<2?'disabled':''} aria-label="Remover alicate A${m.id}" title="Remover">×</button></div>`; }).join('');
+    const hw=state.watts.map(m=>{ const q=r.w[m.id], sel=m.id===ui.selW;
+      return `<div class="wrow"><div class="mrow"><button type="button" class="mname" data-msel="${m.id}" aria-pressed="${sel}" title="Posicionar W${m.id} na bancada">W${m.id}</button><div class="lcd">${q.p!=null?fmt(q.p,2):dash}<small>W</small></div><button type="button" class="btn mini" data-mflip="${m.id}" ${m.ip==null&&m.in==null?'disabled':''} aria-label="Trocar entre si os cabos de corrente de W${m.id}" title="Trocar os cabos de corrente">⇄</button><button type="button" class="btn mini" data-mdel="${m.id}" ${state.watts.length<2?'disabled':''} aria-label="Remover wattímetro W${m.id}" title="Remover">×</button></div><div class="wleads" aria-label="Cabos ligados">${WL.map(t=>`<span class="${m[t]?'on':''}">${WLAB[t]} ${m[t]?'✓':'–'}</span>`).join('')}</div></div>`; }).join('');
+    [['vlist',hv],['alist',ha],['wlist',hw]].forEach(([id,h])=>{ const el=$(id); if (el.dataset.h!==h){ el.innerHTML=h; el.dataset.h=h; } });
+    $('addv').disabled=state.volts.length>=MAXM; $('adda').disabled=state.clamps.length>=MAXM; $('addw').disabled=state.watts.length>=MAXM;
+  }
+
+  /* práticas: cada verificação, uma vez cumprida, fica marcada até o aluno recomeçar */
+  function renderPractice(r,ctx){
+    const list=practices(state.mode), cur=list.find(p=>p.id===ui.prac)||list[0], key=state.mode+':'+cur.id;
+    ui.prac=cur.id;
+    const stk=ui.sticky[key]||(ui.sticky[key]=new Set()), mem=ui.mem[key]||(ui.mem[key]={});
+    const m=meas(r,ctx);
+    cur.checks.forEach((c,i)=>{ let ok=false; try{ ok=!!c.ok(r,state,m,mem); }catch(e){} if (ok) stk.add(i); });
+    const all=cur.checks.length>0 && stk.size===cur.checks.length;
+    if (all) ui.done.add(key);
+    $('pnav').innerHTML=list.map(p=>{ const k=state.mode+':'+p.id, d=ui.done.has(k); return `<button type="button" data-prac="${p.id}" aria-pressed="${p.id===cur.id}" class="${d?'done':''}" title="${esc(p.title)}">${p.nav}${d?' ✓':''}</button>`; }).join('');
+    let h=`<h2>${cur.title}</h2>${cur.html}`;
+    if (cur.checks.length){
+      if (custom()) h+=`<p class="cfgnote">A caixa resistiva está com valores ajustados. Os valores esperados e a verificação automática consideram 150 Ω por estágio, então itens podem não marcar; compare com os seus cálculos feitos com os valores medidos.</p>`;
+      h+=`<div class="pacts"><label for="showexp"><input type="checkbox" id="showexp" ${ui.showExp?'checked':''}> Mostrar valores esperados</label><button type="button" class="btn" id="preset">Recomeçar verificação</button></div>`;
+      h+=`<ul class="checks">`+cur.checks.map((c,i)=>{ const ok=stk.has(i), pg=c.progress&&!ok?` <span class="prog">(${c.progress(mem)})</span>`:'';
+        return `<li class="${ok?'ok':''}"><span class="mk" aria-hidden="true">${ok?'✓':''}</span><span>${c.text}${pg}${ui.showExp&&c.hint?`<span class="hint">${c.hint}</span>`:''}<span class="vh"> ${ok?'(feito)':'(pendente)'}</span></span></li>`; }).join('')+`</ul>`;
+      if (all) h+=`<div class="donebox"><strong>Prática concluída.</strong> ${cur.done}</div>`;
+    }
+    const hk=key+'|'+custom()+'|'+[...stk].join()+'|'+cur.checks.map(c=>c.progress?c.progress(mem):'').join()+'|'+ui.showExp+'|'+[...ui.done].join();
+    if ($('pbody').dataset.key!==hk){ const sc=$('pbody').closest('.card'), top=sc?sc.scrollTop:0; $('pbody').innerHTML=h; $('pbody').dataset.key=hk; if (sc) sc.scrollTop=top; }
+  }
+
+  /* registro de leituras, para montar as tabelas dos roteiros */
+  function snapshot(){
+    const r=compute(), ctx=scopeCtx(r), row={}, put=(k,v)=>{ row[k]=v; };
+    put('Bancada',{ac1:'CA mono',ac3:'CA tri',dc:'CC'}[state.mode]);
+    if (!isDC()) put('f (Hz)',fmt(r.f,0));
+    if (is3()) put('Varivolt (V)',fmt(state.vf,0));
+    else [1,2].forEach(k=>put(`E${k} (V)`,state.src[k].on?fmt(state.src[k].v,2):'desl.'));
+    state.volts.forEach(m=>{ const [t,u]=vread(r.volts[m.id]); put(`V${m.id} (${u})`,t); });
+    state.clamps.forEach(m=>{ const [t,u]=aread(r.clamps[m.id]); put(`A${m.id} (${u})`,t); });
+    if (!isDC()) state.watts.forEach(m=>{ const q=r.w[m.id]; if (q.p!=null) put(`W${m.id} (W)`,fmt(q.p,2)); });
+    if (!isDC()) ctx.C.forEach(c=>{ if (c.on) put(`CH${c.i+1} ${c.x.name} ∠ (°)`,fmt(c.ph*180/Math.PI,1)); });
+    Object.keys(row).forEach(k=>{ if (!ui.log.cols.includes(k)) ui.log.cols.push(k); });
+    ui.log.rows.push(row);
+  }
+  function renderLog(){
+    const {cols,rows}=ui.log;
+    const h=rows.length?`<table><thead><tr><th>#</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((x,i)=>`<tr><td>${i+1}</td>${cols.map(c=>`<td>${x[c]!=null?esc(x[c]):''}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="cap">Nenhuma leitura registrada. Ajuste o circuito e toque em “Registrar leitura” para guardar os valores de todos os medidores numa linha.</p>';
+    const el=$('logtbl'); if (el.dataset.h!==h){ el.innerHTML=h; el.dataset.h=h; el.scrollTop=el.scrollHeight; }
+    $('logcopy').disabled=$('logclear').disabled=!rows.length;
+  }
+
+  /* ---------- interação ---------- */
+  function autoColor(a,b,id){
+    const bus=[a,b].find(j=>j.startsWith('bus.'));
+    return bus ? {R:'#d3302a',S:'#e0a800',T:'#9fb4c8',N:'#3a3f47',A:'#d3302a',C:'#d3302a',B:'#3a3f47',D:'#3a3f47',G:'#1c9950'}[bus[4]] : WCOL[(id-1)%WCOL.length];
+  }
+  function addWire(a,b){
+    if (a===b) return;
+    if (state.wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))) return;
+    const color=ui.color||autoColor(a,b,ui.wid);
+    state.wires.push({id:ui.wid++,a,b,color,bend:null});
+    return ui.wid-1;
+  }
+  function removeWire(id){
+    state.wires=state.wires.filter(w=>w.id!==id);
+    state.clamps.forEach(m=>{ if (m.wire===id) m.wire=null; });
+  }
+  function act(el){
+    const gp=el.closest('[data-grip]');
+    if (gp){
+      const [k,id,t]=gp.dataset.grip.split(':'), m=(k==='v'?state.volts:k==='a'?state.clamps:state.watts).find(x=>x.id===+id);
+      if (!m) return;
+      if (ui.tool==='del'){ if (k==='a') m.wire=null; else if (t==='body'){ WL.forEach(x=>{ m[x]=null; }); m.pos=null; } else m[t]=null; }
+      else if (k==='v'){ ui.selV=m.id; ui.tool='volt'; ui.probe=t; }
+      else if (k==='a'){ ui.selA=m.id; ui.tool='clamp'; }
+      else { ui.selW=m.id; ui.tool='watt'; ui.wstep=t==='body'?wfirst():WL.indexOf(t); }
+      ui.pending=null; render(); return;
+    }
+    const t=el.closest('[data-jack],[data-sw],[data-breaker],[data-out],[data-wire],[data-vstep]');
+    if (!t) return;
+    if (t.dataset.vstep){ const [k,dv]=t.dataset.vstep.split(':'); setK(k,kspec(k).get()+(+dv)); return; }
+    if (t.dataset.sw){ state.sw[t.dataset.sw]=!state.sw[t.dataset.sw]; }
+    else if (t.dataset.breaker){ state.breaker=!state.breaker; if (state.breaker) ui.trip=null; }
+    else if (t.dataset.out){ const q=state.src[+t.dataset.out]; q.on=!q.on; if (q.on) ui.trip1=null; }
+    else if (t.dataset.jack){
+      const j=t.dataset.jack;
+      if (ui.tool==='wire'){
+        if (!ui.pending) ui.pending=j; else { addWire(ui.pending,j); ui.pending=null; ui.ptr=null; }
+      } else if (ui.tool==='volt'){
+        selV()[ui.probe]=j; ui.probe=ui.probe==='red'?'black':'red';
+      } else if (ui.tool==='watt'){
+        selW()[WL[ui.wstep]]=j; ui.wstep=(ui.wstep+1)%4;
+      } else if (ui.tool==='del'){
+        state.volts.forEach(o=>{ if (o.red===j) o.red=null; if (o.black===j) o.black=null; });
+        state.watts.forEach(o=>WL.forEach(t=>{ if (o[t]===j) o[t]=null; }));
+      }
+    } else if (t.dataset.wire){
+      const id=+t.dataset.wire;
+      if (ui.tool==='del') removeWire(id);
+      else if (ui.tool==='wire' && !ui.pending){ const w=state.wires.find(x=>x.id===id); if (w) w.color=ui.color||autoColor(w.a,w.b,w.id); }
+      else if (ui.tool==='clamp'){ const m=selA(); if (m.wire===id) m.wire=null; else { m.wire=id; m.flip=false; } }
+    }
+    render();
+  }
+  bench.addEventListener('click',e=>{ if (!ui.suppress) act(e.target); });
+
+  let down=null;
+  function svgPt(e){ const pt=bench.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const m=bench.getScreenCTM(); if (!m) return {x:0,y:0}; const q=pt.matrixTransform(m.inverse()); return {x:q.x,y:q.y}; }
+  function nearJack(q,max){ let best=null, bd=max; for (const id in J){ const d=Math.hypot(J[id].x-q.x,J[id].y-q.y); if (d<bd){bd=d;best=id;} } return best; }
+  bench.addEventListener('pointerdown',e=>{
+    if (e.button) return;
+    if (e.target.closest('[data-knob]')) return;
+    const g=e.target.closest('[data-grip]');
+    if (g){ down={x:e.clientX,y:e.clientY,active:false,mode:'grip',key:g.dataset.grip,jack:null,wire:null}; return; }
+    if (ui.tool!=='wire') return;
+    const t=e.target.closest('[data-jack],[data-wire]'); if (!t) return;
+    down={x:e.clientX,y:e.clientY,active:false,jack:t.dataset.jack||null,wire:t.dataset.wire?+t.dataset.wire:null,mode:null,end:null};
+  });
+  window.addEventListener('pointermove',e=>{
+    if (!down) return;
+    if (!down.active){
+      if (Math.hypot(e.clientX-down.x,e.clientY-down.y)<6) return;
+      down.active=true;
+      if (down.mode==='grip'){ down.off=Object.assign({ox:0,oy:0},GR[down.key]); ui.pending=null; }
+      else if (down.jack){
+        const ws=state.wires.filter(w=>w.a===down.jack||w.b===down.jack);
+        if (ws.length && !ui.pending){ const w=ws[ws.length-1]; down.mode='end'; down.wire=w.id; down.end=w.a===down.jack?'a':'b'; }
+        else { down.mode='new'; ui.pending=down.jack; }
+      } else { down.mode='bend'; ui.pending=null; }
+    }
+    const q=svgPt(e);
+    if (down.mode==='grip') ui.grip={key:down.key,pt:{x:q.x+down.off.ox,y:q.y+down.off.oy}};
+    else if (down.mode==='new') ui.ptr=q;
+    else if (down.mode==='end') ui.dragEnd={id:down.wire,end:down.end,pt:q};
+    else { const w=state.wires.find(x=>x.id===down.wire); if (w){ const a=J[w.a], b=J[w.b]; w.bend={dx:2*(q.x-(a.x+b.x)/2), dy:2*(q.y-(a.y+b.y)/2)}; } }
+    render();
+  });
+  function nearWire(pt,max){ let best=null, bd=max; state.wires.forEach(w=>{ const g=wireGeom(w); for (let t=0.04;t<1;t+=0.04){ const p=g.at(t), d=Math.hypot(p.x-pt.x,p.y-pt.y); if (d<bd){bd=d;best=w.id;} } }); return best; }
+  function dropGrip(key,pt){
+    const [k,id,t]=key.split(':');
+    if (k==='a'){ const m=state.clamps.find(x=>x.id===+id), w=nearWire(pt,28); if (m && w!=null) m.wire=w; return; }
+    if (t==='body'){ const m=state.watts.find(x=>x.id===+id); if (m) m.pos={x:Math.max(34,Math.min(1166,pt.x)), y:Math.max(22,Math.min(566,pt.y))}; return; }
+    const j=nearJack(pt,26), m=(k==='v'?state.volts:state.watts).find(x=>x.id===+id);
+    if (j && m) m[t]=j;
+  }
+  function endDrag(e,cancel){
+    if (!down) return; const d=down; down=null;
+    if (!d.active) return;
+    ui.suppress=true; setTimeout(()=>{ui.suppress=false;},80);
+    if (d.mode==='grip'){ const pt=ui.grip?ui.grip.pt:null; ui.grip=null; if (pt && !cancel) dropGrip(d.key,pt); render(); return; }
+    const tj=cancel?null:nearJack(svgPt(e),24);
+    if (d.mode==='new'){ if (tj) addWire(d.jack,tj); ui.pending=null; ui.ptr=null; }
+    else if (d.mode==='end'){
+      const w=state.wires.find(x=>x.id===d.wire); ui.dragEnd=null;
+      if (w && tj){ const other=d.end==='a'?w.b:w.a;
+        if (tj!==other && !state.wires.some(x=>x!==w&&((x.a===tj&&x.b===other)||(x.a===other&&x.b===tj)))){ w[d.end]=tj; w.bend=null; } }
+    }
+    render();
+  }
+  window.addEventListener('pointerup',e=>endDrag(e,false));
+  window.addEventListener('pointercancel',e=>endDrag(e,true));
+  bench.addEventListener('keydown',e=>{
+    const t=e.target;
+    if (!t.classList || !t.classList.contains('hit')) return;
+    if (t.hasAttribute('data-knob')){
+      const key=t.dataset.knob, s=kspec(key), big=s.big||10, small=s.step;
+      const st={ArrowUp:small,ArrowRight:small,ArrowDown:-small,ArrowLeft:-small,PageUp:big,PageDown:-big}[e.key];
+      if (st!=null){ e.preventDefault(); setK(key,s.get()+st); } else if (e.key==='Home'){ e.preventDefault(); setK(key,s.min); } else if (e.key==='End'){ e.preventDefault(); setK(key,s.max); }
+      return;
+    }
+    if (e.key==='Enter'||e.key===' '){
+      e.preventDefault();
+      const attrs=['data-vstep','data-jack','data-sw','data-out','data-breaker'], at=attrs.find(a=>t.hasAttribute(a)), sel=at?`[${at}="${t.getAttribute(at)}"]`:null;
+      act(t); const n=sel&&bench.querySelector(sel); if (n) n.focus();
+    }
+  });
+  bench.addEventListener('pointermove',e=>{
+    if (!ui.pending || down || e.pointerType==='touch') return;
+    const q=svgPt(e); ui.ptr=q;
+    const p=J[ui.pending], rub=$('marks').querySelector('.rub');
+    if (rub) rub.setAttribute('d',`M${p.x},${p.y}L${q.x},${q.y}`); else render();
+  });
+  document.addEventListener('keydown',e=>{ if (e.key==='Escape' && ui.pending){ ui.pending=null; ui.ptr=null; render(); } });
+  const wfirst=()=>{ const q=selW(), i=WL.findIndex(t=>!q[t]); return i<0?0:i; };
+  const pick=tool=>{ ui.tool=tool; ui.probe='red'; ui.pending=null; ui.ptr=null; ui.wstep=wfirst(); };
+  document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>{ pick(b.dataset.tool); render(); }));
+  $('pal').innerHTML=`<span>Cor do cabo</span><button type="button" data-col="" title="Cor conforme o borne">Automática</button>`+PAL.map(([c,n])=>`<button type="button" class="sw" data-col="${c}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('');
+  $('pal').addEventListener('click',e=>{ const b=e.target.closest('button'); if (!b) return; const keep=ui.tool==='wire'?ui.pending:null; ui.color=b.dataset.col||null; pick('wire'); ui.pending=keep; render(); });
+  $('pnav').addEventListener('click',e=>{ const b=e.target.closest('[data-prac]'); if (b){ ui.prac=b.dataset.prac; const sc=$('pbody').closest('.card'); if (sc) sc.scrollTop=0; render(); const n=$('pnav').querySelector(`[data-prac="${ui.prac}"]`); if (n) n.focus(); } });
+  $('pbody').addEventListener('change',e=>{ if (e.target.id==='showexp'){ ui.showExp=e.target.checked; try{ localStorage.setItem('bancada-esperados',ui.showExp?'1':'0'); }catch(x){} render(); } });
+  $('pbody').addEventListener('click',e=>{ if (e.target.id==='preset'){ const k=state.mode+':'+ui.prac; delete ui.sticky[k]; delete ui.mem[k]; ui.done.delete(k); render(); } });
+  $('addv').addEventListener('click',()=>{ if (state.volts.length>=MAXM) return; const id=freeId(state.volts); state.volts.push({id,red:null,black:null,ohm:false}); state.volts.sort((a,b)=>a.id-b.id); ui.selV=id; pick('volt'); render(); });
+  $('adda').addEventListener('click',()=>{ if (state.clamps.length>=MAXM) return; const id=freeId(state.clamps); state.clamps.push({id,wire:null,flip:false}); state.clamps.sort((a,b)=>a.id-b.id); ui.selA=id; pick('clamp'); render(); });
+  $('addw').addEventListener('click',()=>{ if (state.watts.length>=MAXM) return; const id=freeId(state.watts); state.watts.push({id,ip:null,in:null,vp:null,vn:null}); state.watts.sort((a,b)=>a.id-b.id); ui.selW=id; pick('watt'); render(); });
+  $('vlist').addEventListener('click',e=>{ const b=e.target.closest('button'); if (!b) return;
+    if (b.dataset.msel){ ui.selV=+b.dataset.msel; pick('volt'); }
+    else if (b.dataset.mohm){ const m=state.volts.find(x=>x.id===+b.dataset.mohm); if (m) m.ohm=!m.ohm; }
+    else if (b.dataset.mdel && state.volts.length>1){ const id=+b.dataset.mdel; state.volts=state.volts.filter(m=>m.id!==id); if (ui.selV===id) ui.selV=state.volts[0].id; }
+    render(); });
+  $('alist').addEventListener('click',e=>{ const b=e.target.closest('button'); if (!b) return;
+    if (b.dataset.msel){ ui.selA=+b.dataset.msel; pick('clamp'); }
+    else if (b.dataset.mflip){ const m=state.clamps.find(x=>x.id===+b.dataset.mflip); if (m) m.flip=!m.flip; }
+    else if (b.dataset.mdel && state.clamps.length>1){ const id=+b.dataset.mdel; state.clamps=state.clamps.filter(m=>m.id!==id); if (ui.selA===id) ui.selA=state.clamps[0].id; }
+    render(); });
+  $('wlist').addEventListener('click',e=>{ const b=e.target.closest('button'); if (!b) return;
+    if (b.dataset.msel){ ui.selW=+b.dataset.msel; pick('watt'); }
+    else if (b.dataset.mflip){ const m=state.watts.find(x=>x.id===+b.dataset.mflip); if (m){ const x=m.ip; m.ip=m.in; m.in=x; } }
+    else if (b.dataset.mdel && state.watts.length>1){ const id=+b.dataset.mdel; state.watts=state.watts.filter(m=>m.id!==id); if (ui.selW===id) ui.selW=state.watts[0].id; }
+    render(); });
+  $('showph').addEventListener('change',e=>{ ui.showph=e.target.checked; render(); });
+  $('chlist').addEventListener('change',e=>{ const i=e.target.dataset.ch; if (i!=null){ ui.chs[+i].src=e.target.value; render(); } });
+  $('chlist').addEventListener('click',e=>{ const b=e.target.closest('[data-chdel]'); if (b && ui.chs.length>1){ ui.chs.splice(+b.dataset.chdel,1); render(); } });
+  $('addch').addEventListener('click',()=>{ if (ui.chs.length>=6) return; ui.chs.push({src:null}); render(); });
+  $('logadd').addEventListener('click',()=>{ snapshot(); render(); });
+  $('logclear').addEventListener('click',()=>{ ui.log={cols:[],rows:[]}; render(); });
+  $('logcopy').addEventListener('click',()=>{
+    const {cols,rows}=ui.log, txt=['#\t'+cols.join('\t'),...rows.map((x,i)=>(i+1)+'\t'+cols.map(c=>x[c]!=null?x[c]:'').join('\t'))].join('\n');
+    const done=ok=>{ const b=$('logcopy'); b.textContent=ok?'Copiada':'Não foi possível copiar'; setTimeout(()=>{ b.textContent='Copiar tabela'; },1600); };
+    try{ navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false)); }catch(e){ done(false); }
+  });
+  const lay=document.querySelector('.layout');
+  function setGuide(on){ lay.classList.toggle('noguide',!on); const b=$('tguide'); b.textContent=on?'Ocultar guia':'Mostrar guia'; b.setAttribute('aria-pressed',on?'true':'false'); try{ localStorage.setItem('bancada-guia',on?'1':'0'); }catch(e){} }
+  $('tguide').addEventListener('click',()=>setGuide(lay.classList.contains('noguide')));
+  try{ if (localStorage.getItem('bancada-guia')==='0') setGuide(false); }catch(e){}
+
+  let kdrag=null;
+  function knobTo(e){ const k=KN[kdrag]; if (!k) return; const q=svgPt(e), s=kspec(kdrag); let a=Math.atan2(q.x-k.cx,-(q.y-k.cy))*180/Math.PI; if (a>135||a<-135) a=kfrac(s,s.get())>0.5?135:-135; setK(kdrag,kval(s,(a+135)/270)); }
+  bench.addEventListener('pointerdown',e=>{ const t=e.target.closest('[data-knob]'); if (!e.button && t){ kdrag=t.dataset.knob; t.focus({preventScroll:true}); knobTo(e); e.preventDefault(); } });
+  window.addEventListener('pointermove',e=>{ if (kdrag) knobTo(e); });
+  window.addEventListener('pointerup',()=>{ kdrag=null; });
+  window.addEventListener('pointercancel',()=>{ kdrag=null; });
+
+  function blank(){
+    state.wires=[]; state.breaker=false; state.volts=[{id:1,red:null,black:null,ohm:false}]; state.clamps=[{id:1,wire:null,flip:false}]; ui.selV=ui.selA=ui.selW=1; ui.wstep=0; ui.chs=[{src:'v1'},{src:'a1'}]; state.watts=newWatt();
+    if (!is3()) [1,2].forEach(k=>{ state.src[k].on=false; });
+    ELEMS.forEach(e=>state.sw[e.id]=false); ui.pending=null; ui.trip=null; ui.trip1=null; ui.probe='red';
+  }
+  $('clear').addEventListener('click',()=>{ blank(); render(); });
+
+  /* cada bancada guarda a própria montagem */
+  const stash={}, pracBy={ac1:'livre',ac3:'livre',dc:'livre'};
+  const snap=()=>JSON.stringify({wires:state.wires,sw:state.sw,volts:state.volts,clamps:state.clamps,watts:state.watts,breaker:state.breaker,src:state.src,f:state.f,selV:ui.selV,selA:ui.selA,selW:ui.selW,chs:ui.chs});
+  function example(m){
+    if (m==='ac3'){ const w0=addWire('bus.R.1','res1.a'); addWire('res1.b','bus.N.1'); addWire('res1.a','ind1.a'); addWire('ind1.b','res1.b'); state.sw.res1=state.sw.ind1=true; state.breaker=true; state.volts[0].red='res1.a'; state.volts[0].black='res1.b'; state.clamps[0].wire=w0; }
+    else if (m==='ac1'){ state.src={1:{v:30,on:true},2:{v:0,on:false}}; state.f=60; const w0=addWire('bus.A.1','res1.a'); addWire('res1.b','bus.B.1'); addWire('res1.a','ind1.a'); addWire('ind1.b','res1.b'); state.sw.res1=state.sw.ind1=true; state.volts[0].red='res1.a'; state.volts[0].black='res1.b'; state.clamps[0].wire=w0; }
+    else { state.src={1:{v:12,on:true},2:{v:0,on:false}}; const w0=addWire('bus.A.1','res1.a'); addWire('res1.b','bus.B.1'); state.sw.res1=true; state.volts[0].red='res1.a'; state.volts[0].black='res1.b'; state.clamps[0].wire=w0; }
+  }
+  function applyMode(){
+    document.body.dataset.mode=state.mode;
+    ['ac1','ac3','dc'].forEach(m=>$('mode'+m).setAttribute('aria-pressed',state.mode===m?'true':'false'));
+    $('sub').textContent=MODE_TXT[state.mode];
+  }
+  function setMode(m){
+    if (m===state.mode) return;
+    stash[state.mode]=snap(); pracBy[state.mode]=ui.prac;
+    state.mode=m; blank(); ui.tool='wire'; ui.grip=null; ui.dragEnd=null; ui.wstep=0;
+    if (stash[m]){ const o=JSON.parse(stash[m]); Object.assign(state,{wires:o.wires,sw:o.sw,volts:o.volts,clamps:o.clamps,watts:o.watts,breaker:o.breaker,src:o.src,f:o.f}); Object.assign(ui,{selV:o.selV,selA:o.selA,selW:o.selW,chs:o.chs}); }
+    else example(m);
+    ui.prac=pracBy[m]; applyMode(); buildStatic(); render();
+  }
+  ['ac1','ac3','dc'].forEach(m=>$('mode'+m).addEventListener('click',()=>setMode(m)));
+
+  /* configuração da caixa resistiva: valor real de cada estágio */
+  $('rcfg').innerHTML=RIDS.map((id,i)=>`<label for="rv${i+1}">R${i+1}<input type="text" id="rv${i+1}" data-rv="${id}" value="150" inputmode="decimal" autocomplete="off"><span>Ω</span></label>`).join('');
+  function syncR(){ RIDS.forEach((id,i)=>{ const el=$('rv'+(i+1)); if (document.activeElement!==el) el.value=String(+rOf(id).toFixed(1)).replace('.',','); }); $('rreset').disabled=!custom(); buildStatic(); render(); }
+  $('rcfg').addEventListener('change',e=>{ const id=e.target.dataset.rv; if (!id) return; const v=parseFloat(String(e.target.value).replace(',','.')); if (v>=1&&v<=10000) state.rv[id]=Math.round(v*10)/10; e.target.blur(); syncR(); });
+  $('rrand').addEventListener('click',()=>{ const t=(+$('rtol').value)/100; RIDS.forEach(id=>{ state.rv[id]=Math.round(150*(1+(Math.random()*2-1)*t)*10)/10; }); syncR(); });
+  $('rreset').addEventListener('click',()=>{ state.rv={}; syncR(); });
+  $('rreset').disabled=true;
+
+  applyMode(); buildStatic(); example('ac1'); render();
+})();
+</script>
+</body>
+</html>

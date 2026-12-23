@@ -1,0 +1,197 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import { CONTATO } from '../config';
+import { url } from '../lib/url';
+
+const membros = (await getCollection('membros')).sort(
+  (a, b) => a.data.entrada.valueOf() - b.data.entrada.valueOf() || a.data.nome.localeCompare(b.data.nome),
+);
+const tutor = (await getCollection('tutores')).find((t) => t.data.atual);
+const egressos = (await getCollection('egressos')).sort((a, b) => a.data.nome.localeCompare(b.data.nome));
+
+// Agrupa os PETianos pelo ano de entrada, como um expediente
+const porAno = new Map<number, typeof membros>();
+for (const m of membros) {
+  const ano = m.data.entrada.getUTCFullYear();
+  porAno.set(ano, [...(porAno.get(ano) ?? []), m]);
+}
+const turmas = [...porAno.entries()].sort((a, b) => a[0] - b[0]);
+const curso = (c: string) => c.replace('Engenharia ', 'Eng. ');
+---
+
+<Base titulo="Membros" descricao="O tutor, os PETianos atuais e os egressos do PET Elétrica UNIFEI.">
+  <Cabecalho
+    atual="Membros"
+    titulo="Quem faz o PET"
+    intro={`${membros.length} alunos de Engenharia Elétrica e Eletrônica e um professor tutor.`}
+  />
+
+  {
+    tutor && (
+      <section class="section" aria-labelledby="tutor-titulo">
+        <div class="wrap trilho">
+          <h2 class="trilho__titulo" id="tutor-titulo">
+            Professor tutor
+          </h2>
+          <div class="tutor">
+            <p class="tutor__nome">{tutor.data.nome}</p>
+            <p class="tutor__info">
+              Tutor do grupo desde julho de 2016.
+              {tutor.data.email && (
+                <>
+                  {' '}
+                  <a href={`mailto:${tutor.data.email}`}>{tutor.data.email}</a>
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="petianos-titulo">
+    <div class="wrap trilho">
+      <div class="trilho__lado">
+        <h2 class="trilho__titulo" id="petianos-titulo">PETianos</h2>
+        <p class="trilho__nota">Por ano de entrada no grupo.</p>
+      </div>
+      <div class="expediente">
+        {
+          turmas.map(([ano, lista]) => (
+            <div class="turma">
+              <h3 class="turma__ano">{ano}</h3>
+              <ul>
+                {lista.map((m) => (
+                  <li>
+                    <span class="pessoa__nome">{m.data.nome}</span>
+                    <span class="pessoa__info">
+                      {curso(m.data.curso)}
+                      {m.data.comissao && <>, {m.data.comissao}</>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--papel" aria-labelledby="egressos-titulo">
+    <div class="wrap trilho">
+      <div class="trilho__lado">
+        <h2 class="trilho__titulo" id="egressos-titulo">Egressos</h2>
+        <p class="trilho__nota">
+          Lista em reconstrução pelo projeto <a href={url('/projetos/cadastro-de-egressos')}>Cadastro de Egressos</a>. Não está aqui?
+          Escreva para <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>.
+        </p>
+      </div>
+      <ul class="egressos">
+        {
+          egressos.map((e) => (
+            <li>
+              {e.data.nome}
+              {e.data.periodo && <span>, {e.data.periodo}</span>}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tutor__nome {
+    font-family: var(--serif);
+    font-size: var(--fs-2xl);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    margin-bottom: var(--sp-3);
+  }
+
+  .tutor__info {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .expediente {
+    display: grid;
+    gap: var(--sp-6);
+  }
+
+  .turma {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: var(--sp-5);
+    padding-bottom: var(--sp-6);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .turma:last-child {
+    border-bottom: 0;
+  }
+
+  @media (max-width: 40rem) {
+    .turma {
+      grid-template-columns: 1fr;
+      gap: var(--sp-3);
+    }
+  }
+
+  .turma__ano {
+    font-size: var(--fs-xl);
+    font-weight: 500;
+    margin: 0;
+    font-variant-numeric: lining-nums;
+  }
+
+  .turma ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--sp-4) var(--sp-6);
+  }
+
+  .turma li {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pessoa__nome {
+    font-family: var(--serif);
+    font-size: var(--fs-md);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .pessoa__info {
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .egressos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 14rem;
+    column-gap: var(--sp-6);
+    font-size: var(--fs-sm);
+  }
+
+  .egressos li {
+    break-inside: avoid;
+    padding-block: 0.35rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .egressos span {
+    color: var(--ink-3);
+  }
+</style>
