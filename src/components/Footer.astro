@@ -158,8 +158,14 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
     min-height: 2rem;
     list-style: none;
     cursor: pointer;
-    font-weight: 600;
-    color: var(--yellow);
+    color: var(--on-navy);
+    opacity: 0.6;
+  }
+
+  .gaveta summary:hover,
+  .gaveta summary:focus-visible,
+  .gaveta[open] summary {
+    opacity: 0.85;
   }
 
   .gaveta summary::-webkit-details-marker {
@@ -172,7 +178,7 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
     width: 0.45rem;
     height: 0.45rem;
     border: solid currentColor;
-    border-width: 0 2px 2px 0;
+    border-width: 0 1px 1px 0;
     translate: 0 -2px;
     rotate: 45deg;
   }
