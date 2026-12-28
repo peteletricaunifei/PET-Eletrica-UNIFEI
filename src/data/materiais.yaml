@@ -1,14 +1,28 @@
 # MATERIAIS DE ESTUDO (Grupo de Estudos)
 # Um bloco por disciplina. Tipos de link: video, pdf, lista, outro.
+# Vídeo do YouTube ganha miniatura sozinho; em playlist, escreva em "capa" o código de um vídeo dela.
 # Para arquivos PDF: coloque o arquivo em public/materiais/ e use o link "/materiais/nome-do-arquivo.pdf".
 
 - id: videoaulas
   disciplina: Videoaulas
   descricao: Aulas publicadas no canal do PET no YouTube.
   links:
-    - titulo: Canal do PET no YouTube
-      url: https://www.youtube.com/channel/UC5Fy4NlGFrNFvTqVKUNhrag
-      tipo: video
-    - titulo: Playlist de Circuitos Polifásicos
+    - titulo: 'Playlist de Circuitos Polifásicos'
       url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JqQobPY3iH-xuAVjcAmOhzW
+      tipo: video
+      capa: Xe5Wx53Pq9I
+    - titulo: 'Equações Diferenciais A, aula 1: fator integrante'
+      url: https://www.youtube.com/watch?v=3R6dPdP6DOc
+      tipo: video
+    - titulo: 'Equações Diferenciais A, aula 2: modelagem'
+      url: https://www.youtube.com/watch?v=cx7ePDbIURE
+      tipo: video
+    - titulo: 'Circuitos 1: resolução de provas anteriores'
+      url: https://www.youtube.com/watch?v=STLc3uHFXdc
+      tipo: video
+    - titulo: 'Circuitos 2: prova P2 de 2023 resolvida'
+      url: https://www.youtube.com/watch?v=FxYJ0VPDU7E
+      tipo: video
+    - titulo: 'Circuitos Elétricos II: Thévenin e Norton'
+      url: https://www.youtube.com/watch?v=-M88ZIh_-AM
       tipo: video

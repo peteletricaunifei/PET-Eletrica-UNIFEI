@@ -1,6 +1,6 @@
 ---
 titulo: ArduEasy
-resumo: Curso gratuito de Arduino para estudantes do 9º ano e do ensino médio de escolas públicas de Itajubá, com placas e apostila feitas pelo próprio PET.
+resumo: Curso gratuito de Arduino para escolas públicas de Itajubá.
 frentes: [extensao, ensino]
 imagem: ../../assets/fotos/ardueasy-arduino.jpg
 imagemAlt: Placa Arduino ligada a um sensor ultrassônico por jumpers coloridos numa protoboard

@@ -1,6 +1,6 @@
 ---
 titulo: Cadastro de Egressos
-resumo: Um banco de dados de ex-alunos, começando pelos ex-PETianos, para conectar quem já se formou com quem ainda está no curso.
+resumo: Um cadastro para conectar ex-alunos e estudantes.
 frentes: [extensao]
 situacao: andamento
 ano: 2026

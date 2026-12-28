@@ -2,7 +2,6 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
-import ConviteSelecao from '../../components/ConviteSelecao.astro';
 import FrenteTag from '../../components/FrenteTag.astro';
 import Seta from '../../components/Seta.astro';
 import { WHATSAPP_APOIO } from '../../config';
@@ -70,8 +69,6 @@ const d = projeto.data;
       </div>
     </div>
   </section>
-
-  {projeto.id === 'grupo-de-estudos' && <ConviteSelecao />}
 </Base>
 
 <style>

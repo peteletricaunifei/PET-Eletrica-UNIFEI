@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
 import ProjetoLista from '../../components/ProjetoLista.astro';
-import { FRENTES, type Frente } from '../../config';
+import { DOCUMENTOS, FRENTES, type Frente } from '../../config';
 import capa from '../../assets/fotos/bobina-tesla.jpg';
 import { url } from '../../lib/url';
 
@@ -15,6 +15,7 @@ const anteriores = todos
 const anoAtual = Math.max(...atuais.map((p) => p.data.ano));
 const horas = atuais.reduce((s, p) => s + (p.data.cargaHoraria ?? 0), 0);
 const frentes = Object.keys(FRENTES) as Frente[];
+const planejamento = DOCUMENTOS.find((g) => g.id === 'planejamentos')!.arquivos[0];
 ---
 
 <Base
@@ -23,7 +24,7 @@ const frentes = Object.keys(FRENTES) as Frente[];
 >
   <Cabecalho
     titulo="Projetos"
-    intro={`O planejamento de ${anoAtual} reúne ${atuais.length} atividades e ${horas.toLocaleString('pt-BR')} horas de trabalho, definidas em conjunto por alunos e tutor.`}
+    intro={`${atuais.length} atividades e ${horas.toLocaleString('pt-BR')} horas planejadas para ${anoAtual}.`}
     imagem={capa}
     imagemAlt="Jovem sorri no laboratório enquanto segura uma lâmpada que acende perto de uma bobina de Tesla"
     fotoLateral
@@ -50,6 +51,9 @@ const frentes = Object.keys(FRENTES) as Frente[];
       <div data-lista>
         <ProjetoLista projetos={atuais} />
       </div>
+      <p class="ajuda-termos">
+        Texto completo em PDF: <a href={url(planejamento.arquivo)}>{planejamento.titulo}</a>.
+      </p>
       <p class="ajuda-termos">Alguma sigla ou termo desconhecido? <a href={url('/glossario')}>Veja o glossário</a>.</p>
     </div>
   </section>

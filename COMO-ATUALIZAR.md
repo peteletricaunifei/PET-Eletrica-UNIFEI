@@ -113,6 +113,12 @@ As fotos atuais vêm do Wikimedia Commons (licença livre) e estão listadas em 
 
 A foto do topo da página inicial é `grupo-pet-2026.jpg` (no computador ela ocupa o lado direito, com o texto à esquerda; prefira fotos horizontais com o grupo no centro); a da página Sobre é `semana-profissao-tutor.jpg`; a de Eventos é `semana-profissao-petianos.jpg`. Essas fotos ficam por trás de uma camada azul, então funcionam melhor fotos horizontais, com o assunto à direita.
 
+### Publicar um planejamento ou edital
+Coloque o PDF em `public/documentos/` (nome sem espaços nem acentos, ex.: `planejamento-2027.pdf`) e adicione uma linha em `DOCUMENTOS`, no arquivo `src/config.ts`, acima das mais antigas. Antes de publicar, confira se o PDF não tem dados pessoais (CPF, telefone, e-mail particular, notas de alunos).
+
+### Adicionar um vídeo em Materiais
+Em `src/data/materiais.yaml`, copie um bloco de vídeo e troque o título e o link. A miniatura aparece sozinha. Em uma playlist, escreva também `capa:` com o código de um vídeo dela (o que vem depois de `v=` no endereço).
+
 ### Sugestões e problemas enviados pelo site
 Nas páginas do site, o botão com um bug no canto da tela abre o formulário; no Lab Virtual ele fica no fim da página. As mensagens chegam no e-mail do PET pelo serviço gratuito FormSubmit.
 

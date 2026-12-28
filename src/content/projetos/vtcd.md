@@ -1,6 +1,6 @@
 ---
 titulo: Equipamentos industriais frente a variações rápidas de tensão (VTCDs)
-resumo: Ensaios de laboratório que medem como os aparelhos que controlam motores (soft starters e inversores de frequência) reagem a quedas rápidas de tensão, e soluções do grupo para protegê-los.
+resumo: Como soft starters e inversores reagem a quedas rápidas de tensão.
 frentes: [pesquisa]
 imagem: ../../assets/fotos/vtcd-quadro.jpg
 imagemAlt: Quadro elétrico com disjuntores e relés de proteção contra variações de tensão

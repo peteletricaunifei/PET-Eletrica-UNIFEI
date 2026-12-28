@@ -26,6 +26,10 @@ export const CONTATO = {
 // Na primeira mensagem, o FormSubmit manda um e-mail de ativação para este endereço: alguém do PET precisa clicar.
 export const ENVIO_SUGESTOES = `https://formsubmit.co/${CONTATO.email}`;
 
+// Foto do canal do PET no YouTube (aba Materiais). Se o canal trocar de foto, copie o endereço novo aqui.
+export const YOUTUBE_FOTO =
+  'https://yt3.googleusercontent.com/ytc/AIdro_mennwaL03xhieK3D8f_1yZiJAhPTujaSgYpgQQBOJ9T-c=s176-c-k-c0x00ffffff-no-rj';
+
 // Pasta do Google Drive com listas e materiais (aparece na aba Materiais).
 export const DRIVE_MATERIAIS = 'https://drive.google.com/drive/folders/1a9-_vPIEj488BPxFP_ZTxInWv3K5egez?usp=sharing';
 
@@ -46,6 +50,20 @@ export const PROCESSO_SELETIVO = {
   linkEdital: 'https://unifei.edu.br/',
   vagas: '6 vagas (não bolsistas)',
 };
+
+// PDFs para baixar (página Documentos). Os arquivos ficam em public/documentos/; o mais novo vai primeiro.
+export const DOCUMENTOS = [
+  {
+    id: 'planejamentos',
+    titulo: 'Planejamentos',
+    arquivos: [{ titulo: 'Planejamento anual 2026', arquivo: '/documentos/planejamento-2026.pdf' }],
+  },
+  {
+    id: 'editais',
+    titulo: 'Editais de seleção',
+    arquivos: [{ titulo: 'Edital PRG nº 228/2026', arquivo: '/documentos/edital-prg-228-2026.pdf' }],
+  },
+];
 
 // Menu principal (ordem em que aparece no topo).
 // "filhos" vira um submenu; o primeiro filho deve ser a própria página do grupo.
@@ -70,6 +88,7 @@ export const MENU: ItemMenu[] = [
     filhos: [
       { titulo: 'Processo seletivo', href: '/processo-seletivo' },
       { titulo: 'Lab Virtual', href: '/lab-virtual' },
+      { titulo: 'Documentos', href: '/documentos' },
       { titulo: 'Glossário', href: '/glossario' },
       { titulo: 'Contato', href: '/contato' },
     ],

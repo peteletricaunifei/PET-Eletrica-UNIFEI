@@ -1,6 +1,6 @@
 ---
 titulo: Elétrica das Coisas (EOT)
-resumo: Projetos didáticos que mostram, de forma simples, os fenômenos elétricos escondidos nos objetos do dia a dia.
+resumo: Demonstrações simples dos fenômenos elétricos do dia a dia.
 frentes: [ensino, extensao]
 imagem: ../../assets/fotos/eot-capacitores.jpg
 imagemAlt: Capacitores eletrolíticos montados numa placa de circuito impresso verde
@@ -15,9 +15,7 @@ destaque: true
 
 ## A ideia
 
-Todo aparelho que usamos funciona graças a fenômenos elétricos que estudamos no curso, mas que quase nunca vemos de perto. O **Elétrica das Coisas** cria demonstrações e pequenos projetos que tornam esses fenômenos visíveis e fáceis de entender, para estudantes e para o público em geral.
-
-Ao traduzir conceitos técnicos para uma linguagem acessível, os PETianos também desenvolvem habilidades de ensino e de divulgação científica.
+Todo aparelho que usamos depende de fenômenos que estudamos no curso, mas quase nunca vemos de perto. Ao explicá-los para estudantes e para o público, os PETianos também desenvolvem habilidades de ensino e de divulgação científica.
 
 ## Como funciona
 

@@ -112,6 +112,8 @@ const materiais = defineCollection({
         titulo: z.string(),
         url: z.string().refine(linkValido, 'Use um link https://... ou um arquivo /materiais/nome.pdf'),
         tipo: z.enum(['video', 'pdf', 'lista', 'outro']),
+        // só para playlists: código de um vídeo dela, usado como miniatura
+        capa: z.string().optional(),
       }),
     ),
   }),

@@ -1,6 +1,6 @@
 ---
 titulo: Metodologias Ativas de Ensino
-resumo: O PET ajuda professores do curso a aplicar metodologias que colocam o aluno como protagonista e mede o efeito no engajamento e nas notas.
+resumo: Apoio a professores para colocar o aluno como protagonista.
 frentes: [ensino]
 situacao: andamento
 ano: 2026

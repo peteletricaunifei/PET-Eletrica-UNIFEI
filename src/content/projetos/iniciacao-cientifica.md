@@ -1,6 +1,6 @@
 ---
 titulo: Grupo de Pesquisas em Iniciação Científica
-resumo: Pequenos grupos de PETianos escolhem um tema da Engenharia Elétrica, convidam um professor orientador e produzem pesquisa científica.
+resumo: PETianos pesquisam temas da Engenharia Elétrica com um professor orientador.
 frentes: [pesquisa]
 imagem: ../../assets/fotos/pesquisa-osciloscopio.jpg
 imagemAlt: Osciloscópio exibindo formas de onda ao lado de um multímetro e uma fonte de alimentação
@@ -14,7 +14,7 @@ ordem: 7
 
 ## A proposta
 
-Levar os PETianos além da sala de aula. Em grupos de **2 a 6 integrantes**, eles escolhem um tema de interesse na Engenharia Elétrica e convidam um **professor especialista** para orientar o estudo. Isso aproxima o grupo dos professores da universidade e cria um ambiente seguro para aprender a pesquisar.
+A ideia é levar os PETianos além da sala de aula, em grupos de **2 a 6 integrantes**. A orientação de um **professor especialista** aproxima o grupo dos professores da universidade e cria um ambiente seguro para aprender a pesquisar.
 
 ## Como funciona
 

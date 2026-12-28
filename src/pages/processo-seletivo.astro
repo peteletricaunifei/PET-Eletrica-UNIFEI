@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Cabecalho from '../components/Cabecalho.astro';
 import Seta from '../components/Seta.astro';
-import { CONTATO, PROCESSO_SELETIVO as PS } from '../config';
+import { CONTATO, PROCESSO_SELETIVO as PS, DOCUMENTOS } from '../config';
 import { url } from '../lib/url';
 
 const etapas = [
@@ -29,6 +29,7 @@ const etapas = [
   },
 ];
 const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
+const edital = DOCUMENTOS.find((g) => g.id === 'editais')!.arquivos[0];
 ---
 
 <Base
@@ -38,7 +39,7 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
   <Cabecalho
     atual="Processo seletivo"
     titulo="Como entrar no PET"
-    intro="A seleção abre quando há vagas, por edital da Pró-Reitoria de Graduação, para alunos de Engenharia Elétrica e Engenharia Eletrônica do campus Itajubá."
+    intro="Para alunos de Engenharia Elétrica e Eletrônica, quando há vagas."
   >
     <p class:list={['status', { 'status--aberto': PS.aberto }]}>
       <span class="status__ponto" aria-hidden="true"></span>
@@ -76,14 +77,19 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
               Os editais saem no site da UNIFEI, no menu "Oportunidades"{instagram && ', e são divulgados no Instagram do PET'}.
               As regras abaixo são as do último edital, {PS.edital}.
             </p>
-            {
-              instagram && (
-                <a class="btn btn--primary" href={instagram.url} rel="noopener">
-                  Acompanhar pelo Instagram
-                  <Seta />
-                </a>
-              )
-            }
+            <div class="btn-row">
+              {
+                instagram && (
+                  <a class="btn btn--primary" href={instagram.url} rel="noopener">
+                    Acompanhar pelo Instagram
+                    <Seta />
+                  </a>
+                )
+              }
+              <a class="btn btn--secondary" href={url(edital.arquivo)}>
+                Baixar o último edital (PDF)
+              </a>
+            </div>
           </div>
         </div>
       </section>

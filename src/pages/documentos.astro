@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import Seta from '../components/Seta.astro';
+import { DOCUMENTOS } from '../config';
+import { url } from '../lib/url';
+---
+
+<Base titulo="Documentos" descricao="Planejamentos anuais e editais de seleção do PET Elétrica UNIFEI em PDF.">
+  <Cabecalho titulo="Documentos" intro="Planejamentos e editais do PET em PDF." />
+
+  {
+    DOCUMENTOS.map((grupo) => (
+      <section class="section" aria-labelledby={grupo.id}>
+        <div class="wrap trilho">
+          <h2 class="trilho__titulo" id={grupo.id}>
+            {grupo.titulo}
+          </h2>
+          <ul class="documentos">
+            {grupo.arquivos.map((d) => (
+              <li>
+                <a href={url(d.arquivo)}>
+                  <span class="documentos__titulo">{d.titulo}</span>
+                  <span class="documentos__tipo">PDF</span>
+                  <Seta />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .documentos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .documentos a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 1.4rem;
+    gap: var(--sp-5);
+    align-items: baseline;
+    padding-bottom: var(--sp-4);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .documentos li + li a {
+    padding-top: var(--sp-4);
+  }
+
+  .documentos__titulo {
+    font-family: var(--serif);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+  }
+
+  .documentos a:hover .documentos__titulo {
+    text-decoration: underline;
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 2px;
+  }
+
+  .documentos__tipo {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .documentos :global(svg) {
+    width: 1.2rem;
+    height: 1.2rem;
+    color: var(--ink-3);
+  }
+</style>

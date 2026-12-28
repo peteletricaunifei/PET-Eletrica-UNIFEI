@@ -1,6 +1,6 @@
 ---
 titulo: Python aplicado à Engenharia Elétrica
-resumo: Curso semanal em que os PETianos ensinam a resolver problemas de Circuitos, Máquinas, Eletromagnetismo e Instalações usando Python.
+resumo: Curso semanal de Python aplicado às disciplinas do curso.
 frentes: [ensino]
 situacao: andamento
 ano: 2026

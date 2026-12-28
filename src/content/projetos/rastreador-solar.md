@@ -1,6 +1,6 @@
 ---
 titulo: Rastreador Solar de Duplo Eixo
-resumo: Um protótipo que move placas solares para acompanhar o sol ao longo do dia e do ano, medindo quanto de energia a mais ele gera em relação a placas fixas.
+resumo: Um protótipo que faz placas solares acompanharem o sol.
 frentes: [pesquisa]
 imagem: ../../assets/fotos/rastreador-solar.jpg
 imagemAlt: Fileiras de placas solares montadas em rastreadores que giram para acompanhar o sol

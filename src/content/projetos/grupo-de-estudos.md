@@ -1,6 +1,6 @@
 ---
 titulo: Grupo de Estudos
-resumo: Aberto a alunos de todos os cursos, atende as matérias do ciclo básico e Circuitos Elétricos, com encontros semanais na sala do PET, apoio pelo WhatsApp, listas resolvidas e videoaulas.
+resumo: Apoio no ciclo básico e em Circuitos, para alunos de todos os cursos.
 frentes: [ensino]
 imagem: ../../assets/fotos/ensino-bancada.jpg
 imagemAlt: Bancada de eletrônica com osciloscópio, fonte de bancada e protoboard
@@ -14,11 +14,9 @@ materiais: true
 grupoWhatsapp: true
 ---
 
-## O que é
-
-Um grupo de estudos aberto aos alunos de **todos os cursos**, para tirar dúvidas teóricas e de laboratório. Atende as **matérias do ciclo básico** e atua também em **Circuitos Elétricos** e disciplinas relacionadas. O objetivo é melhorar o desempenho dos alunos e reduzir a reprovação e a evasão nos primeiros anos da graduação.
-
 ## Como funciona
+
+O grupo tira dúvidas teóricas e de laboratório, para reduzir a reprovação e a evasão nos primeiros anos da graduação.
 
 - **Na sala do PET:** encontros semanais de atendimento, para tirar dúvidas e resolver exercícios;
 - **Nos laboratórios da universidade:** acompanhamento das práticas e montagem de circuitos;
