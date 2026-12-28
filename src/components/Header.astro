@@ -37,7 +37,6 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
   )
 }
 
-<div class="sentinela" aria-hidden="true"></div>
 <header class="topo">
   <div class="wrap topo__inner">
     <a href={url('/')} class="marca" aria-label="PET Elétrica UNIFEI, página inicial">
@@ -109,7 +108,7 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
   (function () {
     var medir = function () {
       var topo = document.querySelector('.topo');
-      if (!topo || topo.classList.contains('compacto')) return;
+      if (!topo) return;
       var h = 0;
       document.querySelectorAll('.instituicao, .aviso, .topo').forEach(function (e) {
         h += e.offsetHeight;
@@ -122,11 +121,41 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
 </script>
 
 <script>
-  // Logo grande no topo da página, compacta ao rolar
   const topo = document.querySelector<HTMLElement>('.topo');
-  const sentinela = document.querySelector('.sentinela');
-  if (topo && sentinela && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => topo.classList.toggle('compacto', !e.isIntersecting)).observe(sentinela);
+
+  // O topo sai de cena ao descer a página e volta assim que a pessoa sobe
+  if (topo) {
+    let anterior = window.scrollY;
+    let aguardando = false;
+    const ajustar = () => {
+      aguardando = false;
+      const y = Math.max(window.scrollY, 0);
+      const andou = y - anterior;
+      topo.classList.toggle('rolado', y > 0);
+      // Perto do começo, com o menu em uso ou com o foco do teclado nele, o topo fica à vista
+      const fixo =
+        y < 240 ||
+        document.documentElement.classList.contains('menu-aberto') ||
+        topo.querySelector(':focus-visible') !== null;
+      if (fixo) topo.classList.remove('escondido');
+      else if (andou > 6) {
+        topo.classList.add('escondido');
+        topo.querySelectorAll('.sub__botao').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+      } else if (andou < -6) topo.classList.remove('escondido');
+      // Movimentos curtos se acumulam até passar do limiar
+      if (fixo || Math.abs(andou) > 6) anterior = y;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (aguardando) return;
+        aguardando = true;
+        requestAnimationFrame(ajustar);
+      },
+      { passive: true },
+    );
+    topo.addEventListener('focusin', () => topo.classList.remove('escondido'));
+    ajustar();
   }
 
   // Menu do celular
@@ -231,11 +260,6 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
   }
 
   /* ---------- Topo ---------- */
-  .sentinela {
-    height: 1px;
-    margin-bottom: -1px;
-  }
-
   .topo {
     position: sticky;
     top: 0;
@@ -243,11 +267,18 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     background: var(--paper);
     view-transition-name: topo;
     border-bottom: 1px solid transparent;
-    transition: border-color 0.3s var(--ease);
+    /* Começa e termina devagar, para sair e voltar sem tranco */
+    transition:
+      transform 0.55s cubic-bezier(0.45, 0, 0.25, 1),
+      border-color 0.3s var(--ease);
   }
 
-  .topo.compacto {
+  .topo.rolado {
     border-bottom-color: var(--line);
+  }
+
+  .topo.escondido {
+    transform: translateY(-100%);
   }
 
   .topo__inner {
@@ -293,23 +324,10 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     color: var(--ink-2);
   }
 
-  .topo.compacto .marca {
-    padding-block: 0.6rem;
-  }
-
-  .topo.compacto .marca__logo {
-    width: 100px;
-  }
-
   @media (max-width: 84rem) {
     .marca__assinatura {
       display: none;
     }
-  }
-
-  .topo.compacto .marca__assinatura {
-    opacity: 0;
-    pointer-events: none;
   }
 
   /* ---------- Menu ---------- */
@@ -462,10 +480,6 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
 
     .marca__logo {
       width: 104px;
-    }
-
-    .topo.compacto .marca__logo {
-      width: 88px;
     }
 
     .menu-botao {
