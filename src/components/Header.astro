@@ -89,6 +89,9 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
             ),
           )
         }
+        <li class="menu__so-celular">
+          <a href={url('/contato')} aria-current={ativo('/contato') ? 'page' : undefined}>Contato</a>
+        </li>
         <li class="menu__destaque">
           <a
             class="btn btn--accent"
@@ -499,7 +502,15 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     display: none;
   }
 
+  .menu__so-celular {
+    display: none;
+  }
+
   @media (max-width: 74rem) {
+    .menu__so-celular {
+      display: list-item;
+    }
+
     .marca {
       padding-block: 0.8rem;
     }

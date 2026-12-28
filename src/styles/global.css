@@ -262,6 +262,24 @@ table {
 /* =====================================================================
    LAYOUT
    ===================================================================== */
+.ajuda-termos {
+  margin-top: var(--sp-6);
+  font-size: var(--fs-sm);
+}
+
+.ajuda-termos a {
+  display: inline-block;
+  padding-block: 0.4rem;
+}
+
+/* alvos de toque: os links pequenos do caminho da página e dos créditos ganham altura */
+.trilha a,
+.rodape__base a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .wrap {
   width: min(100% - 2 * var(--gutter), var(--max));
   margin-inline: auto;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bancada Virtual de Circuitos 2</title>
+<title>Lab Virtual · Circuitos I e II | PET Elétrica UNIFEI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -37,7 +37,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--surface)}
 .top h1{font-size:26px;font-weight:700;line-height:1.1}
-.top p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.top p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.top p.intro{color:var(--ink);max-width:80ch}
 .top .grow{flex:1 1 260px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:transparent;padding:7px 12px;font-size:13px;font-weight:500}
@@ -45,7 +46,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:500}
 .btn:hover{border-color:var(--muted)}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.ctl label{font-size:12px;color:var(--muted)}
+.ctl label{font-size:13px;color:var(--muted)}
 
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"bench side" "meters meters" "screens screens";gap:18px 16px;padding:16px 20px 28px;max-width:1640px;margin:0 auto}
 
@@ -107,7 +108,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .sym.over{stroke:#ff0000;stroke-width:4}
 .jk{fill:#17191d;stroke:#000;stroke-width:1}
 .jh{fill:#454a52}
-.swl{fill:#2a1c00;font-size:10.5px;font-weight:600;letter-spacing:.08em}
+.swl{fill:#2a1c00;font-size:12px;font-weight:600;letter-spacing:.08em}
 .hit{fill:transparent;cursor:pointer;outline:none;touch-action:none}
 .hit:focus-visible{outline:none}
 /* anel de foco em duas cores: aparece tanto no módulo claro quanto no painel escuro */
@@ -122,7 +123,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 [data-wire]:focus-visible .wo{stroke:#fff;stroke-width:13;opacity:1}
 #bench text.lcdt{font-family:var(--mono);font-size:23px;font-weight:600;fill:#141a12;text-anchor:end}
 .itit{fill:#f2b705;font-size:14.5px;font-weight:700;letter-spacing:.07em;text-anchor:middle}
-.inote{fill:#cdd3da;font-size:10.5px;font-weight:500;letter-spacing:.04em;text-anchor:middle}
+.inote{fill:#cdd3da;font-size:12px;font-weight:500;letter-spacing:.04em;text-anchor:middle}
 .iterm{fill:#fff;font-size:12.5px;font-weight:700;text-anchor:middle}
 .nopick{pointer-events:none}
 .rub{fill:none;stroke:#101214;stroke-width:3;stroke-dasharray:7 6}
@@ -136,7 +137,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-th{font-weight:600;color:var(--muted);font-size:12px}
+th{font-weight:600;color:var(--muted);font-size:13px}
 td{font-family:var(--mono);font-variant-numeric:tabular-nums}
 td:first-child{font-family:var(--body);font-weight:600}
 tr.tot td{border-bottom:0;font-weight:600}
@@ -145,7 +146,7 @@ tr.tot td{border-bottom:0;font-weight:600}
 .kpis b{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
 .scr{background:#0c1512;border-radius:8px;display:block;width:100%;height:auto;margin-top:8px}
 .scr text{font-family:var(--mono);font-size:11px}
-.cap{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.cap{font-size:13.5px;color:var(--muted);margin:8px 0 0}
 
 .pnav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
 .pnav button{border:1px solid var(--line);background:var(--surface);border-radius:7px;min-width:36px;padding:5px 9px;font-weight:600;font-size:13px;font-family:var(--mono)}
@@ -166,7 +167,7 @@ tr.tot td{border-bottom:0;font-weight:600}
 .meter .lcd{background:#c5cfbb;color:#141a12;border-radius:6px;padding:8px 12px;font-family:var(--mono);font-weight:600;font-size:30px;text-align:right;font-variant-numeric:tabular-nums;border:1px solid #8f9a86}
 .meter .lcd small{font-size:16px;font-weight:500;margin-left:6px}
 .meter .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.meter p{margin:0;font-size:12.5px;color:var(--muted)}
+.meter p{margin:0;font-size:13.5px;color:var(--muted)}
 .mlist{display:flex;flex-direction:column;gap:6px}
 .mrow{display:flex;align-items:center;gap:6px}
 .mrow .lcd{flex:1 1 auto;min-width:0;font-size:22px;padding:4px 10px}
@@ -189,19 +190,19 @@ tr.tot td{border-bottom:0;font-weight:600}
 #bench[data-tool="watt"] .grip[data-grip$=":body"]:hover,
 #bench[data-tool="del"] .grip:hover{stroke:#d3302a;stroke-width:4;stroke-dasharray:6 4;cursor:pointer;filter:drop-shadow(0 0 2px #fff)}
 .chlist{display:flex;flex-direction:column;gap:5px;margin-top:8px}
-.chrow{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
+.chrow{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted)}
 .chrow select{flex:1 1 auto;min-width:0;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
 .chsw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #0006}
-.chread{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink)}
+.chread{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--ink)}
 .chread li{display:flex;gap:7px;align-items:baseline}
 .chread .chsw{position:relative;top:1px}
 #scopecap p{margin:8px 0 0}
 .wrow{display:flex;flex-direction:column;gap:4px}
-.wleads{display:flex;flex-wrap:wrap;gap:5px;padding-left:50px;font-size:11.5px;font-family:var(--mono)}
+.wleads{display:flex;flex-wrap:wrap;gap:5px;padding-left:50px;font-size:13px;font-family:var(--mono)}
 .wleads span{border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--muted)}
 .wleads span.on{border-color:var(--good);color:var(--good);font-weight:600}
 .howto{display:block;width:100%;max-width:380px;height:auto;margin:2px 0;color:var(--ink)}
-.howto text{font-family:var(--body);font-size:11px;fill:currentColor}
+.howto text{font-family:var(--body);font-size:12px;fill:currentColor}
 body[data-mode="dc"] .aconly{display:none}
 .meters .logcard{grid-column:1 / -1}
 .logbtns{display:flex;flex-wrap:wrap;gap:6px}
@@ -212,7 +213,7 @@ body[data-mode="dc"] .aconly{display:none}
 .pacts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)}
 .pacts label{display:inline-flex;align-items:center;gap:6px}
 .pacts input{accent-color:var(--accent);margin:0}
-.checks .hint{display:block;margin-top:2px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.checks .hint{display:block;margin-top:2px;font-family:var(--mono);font-size:13px;color:var(--muted)}
 .checks .prog{font-family:var(--mono);font-size:12px;color:var(--muted)}
 .vh{position:absolute;left:-9999px}
 .btn.mini.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
@@ -233,16 +234,37 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cfgnote{border-left:4px solid var(--warn);padding:6px 10px;background:color-mix(in srgb,var(--warn) 9%,var(--surface));border-radius:0 8px 8px 0;font-size:13px}
 .layout.noguide{grid-template-columns:minmax(0,1fr);grid-template-areas:"bench" "meters" "screens"}
 .layout.noguide .side{display:none}
-.chsel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.chsel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;font-size:13.5px;color:var(--muted)}
 .chsel label{display:inline-flex;align-items:center;gap:5px}
 .chsel input{accent-color:var(--accent);margin:0}
 .chsel select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+/* atalhos para quem usa o teclado: só aparecem quando recebem o foco */
+.pular{position:relative;height:0;margin-top:-10px}
+.pular a{position:absolute;left:-9999px;top:0;z-index:5;padding:10px 14px;border:2px solid var(--accent);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:600;white-space:nowrap}
+.pular a:focus{left:0}
+/* celular e tablet: a bancada só "segura" o dedo depois de um toque nela */
+.toque{display:none}
+@media (pointer:coarse){
+  .toque{display:block;margin:0;min-height:3em;font-size:14px;line-height:1.45;font-weight:500}
+  .hit,.wh,.grip{touch-action:auto}
+  .wh{stroke-width:30}
+  .btn,.tool,.seg button,.mname,.pnav button{min-height:44px}
+  label[for="showph"]{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+  .btn.mini{width:44px}
+  .pnav button{min-width:44px}
+  .pal button{height:36px}
+  .pal .sw{width:36px}
+  .cfg summary{min-height:44px;padding:11px 0}
+}
+.benchwrap.ativa{outline:3px solid var(--accent);outline-offset:2px}
+@media (max-width:600px){#bench{min-width:1100px}}
 </style>
 </head>
 <body data-mode="ac1">
 <header class="top">
   <div class="grow">
     <h1>Bancada Virtual de Circuitos</h1>
+    <p class="intro">Simulador das práticas de Circuitos I (Fonte CC) e Circuitos II (CA): monte as ligações, meça e confira. Funciona melhor no computador.</p>
     <p id="sub">Módulos de carga resistiva, indutiva e capacitiva · varivolt trifásico de 0 a 220 V por fase, 60 Hz</p>
   </div>
   <div class="ctl">
@@ -270,6 +292,8 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
     <div class="pal" id="pal" role="group" aria-label="Cor do cabo"></div>
     <div id="alerts" aria-live="assertive"></div>
     <div class="status" id="status" role="status"></div>
+    <div class="pular"><a href="#medidores">Pular a bancada e ir aos medidores</a><a class="aconly" href="#analise">Ir à análise do circuito</a></div>
+    <p class="toque" id="toque" role="status"></p>
     <div class="benchwrap">
       <svg id="bench" viewBox="0 0 1200 588" role="group" aria-label="Bancada com os módulos de carga e o painel de alimentação">
         <g id="static"></g>
@@ -302,7 +326,7 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
     </div>
   </aside>
 
-  <section class="band m" aria-labelledby="hmed">
+  <section class="band m" id="medidores" tabindex="-1" aria-labelledby="hmed">
     <h2 id="hmed">Medidores</h2>
     <div class="meters">
     <div class="card meter">
@@ -370,7 +394,7 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
     </div>
   </section>
 
-  <section class="band s aconly" aria-labelledby="hana">
+  <section class="band s aconly" id="analise" tabindex="-1" aria-labelledby="hana">
     <h2 id="hana">Análise do circuito</h2>
     <div class="screens">
       <div class="card">
@@ -918,7 +942,34 @@ var Core = (function(){
     if (Math.hypot(dx,dy)<1e-6){ dx=b.x-a.x; dy=b.y-a.y; }
     return Math.atan2(dy,dx)*180/Math.PI;
   }
-  return {P, PH, ELEMS, SRC, F, W, cx, solve, practices, meas, nodeOf, abs, deg, fmt, near, freqOf, escalaOsc, toqueWatt, anguloCurva};
+  /* botão giratório: o curso (0 a 1) anda o quanto o dedo girou desde o último ponto; o curso são 270° */
+  function girar(t, antes, agora){
+    const d=((agora-antes+180)%360+360)%360-180;
+    return Math.max(0,Math.min(1,t+d/270));
+  }
+  const PONTAS=['ip','in','vp','vn'];
+  /* ferramenta Remover num borne: primeiro saem as pontas dos medidores; sem pontas, o último cabo ligado ali */
+  function noBorne(st, j){
+    if (st.volts.some(v=>v.red===j||v.black===j) || st.watts.some(w=>PONTAS.some(t=>w[t]===j))) return {pontas:true};
+    const cabos=st.wires.filter(w=>w.a===j||w.b===j);
+    return cabos.length ? {cabo:cabos[cabos.length-1].id} : null;
+  }
+  /* montagem guardada no navegador: qualquer coisa fora do formato é ignorada */
+  function lerSalvo(texto){
+    try{
+      const d=JSON.parse(texto), o=d&&d.atual;
+      if (d.v!==1 || !['ac1','ac3','dc'].includes(d.mode) || !o) return null;
+      return ['wires','volts','clamps','watts'].every(k=>Array.isArray(o[k])) && o.sw && o.src ? d : null;
+    }catch(e){ return null; }
+  }
+  /* tira o que aponta para um borne ou cabo que não existe na bancada */
+  function limparMontagem(o, bornes){
+    o.wires=o.wires.filter(w=>bornes[w.a] && bornes[w.b]);
+    o.volts.forEach(v=>['red','black'].forEach(t=>{ if (v[t] && !bornes[v[t]]) v[t]=null; }));
+    o.watts.forEach(q=>PONTAS.forEach(t=>{ if (q[t] && !bornes[q[t]]) q[t]=null; }));
+    o.clamps.forEach(c=>{ if (c.wire!=null && !o.wires.some(w=>w.id===c.wire)) c.wire=null; });
+  }
+  return {P, PH, ELEMS, SRC, F, W, cx, solve, practices, meas, nodeOf, abs, deg, fmt, near, freqOf, escalaOsc, toqueWatt, anguloCurva, girar, noBorne, lerSalvo, limparMontagem};
 })();
 </script>
 
@@ -987,7 +1038,7 @@ var Core = (function(){
     let s='', h='';
     for (let k=0;k<=10;k++){ const a=(-135+k*27)*Math.PI/180, big=k%5===0, r1=r+3, r2=r+(big?12:8);
       s+=`<line x1="${cx+r1*Math.sin(a)}" y1="${cy-r1*Math.cos(a)}" x2="${cx+r2*Math.sin(a)}" y2="${cy-r2*Math.cos(a)}" stroke="#cdd3da" stroke-width="${big?2.2:1.2}"/>`; }
-    s+=`<text x="${cx-r-4}" y="${cy+r+14}" text-anchor="middle" style="font-size:11.5px;font-weight:600" fill="#cdd3da">${lo}</text><text x="${cx+r+6}" y="${cy+r+14}" text-anchor="middle" style="font-size:11.5px;font-weight:600" fill="#cdd3da">${hi}</text>`;
+    s+=`<text x="${cx-r-4}" y="${cy+r+14}" text-anchor="middle" style="font-size:13px;font-weight:600" fill="#cdd3da">${lo}</text><text x="${cx+r+6}" y="${cy+r+14}" text-anchor="middle" style="font-size:13px;font-weight:600" fill="#cdd3da">${hi}</text>`;
     s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#14171b" stroke="#000"/>`;
     const sp=kspec(key);
     h+=`<circle class="hit" data-knob="${key}" cx="${cx}" cy="${cy}" r="${r+3}" tabindex="0" role="slider" aria-label="${key==='f'?'Frequência das fontes, em hertz. Dois cliques voltam para 60 Hz':key==='va'?'Varivolt: tensão entre fase e neutro, em volts':'Tensão da fonte E'+key[1]+', em volts'}" aria-valuemin="${sp.min}" aria-valuemax="${sp.max}" style="cursor:grab"/>`;
@@ -1002,7 +1053,7 @@ var Core = (function(){
   function stepBtns(key,x,y,w,steps){
     let s='', h=''; const bw=(w-(steps.length-1)*4)/steps.length;
     steps.forEach(([d,t],i)=>{ const bx=x+i*(bw+4);
-      s+=`<rect x="${bx}" y="${y}" width="${bw}" height="26" rx="5" fill="#454b55" stroke="#0f1114"/><text x="${bx+bw/2}" y="${y+17.5}" text-anchor="middle" style="font-size:${bw<40?11:13}px;font-weight:700" fill="#fff">${t}</text>`;
+      s+=`<rect x="${bx}" y="${y}" width="${bw}" height="26" rx="5" fill="#454b55" stroke="#0f1114"/><text x="${bx+bw/2}" y="${y+17.5}" text-anchor="middle" style="font-size:${bw<40?12.5:13}px;font-weight:700" fill="#fff">${t}</text>`;
       h+=`<rect class="hit" data-vstep="${key}:${d}" x="${bx}" y="${y}" width="${bw}" height="26" rx="5" tabindex="0" role="button" aria-label="${d>0?'Aumentar':'Diminuir'} ${t.replace(/[+−-]/,'')}"/>`; });
     return [s,h];
   }
@@ -1046,7 +1097,7 @@ var Core = (function(){
     const num=(x,t)=>`<text x="${x0+x}" y="${y0+79}" class="lcdt" style="font-size:32px" stroke="#c5cfbb" stroke-width="5" paint-order="stroke"${on?'':' opacity=".5"'}>${t}</text>`;
     top+=lim+num(268,fmt(on?rs.i.re:0,2)+' A')+num(544,fmt(on?rs.v.re:q.v,2)+' V');
     d+=lamp(34,'CC',on&&rs.cc,'#d3302a')+lamp(310,on?'CV':'AJUSTE',on&&!rs.cc,'#1f9a4c');
-    d+=`<rect x="${x0+472}" y="${y0+229}" width="76" height="36" rx="5" fill="#f7f8f9" stroke="#8d96a1" stroke-width="1.5"/><rect x="${x0+(on?476:516)}" y="${y0+233}" width="28" height="28" rx="4" fill="${on?'#1f9a4c':'#2b2f35'}" stroke="#111"/><text x="${x0+(on?526:494)}" y="${y0+251}" text-anchor="middle" style="font-size:11px;font-weight:700" fill="${on?'#1c8548':'#5a6676'}">${on?'LIG.':'DESL.'}</text>`;
+    d+=`<rect x="${x0+472}" y="${y0+229}" width="76" height="36" rx="5" fill="#f7f8f9" stroke="#8d96a1" stroke-width="1.5"/><rect x="${x0+(on?476:516)}" y="${y0+233}" width="28" height="28" rx="4" fill="${on?'#1f9a4c':'#2b2f35'}" stroke="#111"/><text x="${x0+(on?526:494)}" y="${y0+251}" text-anchor="middle" style="font-size:12.5px;font-weight:700" fill="${on?'#1c8548':'#5a6676'}">${on?'LIG.':'DESL.'}</text>`;
     bench.querySelector(`[data-out="${k}"]`).setAttribute('aria-checked',on?'true':'false');
     return [d,top];
   }
@@ -1088,7 +1139,7 @@ var Core = (function(){
     const res=mods().find(m=>m.key==='res');
     if (res){
       const x=res.x+365;
-      s+=`<rect x="${x-15}" y="${MY+38}" width="30" height="184" rx="4" class="grp"/><text x="${x}" y="${MY+55}" class="elab" style="font-size:10.5px">VENT.</text>`;
+      s+=`<rect x="${x-15}" y="${MY+38}" width="30" height="184" rx="4" class="grp"/><text x="${x}" y="${MY+55}" class="elab" style="font-size:12px">VENT.</text>`;
       jack('vent.a',x,MY+72,'#1c9950','Ventilação da caixa resistiva, borne de cima');
       jack('vent.b',x,MY+152,'#1c9950','Ventilação da caixa resistiva, borne de baixo');
     }
@@ -1120,7 +1171,7 @@ var Core = (function(){
           jack(`bus.${n.p}.${c+1}`,x,y0+102,'#d3302a',`Borne ${c+1} do + da fonte E${k}`);
           jack(`bus.${n.n}.${c+1}`,x,y0+202,'#1b1d21',`Borne ${c+1} do − da fonte E${k}`); });
         s+=`<rect x="${x0+204}" y="${y0+78}" width="48" height="132" rx="5" fill="#f7f8f9" stroke="#8d96a1" stroke-width="1.5"/>`;
-        s+=`<text x="${x0+228}" y="${y0+234}" text-anchor="middle" style="font-size:12px;font-weight:700;letter-spacing:.06em" fill="#cdd3da">SAÍDA</text>`;
+        s+=`<text x="${x0+228}" y="${y0+234}" text-anchor="middle" style="font-size:13px;font-weight:700;letter-spacing:.06em" fill="#cdd3da">SAÍDA</text>`;
         h+=`<rect class="hit" data-out="${k}" x="${x0+204}" y="${y0+78}" width="48" height="132" rx="5" tabindex="0" role="switch" aria-label="Saída da fonte E${k}"/>`;
         s+=`<rect x="${x0+264}" y="${y0+40}" width="140" height="54" rx="4" fill="#c5cfbb" stroke="#8f9a86"/>`;
         let [a,b]=knobStatic('v'+k,x0+334,y0+160,38,0,100); s+=a; kh+=b;
@@ -1129,11 +1180,11 @@ var Core = (function(){
           s+=`<rect x="${x0+418}" y="${y0+40}" width="140" height="54" rx="4" fill="#c5cfbb" stroke="#8f9a86"/>`;
           [a,b]=knobStatic('f',x0+488,y0+160,38,10,1000); s+=a; kh+=b;
           [a,b]=stepBtns('f',x0+418,y0+222,140,[[-1,'−1 Hz'],[1,'+1 Hz']]); s+=a; kh+=b;
-          s+=`<text x="${x0+488}" y="${y0+36}" text-anchor="middle" style="font-size:11px;font-weight:700;letter-spacing:.08em" fill="#cdd3da">FREQUÊNCIA</text>`;
+          s+=`<text x="${x0+488}" y="${y0+36}" text-anchor="middle" style="font-size:13px;font-weight:700;letter-spacing:.08em" fill="#cdd3da">FREQUÊNCIA</text>`;
         } else {
           s+=`<rect x="${x0+418}" y="${y0+40}" width="140" height="212" rx="5" fill="none" stroke="#454b55" stroke-dasharray="4 4"/>`;
         }
-        s+=`<text x="${x0+334}" y="${y0+36}" text-anchor="middle" style="font-size:11px;font-weight:700;letter-spacing:.08em" fill="#cdd3da">TENSÃO</text>`;
+        s+=`<text x="${x0+334}" y="${y0+36}" text-anchor="middle" style="font-size:13px;font-weight:700;letter-spacing:.08em" fill="#cdd3da">TENSÃO</text>`;
       });
     }
     Object.keys(J).forEach(id=>{ h+=`<circle class="hit" data-jack="${id}" cx="${J[id].x}" cy="${J[id].y}" r="17" tabindex="0" role="button" aria-label="${esc(J[id].label)}"/>`; });
@@ -1204,7 +1255,8 @@ var Core = (function(){
   }
 
   const fV=(x)=>fmt(x,Math.abs(x)<100?2:1);
-  function render(){ const foco=marcaFoco(); desenha(); registra(); voltaFoco(foco); }
+  let agenda=0;
+  function render(){ const foco=marcaFoco(); desenha(); registra(); voltaFoco(foco); clearTimeout(agenda); agenda=setTimeout(salvar,300); }
   function desenha(){
     const r=compute();
     let d='', top='';   /* top: dígitos da fonte CC, por cima dos cabos */
@@ -1217,7 +1269,7 @@ var Core = (function(){
       sym.setAttribute('class','sym'+(r.over.includes(e.id)?' over':(r.elem[e.id].iabs>0.01?' live':'')));
       bench.querySelector(`[data-sw="${e.id}"]`).setAttribute('aria-checked',on?'true':'false');
     });
-    mods().forEach(m=>{ d+=`<text x="${m.x+MW/2}" y="${MY+MH-3.5}" class="swl" text-anchor="middle" style="font-size:9.5px;opacity:.75">CHAVE PARA CIMA = LIGA</text>`; });
+    mods().forEach(m=>{ d+=`<text x="${m.x+MW/2}" y="${MY+MH-3.5}" class="swl" text-anchor="middle" style="font-size:12px;opacity:.85">CHAVE PARA CIMA = LIGA</text>`; });
     if (is3()){
       const bo=state.breaker;
       d+=`<rect x="${BRK.x-22}" y="${BRK.y-62}" width="44" height="124" rx="4" fill="#e1e4e8" stroke="#8d96a1"/>`;
@@ -1232,15 +1284,15 @@ var Core = (function(){
         if (isDC()){ const [a,b]=dcDyn(k,r.src[k]); d+=a; top+=b; return; }
         const x0=UX[k-1], y0=UY, q=state.src[k], rs=r.src[k], on=q.on;
         d+=`<rect x="${x0+214}" y="${on?y0+88:y0+150}" width="28" height="50" rx="4" fill="${on?'#1f9a4c':'#2b2f35'}" stroke="#111"/>`;
-        d+=`<text x="${x0+228}" y="${on?y0+170:y0+120}" text-anchor="middle" style="font-size:11px;font-weight:700" fill="${on?'#1c8548':'#5a6676'}">${on?'LIG.':'DESL.'}</text>`;
+        d+=`<text x="${x0+228}" y="${on?y0+170:y0+120}" text-anchor="middle" style="font-size:13px;font-weight:700" fill="${on?'#1c8548':'#5a6676'}">${on?'LIG.':'DESL.'}</text>`;
         bench.querySelector(`[data-out="${k}"]`).setAttribute('aria-checked',on?'true':'false');
         d+=`<text x="${x0+398}" y="${y0+70}" class="lcdt" style="font-size:24px">${fmt(q.v,0)} V</text>`;
         const cur=on?(rs.iabs<1?fmt(rs.iabs*1000,0)+' mA':fmt(rs.iabs,2)+' A'):'saída desligada';
-        d+=`<text x="${x0+334}" y="${y0+88}" text-anchor="middle" style="font-size:11.5px;font-weight:600" fill="#2b3327">${cur}</text>`;
+        d+=`<text x="${x0+334}" y="${y0+88}" text-anchor="middle" style="font-size:13px;font-weight:600" fill="#2b3327">${cur}</text>`;
         d+=knobDyn('v'+k,38);
         if (is1() && k===1){
           d+=`<text x="${x0+552}" y="${y0+70}" class="lcdt" style="font-size:24px">${fmt(state.f,0)} Hz</text>`;
-          d+=`<text x="${x0+488}" y="${y0+88}" text-anchor="middle" style="font-size:11.5px;font-weight:600" fill="#2b3327">E1 e E2 em fase</text>`;
+          d+=`<text x="${x0+488}" y="${y0+88}" text-anchor="middle" style="font-size:13px;font-weight:600" fill="#2b3327">E1 e E2 em fase</text>`;
           d+=knobDyn('f',38);
         } else {
           const t=['Frequência e fase','iguais às de E1',`${fmt(state.f,0)} Hz · ∠ 0°`];
@@ -1297,7 +1349,7 @@ var Core = (function(){
         const p=T[t], cur=t==='ip'||t==='in', L=Math.hypot(bx-p.x,by-p.y)||1, hd=Math.min(32,L*0.45), hx=p.x+(bx-p.x)/L*hd, hy=p.y+(by-p.y)/L*hd, key=`w:${q.id}:${t}`;
         mk+=`<path d="M${p.x},${p.y}L${bx},${by}" stroke="#101214" stroke-width="${cur?8:4.5}" stroke-linecap="round" opacity=".85"/><path d="M${p.x},${p.y}L${bx},${by}" stroke="${col}" stroke-width="${cur?5:2.2}" stroke-linecap="round"/>`;
         mk+=`<circle cx="${p.x}" cy="${p.y}" r="${cur?7:5.5}" fill="${cur?col:'#fff'}" stroke="${cur?'#101214':col}" stroke-width="${cur?1.5:2.5}"/>`;
-        mk+=`<circle cx="${hx}" cy="${hy}" r="10.5" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="${hx}" y="${hy+3.6}" text-anchor="middle" style="font-size:10px;font-weight:700" fill="#1b2430">${WLAB[t]}</text>`;
+        mk+=`<circle cx="${hx}" cy="${hy}" r="10.5" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="${hx}" y="${hy+3.6}" text-anchor="middle" style="font-size:11.5px;font-weight:700" fill="#1b2430">${WLAB[t]}</text>`;
         gr+=`<circle class="grip" data-grip="${key}" cx="${hx}" cy="${hy}" r="14">${dica('watt','Tirar o wattímetro W'+q.id)}</circle>`; GR[key]={ox:p.x-hx,oy:p.y-hy};
       });
       const on=q.id===ui.selW&&ui.tool==='watt';
@@ -1319,13 +1371,14 @@ var Core = (function(){
     if (live.length) al+=`<div class="alert warn">${live.map(m=>'V'+m.id).join(', ')} em função ohmímetro com o circuito energizado. Desligue as fontes antes de medir resistência.</div>`;
     if ($('alerts').dataset.h!==al){ $('alerts').innerHTML=al; $('alerts').dataset.h=al; }
     const WH=['cabo 1 de 4, entrada de corrente (±I): toque no borne de onde a corrente vem, do lado da fonte.','cabo 2 de 4, saída de corrente (I): toque no borne da carga. A corrente passa por dentro do wattímetro, que fica em série, no lugar de um cabo.','cabo 3 de 4, tensão (±V): toque no mesmo ponto da entrada de corrente.','cabo 4 de 4, tensão (V): toque no retorno da carga, o neutro ou a outra fase.'];
-    const v=selV();
+    const v=selV(), qw=selW(), lido=r.w[qw.id]&&r.w[qw.id].p;
     const hints={
       wire: ui.pending ? 'Agora toque no segundo borne para concluir o cabo. Esc cancela.' : 'Cabo: toque em dois bornes, ou arraste de um até o outro. Para trocar uma ponta de borne, arraste o cabo perto dela; pelo meio, você só o afasta. Toque num cabo pronto para pintá-lo com a cor escolhida.',
       volt: `${v.ohm?'Ohmímetro':'Voltímetro'} V${v.id}: toque no borne onde vai a ponta ${pontaDaVez(v)==='red'?'vermelha (+)':'preta (COM)'}. Toque de novo no borne para tirar a ponta, ou numa ponta na bancada para tirar o medidor.${v.ohm?' Meça com as fontes desligadas.':''}`,
       clamp: `Alicate A${selA().id}: toque no ponto do cabo onde quer o alicate; toque em outro ponto para movê-lo. Para retirar, toque no próprio alicate.`,
-      watt: `Wattímetro W${selW().id}, ${WH[passoDaVez()]} Toque de novo no borne para tirar o cabo, ou num cabo dele na bancada para tirar o wattímetro.`,
-      del: 'Remover: toque em um cabo para retirá-lo, ou na ponta de um medidor, em um alicate ou no corpo de um wattímetro para tirá-lo.'};
+      watt: WL.every(t=>qw[t]) ? `W${qw.id} ligado${lido!=null?': '+fmt(lido,2)+' W':''}. Os quatro cabos estão no lugar. Para tirar um, toque no borne dele; para tirar o wattímetro, toque num cabo dele na bancada.`
+        : `Wattímetro W${qw.id}, ${WH[passoDaVez()]} Toque de novo no borne para tirar o cabo, ou num cabo dele na bancada para tirar o wattímetro.`,
+      del: 'Remover: toque em um cabo para retirá-lo, ou num borne para tirar o que está ligado nele. Numa ponta de medidor, num alicate ou no corpo de um wattímetro, ele sai.'};
     if ($('status').textContent!==hints[ui.tool]) $('status').textContent=hints[ui.tool];
     document.querySelectorAll('.tool[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===ui.tool?'true':'false'));
     document.querySelectorAll('#pal button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.col||null)===ui.color?'true':'false'));
@@ -1629,8 +1682,12 @@ var Core = (function(){
         if (r.tira){ q[r.tira]=null; ui.tirado=j; ui.wstep=WL.indexOf(r.tira); }
         else { q[r.poe]=j; ui.tirado=null; ui.wstep=(i+1)%4; }
       } else if (ui.tool==='del'){
-        state.volts.forEach(o=>{ if (o.red===j) o.red=null; if (o.black===j) o.black=null; });
-        state.watts.forEach(o=>WL.forEach(t=>{ if (o[t]===j) o[t]=null; }));
+        const x=Core.noBorne(state,j);
+        if (x && x.cabo) removeWire(x.cabo);
+        else {
+          state.volts.forEach(o=>{ if (o.red===j) o.red=null; if (o.black===j) o.black=null; });
+          state.watts.forEach(o=>WL.forEach(t=>{ if (o[t]===j) o[t]=null; }));
+        }
       }
     } else if (t.dataset.wire){
       const id=+t.dataset.wire;
@@ -1648,8 +1705,33 @@ var Core = (function(){
   let down=null;
   function svgPt(e){ const pt=bench.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const m=bench.getScreenCTM(); if (!m) return {x:0,y:0}; const q=pt.matrixTransform(m.inverse()); return {x:q.x,y:q.y}; }
   function nearJack(q,max){ let best=null, bd=max; for (const id in J){ const d=Math.hypot(J[id].x-q.x,J[id].y-q.y); if (d<bd){bd=d;best=id;} } return best; }
+  /* ---------- celular e tablet ----------
+     Antes de um toque na bancada, arrastar em qualquer lugar rola a página. Depois dele a bancada fica ativa:
+     arrastar uma peça move a peça; arrastar o fundo continua rolando (para os lados, mostra o resto da bancada).
+     Um toque fora solta a bancada. */
+  const wrap=bench.parentElement;
+  let ativa=false, segurando=false;
+  const AVISO_TOQUE={false:'Toque na bancada para mexer nas peças. Arraste para os lados para ver o resto dela.',
+    true:'Bancada ativa: arraste as peças com o dedo. Arraste o fundo para os lados para ver o resto. Toque fora para soltar.'};
+  function ativar(sim){ ativa=sim; wrap.classList.toggle('ativa',sim); if ($('toque').textContent!==AVISO_TOQUE[sim]) $('toque').textContent=AVISO_TOQUE[sim]; }
+  /* na captura: o clique pode redesenhar a bancada e tirar da página o elemento tocado */
+  document.addEventListener('click',e=>{ if (matchMedia('(pointer:coarse)').matches) ativar(!!e.target.closest('.benchcol')); },true);
+  ativar(false);
+  const semToque=e=>e.pointerType==='touch' && !ativa;
+  const arrastavel=el=>!!el.closest('[data-grip],[data-knob]') || (ui.tool==='wire' && !!el.closest('[data-jack],[data-wire]'));
+  const travar=e=>{ if (segurando && e.cancelable) e.preventDefault(); };
+  bench.addEventListener('touchstart',e=>{
+    const t=e.target;
+    segurando=ativa && e.touches.length===1 && arrastavel(t);
+    if (!segurando) return;
+    /* o redesenho tira o elemento da página no meio do arraste: por isso ele também ganha o próprio ouvinte */
+    t.addEventListener('touchmove',travar,{passive:false});
+    const soltar=()=>{ segurando=false; t.removeEventListener('touchmove',travar); t.removeEventListener('touchend',soltar); t.removeEventListener('touchcancel',soltar); };
+    t.addEventListener('touchend',soltar); t.addEventListener('touchcancel',soltar);
+  },{passive:true});
+  bench.addEventListener('touchmove',travar,{passive:false});
   bench.addEventListener('pointerdown',e=>{
-    if (e.button) return;
+    if (e.button || semToque(e)) return;
     if (e.target.closest('[data-knob]')) return;
     const g=e.target.closest('[data-grip]');
     if (g){ down={x:e.clientX,y:e.clientY,active:false,mode:'grip',key:g.dataset.grip,jack:null,wire:null}; return; }
@@ -1772,16 +1854,18 @@ var Core = (function(){
   try{ if (localStorage.getItem('bancada-guia')==='0') setGuide(false); }catch(e){}
 
   let kdrag=null;
-  function knobTo(e){ const k=KN[kdrag]; if (!k) return; const q=svgPt(e), s=kspec(kdrag); let a=Math.atan2(q.x-k.cx,-(q.y-k.cy))*180/Math.PI; if (a>135||a<-135) a=kfrac(s,s.get())>0.5?135:-135; setK(kdrag,kval(s,(a+135)/270)); }
+  const angulo=(key,e)=>{ const k=KN[key], q=svgPt(e); return Math.atan2(q.x-k.cx,-(q.y-k.cy))*180/Math.PI; };
+  function knobTo(e){ if (!KN[kdrag.key]) return; const a=angulo(kdrag.key,e); kdrag.t=Core.girar(kdrag.t,kdrag.a,a); kdrag.a=a; setK(kdrag.key,kval(kspec(kdrag.key),kdrag.t)); }
   let toqueF=-1000;   /* instante do último toque no botão de frequência; dois seguidos voltam para 60 Hz */
   bench.addEventListener('pointerdown',e=>{
-    const t=e.target.closest('[data-knob]'); if (e.button || !t) return;
+    const t=e.target.closest('[data-knob]'); if (e.button || !t || semToque(e)) return;
     t.focus({preventScroll:true}); e.preventDefault();
     if (t.dataset.knob==='f'){
       if (e.timeStamp-toqueF<400){ toqueF=-1000; setK('f',60); return; }
       toqueF=e.timeStamp;
     }
-    kdrag=t.dataset.knob; knobTo(e);
+    const key=t.dataset.knob, s=kspec(key);
+    kdrag={key, a:angulo(key,e), t:kfrac(s,s.get())};
   });
   window.addEventListener('pointermove',e=>{ if (kdrag) knobTo(e); });
   window.addEventListener('pointerup',()=>{ kdrag=null; });
@@ -1846,9 +1930,30 @@ var Core = (function(){
     if (m===state.mode) return;
     stash[state.mode]=snap(); pracBy[state.mode]=ui.prac;
     state.mode=m; blank(); ui.tool='wire'; ui.grip=null; ui.dragEnd=null; ui.wstep=0;
-    if (stash[m]){ const o=JSON.parse(stash[m]); Object.assign(state,{wires:o.wires,sw:o.sw,volts:o.volts,clamps:o.clamps,watts:o.watts,breaker:o.breaker,src:o.src,f:o.f}); Object.assign(ui,{selV:o.selV,selA:o.selA,selW:o.selW,chs:o.chs}); }
-    else example(m);
-    ui.prac=pracBy[m]; applyMode(); buildStatic(); render();
+    if (stash[m]) carregar(JSON.parse(stash[m])); else example(m);
+    ui.prac=pracBy[m]; applyMode(); buildStatic(); Core.limparMontagem(state,J); render();
+  }
+  function carregar(o){
+    Object.assign(state,{wires:o.wires,sw:o.sw,volts:o.volts,clamps:o.clamps,watts:o.watts,breaker:o.breaker,src:o.src,f:o.f});
+    Object.assign(ui,{selV:o.selV,selA:o.selA,selW:o.selW,chs:o.chs});
+  }
+  /* a montagem, as outras bancadas e o registro de leituras ficam neste navegador */
+  const SALVO='bancada-montagem';
+  function salvar(){
+    clearTimeout(agenda);
+    try{ localStorage.setItem(SALVO,JSON.stringify({v:1, mode:state.mode, atual:JSON.parse(snap()), outras:stash, praticas:{...pracBy,[state.mode]:ui.prac}, vf:state.vf, rv:state.rv, log:ui.log})); }catch(e){}
+  }
+  window.addEventListener('pagehide',salvar);
+  function restaurar(){
+    let d=null; try{ d=Core.lerSalvo(localStorage.getItem(SALVO)); }catch(e){}
+    if (!d) return false;
+    state.mode=d.mode; state.rv=d.rv||{}; if (d.vf>=0){ state.vf=d.vf; state.vll=d.vf*Math.sqrt(3); }
+    Object.assign(stash,d.outras||{}); Object.assign(pracBy,d.praticas||{});
+    carregar(d.atual); ui.prac=pracBy[d.mode]||'livre';
+    if (d.log && Array.isArray(d.log.cols) && Array.isArray(d.log.rows)) ui.log=d.log;
+    /* cabo novo não pode repetir o número de um cabo guardado */
+    ui.wid=1+Math.max(0,...[d.atual,...Object.values(stash).map(s=>JSON.parse(s))].flatMap(o=>o.wires.map(w=>w.id)));
+    return true;
   }
   ['ac1','ac3','dc'].forEach(m=>$('mode'+m).addEventListener('click',()=>setMode(m)));
 
@@ -1860,7 +1965,15 @@ var Core = (function(){
   $('rreset').addEventListener('click',()=>{ state.rv={}; syncR(); });
   $('rreset').disabled=true;
 
-  applyMode(); buildStatic(); example('ac1'); render();
+  try{
+    const voltou=restaurar();
+    applyMode(); buildStatic();
+    if (voltou){ Core.limparMontagem(state,J); syncR(); } else { example('ac1'); render(); }
+  }catch(erro){
+    /* montagem guardada estragada: apaga e recomeça do exemplo */
+    let havia=false; try{ havia=localStorage.getItem(SALVO)!==null; localStorage.removeItem(SALVO); }catch(e){}
+    if (havia) location.reload(); else throw erro;
+  }
   /* se a tela do osciloscópio mudar de formato (janela, guia oculto), redesenha */
   if (window.ResizeObserver) new ResizeObserver(()=>{ if ($('scope').getAttribute('viewBox')!==`0 0 ${larguraScope()} 180`) render(); }).observe($('scope'));
 })();

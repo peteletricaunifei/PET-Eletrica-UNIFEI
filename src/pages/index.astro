@@ -83,6 +83,25 @@ const marcos = [
     </div>
   </section>
 
+  <section class="section section--papel" aria-labelledby="oque-titulo">
+    <div class="wrap trilho">
+      <div class="trilho__lado">
+        <h2 class="trilho__titulo" id="oque-titulo">O que é o PET</h2>
+      </div>
+      <div class="oque">
+        <p class="lead">
+          O PET (Programa de Educação Tutorial) é um programa do Ministério da Educação: um grupo de alunos,
+          orientado por um professor tutor, que ensina, pesquisa e leva conhecimento para fora da universidade.
+        </p>
+        <p>
+          O PET Elétrica reúne alunos de Engenharia Elétrica e Eletrônica da UNIFEI, em atividades que vão de
+          grupos de estudos a aulas de Arduino para escolas públicas de Itajubá.
+        </p>
+        <a href={url('/sobre')} class="link-seta">Conhecer o PET Elétrica <Seta /></a>
+      </div>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="atalhos-titulo">
     <div class="wrap trilho">
       <div class="trilho__lado">
@@ -446,10 +465,6 @@ const marcos = [
   }
 
   @media (max-width: 40rem) {
-    .hero__lead {
-      display: none;
-    }
-
     .hero__frase {
       font-size: 1.35rem;
       margin-bottom: var(--sp-5);
@@ -477,7 +492,13 @@ const marcos = [
 
     .hero__frase {
       font-size: 1.2rem;
-      margin: var(--sp-3) 0 var(--sp-4);
+      margin: var(--sp-3) 0 var(--sp-2);
+    }
+
+    .hero__lead {
+      margin-bottom: var(--sp-4);
+      font-size: var(--fs-sm);
+      line-height: 1.4;
     }
 
     .hero .btn {
@@ -496,6 +517,11 @@ const marcos = [
     from {
       transform: scale(1.05);
     }
+  }
+
+  /* ---------- O que é o PET ---------- */
+  .oque {
+    max-width: 46rem;
   }
 
   /* ---------- Atalhos ---------- */

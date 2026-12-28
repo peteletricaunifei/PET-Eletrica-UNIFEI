@@ -15,15 +15,15 @@ destaque: true
 
 ## Por que este projeto
 
-A demanda por energia cresce e as fontes renováveis ganham espaço. Uma forma comprovada de aumentar a geração fotovoltaica é fazer a placa seguir o sol nos planos horizontal e vertical, com um **rastreador de duplo eixo**. Estudos mostram que sistemas híbridos, com sensores de luz (LDR) e posição por GPS, chegam a 33,23% de eficiência, enquanto sistemas fixos dificilmente passam de 30%.
+A demanda por energia cresce e as fontes renováveis ganham espaço. Uma forma comprovada de aumentar a geração fotovoltaica é fazer a placa seguir o sol nos planos horizontal e vertical, com um **rastreador de duplo eixo**. Estudos mostram que sistemas híbridos, com sensores de luz (LDR, um resistor que muda com a claridade) e posição por GPS, chegam a 33,23% de eficiência, enquanto sistemas fixos dificilmente passam de 30%.
 
 O prédio do **QMAP**, do Instituto de Sistemas Elétricos e Energia (ISEE) da UNIFEI, oferece a estrutura: **9 placas e 1 inversor** disponíveis para o projeto, além do apoio de professores e servidores. Itajubá recebe, em média, cerca de 1.500 kWh/m² de irradiação solar por ano.
 
 ## O que o grupo vai construir
 
 - Um **protótipo funcional** de rastreador de duplo eixo no campus;
-- Um **sistema de controle com ESP32**, que combina sensores LDR e GPS e usa um controlador PID com parâmetros otimizados automaticamente;
-- Uma **interface de monitoramento** pela internet (IoT);
+- Um **sistema de controle com ESP32** (uma pequena placa programável), que combina sensores LDR e GPS e usa um controlador PID (proporcional, integral e derivativo) com parâmetros otimizados automaticamente;
+- Uma **interface de monitoramento** pela internet, no modelo da Internet das Coisas (IoT);
 - A **comparação da energia gerada** com placas fixas, com análise estatística dos resultados.
 
 ## Como o trabalho é dividido

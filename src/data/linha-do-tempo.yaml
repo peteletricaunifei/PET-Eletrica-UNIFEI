@@ -6,7 +6,7 @@
 - id: pet-nacional
   ano: 1979
   titulo: Nasce o programa PET no Brasil
-  texto: Criado como Programa Especial de Treinamento e ligado à CAPES, com o objetivo de oferecer formação acadêmica de excelência na graduação.
+  texto: Criado como Programa Especial de Treinamento e ligado à CAPES (agência federal de apoio à pós-graduação), com o objetivo de oferecer formação acadêmica de excelência na graduação.
   tipo: programa
 
 - id: fundacao
@@ -44,7 +44,7 @@
 - id: comissoes
   ano: 2019
   titulo: Criação das comissões internas
-  texto: O grupo se divide em comissões para organizar o trabalho. No mesmo ano, os PETianos fazem capacitações em Arduino e no software ANAFAS e visitam a fábrica da Balteau Produtos Elétricos, em Itajubá.
+  texto: O grupo se divide em comissões para organizar o trabalho. No mesmo ano, os PETianos fazem capacitações em Arduino e no ANAFAS (programa de cálculo de curtos-circuitos) e visitam a fábrica da Balteau Produtos Elétricos, em Itajubá.
   tipo: marco
 
 - id: pandemia

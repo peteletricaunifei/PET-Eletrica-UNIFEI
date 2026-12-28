@@ -1,0 +1,119 @@
+---
+// Siglas e termos que aparecem no site, em linguagem simples.
+// Para acrescentar um termo, copie uma linha e troque o texto.
+import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+
+const grupos: { titulo: string; termos: [string, string][] }[] = [
+  {
+    titulo: 'No PET e na universidade',
+    termos: [
+      ['PET', 'Programa de Educação Tutorial, do Ministério da Educação: grupos de alunos de graduação que fazem ensino, pesquisa e extensão com a orientação de um professor.'],
+      ['PETiano', 'Aluno que faz parte de um grupo PET.'],
+      ['Tutor', 'Professor que orienta o grupo.'],
+      ['Bolsista', 'PETiano que recebe a bolsa mensal do programa. Há também os não bolsistas, que participam do mesmo jeito.'],
+      ['Trainee', 'Etapa do processo seletivo em que os candidatos vivem as atividades do grupo por algumas semanas.'],
+      ['Ensino', 'Ajudar outros alunos a aprender: grupos de estudos, cursos e monitorias.'],
+      ['Pesquisa', 'Investigar um problema com método, fazer ensaios e publicar o que se descobriu.'],
+      ['Extensão', 'Levar o conhecimento da universidade para a comunidade de fora dela.'],
+      ['Iniciação científica', 'Primeiro contato do aluno de graduação com a pesquisa, acompanhado por um professor.'],
+      ['Egressos', 'Quem já passou pelo grupo.'],
+      ['Edital', 'Documento oficial com as regras e os prazos de uma seleção.'],
+      ['Pró-Reitoria de Graduação', 'Setor da reitoria que cuida dos cursos de graduação e publica os editais do PET.'],
+      ['Média de conclusão (MC)', 'Nota média do aluno nas disciplinas já cursadas.'],
+      ['Ciclo básico', 'Primeiras disciplinas do curso, como Cálculo e Física, comuns a várias engenharias.'],
+      ['Metodologias ativas', 'Formas de ensinar em que o aluno participa fazendo, e não só ouvindo.'],
+    ],
+  },
+  {
+    titulo: 'Siglas de instituições e eventos',
+    termos: [
+      ['UNIFEI', 'Universidade Federal de Itajubá.'],
+      ['ISEE', 'Instituto de Sistemas Elétricos e Energia, da UNIFEI.'],
+      ['QMAP', 'Instituto ligado ao ISEE, onde ficam a sala do PET e os laboratórios que o grupo usa.'],
+      ['MEC', 'Ministério da Educação.'],
+      ['SESu', 'Secretaria de Educação Superior, do MEC.'],
+      ['CAPES', 'Coordenação de Aperfeiçoamento de Pessoal de Nível Superior, agência federal que cuidou do PET até 1999.'],
+      ['EOT', 'Sigla usada pelo grupo para o projeto Elétrica das Coisas.'],
+      ['ONU', 'Organização das Nações Unidas.'],
+    ],
+  },
+  {
+    titulo: 'Termos técnicos',
+    termos: [
+      ['Qualidade da energia', 'Área que estuda o quanto a energia que chega às máquinas está estável e sem distúrbios.'],
+      ['VTCD', 'Variação de Tensão de Curta Duração: a tensão cai, sobe ou some por um tempo muito curto.'],
+      ['Afundamento de tensão', 'Queda rápida e passageira da tensão.'],
+      ['Soft starter', 'Aparelho que faz a partida suave de um motor.'],
+      ['Inversor de frequência', 'Aparelho que controla a velocidade de um motor.'],
+      ['Inversor (energia solar)', 'Aparelho que transforma a corrente contínua das placas em corrente alternada.'],
+      ['CA e CC', 'Corrente alternada, como a da tomada, e corrente contínua, como a das pilhas.'],
+      ['CLP', 'Controlador Lógico Programável: computador robusto que comanda máquinas na indústria.'],
+      ['LDR', 'Sensor de luz: um resistor cujo valor muda com a claridade.'],
+      ['ESP32', 'Pequena placa programável, com Wi-Fi e Bluetooth.'],
+      ['PID', 'Controlador proporcional, integral e derivativo: corrige o erro de um sistema de forma automática.'],
+      ['IoT', 'Internet das Coisas: aparelhos do dia a dia ligados à internet.'],
+      ['Arduino', 'Placa programável simples, muito usada para aprender eletrônica.'],
+      ['Halbach', 'Arranjo de ímãs que concentra o campo magnético de um lado só.'],
+      ['RTDS', 'Simulador digital em tempo real de sistemas elétricos.'],
+      ['ANAFAS', 'Programa de computador para estudar curtos-circuitos em redes elétricas.'],
+    ],
+  },
+];
+---
+
+<Base titulo="Glossário" descricao="Siglas e termos usados no site do PET Elétrica UNIFEI, explicados em linguagem simples.">
+  <Cabecalho titulo="Glossário" intro="Siglas e termos que aparecem no site, explicados em poucas palavras." />
+
+  {
+    grupos.map((g, i) => (
+      <section class:list={['section', { 'section--papel': i % 2 }]} aria-labelledby={`gl-${i}`}>
+        <div class="wrap trilho">
+          <h2 class="trilho__titulo" id={`gl-${i}`}>{g.titulo}</h2>
+          <dl class="termos">
+            {g.termos.map(([termo, texto]) => (
+              <div>
+                <dt>{termo}</dt>
+                <dd>{texto}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .termos {
+    margin: 0;
+  }
+
+  .termos div {
+    display: grid;
+    grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+    gap: var(--sp-2) var(--sp-5);
+    padding-block: var(--sp-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .termos div:first-child {
+    padding-top: 0;
+  }
+
+  @media (max-width: 40rem) {
+    .termos div {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .termos dt {
+    font-weight: 700;
+  }
+
+  .termos dd {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--ink-2);
+  }
+</style>

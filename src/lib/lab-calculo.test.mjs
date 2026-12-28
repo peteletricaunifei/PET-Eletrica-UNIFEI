@@ -142,3 +142,51 @@ test('a seta do alicate segue a direção do fio no ponto onde ele está, mesmo 
   /* curva degenerada (sem direção no ponto): vale a reta entre os bornes */
   assert.equal(Core.anguloCurva(a, a, b, 0), 0);
 });
+
+test('o botão giratório anda a partir de onde está, sem saltar para o ponto tocado', () => {
+  // tocar na lateral e não mover não muda nada
+  assert.equal(Core.girar(0.3, 90, 90), 0.3);
+  // um quarto de volta vale 90 dos 270 graus do curso
+  assert.ok(Math.abs(Core.girar(0.3, 90, 117) - 0.4) < 1e-9);
+  // passar pelo ponto de baixo (180 → -180) não dá um pulo
+  assert.ok(Math.abs(Core.girar(0.5, 179, -179) - (0.5 + 2 / 270)) < 1e-9);
+  // o curso tem fim nos dois lados
+  assert.equal(Core.girar(0.99, 0, 90), 1);
+  assert.equal(Core.girar(0.01, 0, -90), 0);
+});
+
+test('Remover num borne tira primeiro as pontas; sem pontas, o último cabo ligado nele', () => {
+  const wires = [
+    { id: 1, a: 'bus.A.1', b: 'res1.a' },
+    { id: 2, a: 'res1.a', b: 'ind1.a' },
+  ];
+  const comPonta = { wires, volts: medidor('res1.a', null), watts: [] };
+  assert.deepEqual(Core.noBorne(comPonta, 'res1.a'), { pontas: true });
+  const semPonta = { wires, volts: medidor(null, null), watts: [] };
+  assert.deepEqual(Core.noBorne(semPonta, 'res1.a'), { cabo: 2 });
+  assert.equal(Core.noBorne(semPonta, 'res2.a'), null);
+});
+
+test('montagem salva no navegador: texto estragado é ignorado', () => {
+  assert.equal(Core.lerSalvo(null), null);
+  assert.equal(Core.lerSalvo('{{'), null);
+  assert.equal(Core.lerSalvo('{"v":99}'), null);
+  assert.equal(Core.lerSalvo(JSON.stringify({ v: 1, mode: 'xx', atual: {} })), null);
+  const boa = { v: 1, mode: 'dc', atual: { wires: [], volts: [], clamps: [], watts: [], sw: {}, src: {} } };
+  assert.equal(Core.lerSalvo(JSON.stringify(boa)).mode, 'dc');
+});
+
+test('montagem salva: saem cabos e pontas em bornes que não existem', () => {
+  const o = {
+    wires: [{ id: 1, a: 'bus.A.1', b: 'res1.a' }, { id: 2, a: 'sumiu.a', b: 'res1.b' }],
+    volts: medidor('sumiu.a', 'res1.a'),
+    clamps: [{ id: 1, wire: 2 }, { id: 2, wire: 1 }],
+    watts: [{ id: 1, ip: 'sumiu.a', in: 'res1.a', vp: null, vn: null }],
+  };
+  Core.limparMontagem(o, { 'bus.A.1': 1, 'res1.a': 1, 'res1.b': 1 });
+  assert.deepEqual(o.wires.map((w) => w.id), [1]);
+  assert.equal(o.volts[0].red, null);
+  assert.equal(o.volts[0].black, 'res1.a');
+  assert.deepEqual(o.clamps.map((c) => c.wire), [null, 1]);
+  assert.equal(o.watts[0].ip, null);
+});

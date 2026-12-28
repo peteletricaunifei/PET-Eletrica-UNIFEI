@@ -1,31 +1,49 @@
 // Sugestões e avisos de problema.
 // Nas páginas do site: um botão com um bug no canto, que abre o formulário numa janela (botaoSugestoes).
-// No Lab Virtual: o formulário aberto no fim da página (caixaSugestoes).
+// No Lab Virtual: o formulário aberto no fim da página, só sobre o Lab (caixaSugestoes).
 // É HTML puro (com estilo e script juntos) porque o Lab é um arquivo à parte e não usa os componentes do site.
 import { CONTATO, ENVIO_SUGESTOES } from '../config';
 
 const BUG = `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7.6V7a3 3 0 0 1 6 0v.6"/><rect x="7" y="7.6" width="10" height="12.4" rx="5"/><path d="M12 11.5V20M9.8 4.6 8.4 3M14.2 4.6 15.6 3M7 13.5H3.5M17 13.5h3.5M7.6 10 4.8 7.8M16.4 10l2.8-2.2M7.6 17.2 4.8 19.6M16.4 17.2l2.8 2.4"/></svg>`;
 
-function conteudo(): string {
+const TEXTOS = {
+  site: {
+    titulo: 'Sugestões, problemas e dúvidas',
+    texto: 'Achou um erro, tem uma ideia, uma dúvida ou um convite? Escreva ao PET.',
+    opcoes: ['Sugestão', 'Problema no site', 'Dúvida ou convite'],
+    assunto: 'Mensagem enviada pelo site do PET Elétrica',
+  },
+  lab: {
+    titulo: 'Sugestões e problemas no Lab Virtual',
+    texto: 'Achou um erro na bancada ou tem uma ideia para as práticas? Conte ao PET.',
+    opcoes: ['Sugestão', 'Problema'],
+    assunto: 'Mensagem sobre o Lab Virtual do PET Elétrica',
+  },
+};
+
+function conteudo(onde: keyof typeof TEXTOS): string {
+  const t = TEXTOS[onde];
+  const opcoes = t.opcoes
+    .map((o, i) => `<label><input type="radio" name="tipo" value="${o}"${i ? '' : ' checked'}> ${o}</label>`)
+    .join('\n        ');
   const ajax = ENVIO_SUGESTOES.replace('formsubmit.co/', 'formsubmit.co/ajax/');
   return `
   <div class="sug__in">
     <div>
-      <h2 id="sug-titulo">Sugestões e problemas no site</h2>
-      <p>Achou um erro ou tem uma ideia? Conte ao PET: isso ajuda a manter o site e o Lab Virtual.</p>
+      <h2 id="sug-titulo">${t.titulo}</h2>
+      <p>${t.texto}</p>
     </div>
     <form class="sug__form" action="${ENVIO_SUGESTOES}" method="POST" data-ajax="${ajax}" data-email="${CONTATO.email}">
       <fieldset>
         <legend>Sobre o quê?</legend>
-        <label><input type="radio" name="tipo" value="Sugestão" checked> Sugestão</label>
-        <label><input type="radio" name="tipo" value="Problema no site"> Problema no site</label>
+        ${opcoes}
       </fieldset>
       <label for="sug-msg">Mensagem</label>
       <textarea id="sug-msg" name="mensagem" rows="4" maxlength="2000" required></textarea>
       <label for="sug-email">Seu e-mail <small>(opcional, se quiser resposta)</small></label>
       <input id="sug-email" type="email" name="email" autocomplete="email">
       <input class="sug__mel" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <input type="hidden" name="_subject" value="Mensagem enviada pelo site do PET Elétrica">
+      <input type="hidden" name="_subject" value="${t.assunto}">
       <input type="hidden" name="_template" value="table">
       <button type="submit">Enviar mensagem</button>
       <p class="sug__aviso" role="status"></p>
@@ -59,6 +77,7 @@ const ESTILO_E_SCRIPT = `
 
 .sug-bug{position:fixed;right:16px;bottom:16px;z-index:90;display:grid;place-items:center;width:52px;height:52px;padding:0;border:2px solid #fff;border-radius:50%;background:#181547;color:#ffcb11;box-shadow:0 4px 14px rgb(16 14 51 / .35);cursor:pointer}
 .sug-bug[hidden],html.menu-aberto .sug-bug{display:none}
+.sug-bug.no-topo{visibility:hidden}
 .sug-bug:hover{background:#2a2670}
 .sug-bug:focus-visible{outline:3px solid #ffcb11;outline-offset:3px}
 .sug__janela{box-sizing:border-box;width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:26px 22px 14px;overflow:auto;overscroll-behavior:contain;border:0;border-radius:16px;background:#fff;box-shadow:0 18px 50px rgb(16 14 51 / .35)}
@@ -76,6 +95,10 @@ html:has(.sug__janela[open]){overflow:hidden}
   var janela=document.querySelector('.sug__janela'), bug=document.querySelector('.sug-bug');
   if (janela && bug && janela.showModal){
     bug.hidden=false;
+    /* no celular o bug espera a primeira rolagem, para não cobrir os botões da primeira tela */
+    var estreita=window.matchMedia('(max-width:40rem)');
+    var noTopo=function(){ bug.classList.toggle('no-topo', estreita.matches && window.scrollY<80 && document.documentElement.scrollHeight-window.innerHeight>80); };
+    window.addEventListener('scroll',noTopo,{passive:true}); window.addEventListener('resize',noTopo); noTopo();
     bug.addEventListener('click',function(){ janela.showModal(); });
     janela.querySelector('.sug__fechar').addEventListener('click',function(){ janela.close(); });
     janela.addEventListener('click',function(e){   /* clique no fundo escuro fecha */
@@ -96,15 +119,12 @@ html:has(.sug__janela[open]){overflow:hidden}
       .then(function(r){ return r.json().then(function(j){ if (!r.ok || String(j.success)==='false') throw new Error(j.message || 'resposta '+r.status); }); })
       .then(function(){ f.reset(); aviso.textContent='Mensagem enviada. Obrigado!'; })
       .catch(function(erro){
-        /* o aviso diz o motivo, para quem cuida do site saber o que corrigir */
-        var motivo = /activat/i.test(erro.message) ? 'O envio ainda não foi ativado: falta confirmar o e-mail do FormSubmit na caixa do PET.'
-          : erro.name==='TypeError' ? 'Não consegui falar com o serviço de envio (internet ou bloqueador de anúncios).'
-          : 'O serviço de envio recusou a mensagem.';
+        /* o motivo vai para o console, para quem cuida do site */
         console.warn('Envio de sugestão falhou:', erro.message);
         var a=document.createElement('a');
-        a.href='mailto:'+f.dataset.email+'?subject='+encodeURIComponent(dados.tipo+' sobre o site')+'&body='+encodeURIComponent(dados.mensagem+'\\n\\nPágina: '+dados.pagina);
+        a.href='mailto:'+f.dataset.email+'?subject='+encodeURIComponent(dados._subject+': '+dados.tipo)+'&body='+encodeURIComponent(dados.mensagem+'\\n\\nPágina: '+dados.pagina);
         a.textContent='envie pelo seu e-mail';
-        aviso.textContent=motivo+' Sua mensagem continua no campo; se preferir, ';
+        aviso.textContent='Não foi possível enviar agora. Sua mensagem continua no campo; se preferir, ';
         aviso.appendChild(a); aviso.appendChild(document.createTextNode('.'));
       })
       .then(function(){ botao.disabled=false; });
@@ -115,15 +135,15 @@ html:has(.sug__janela[open]){overflow:hidden}
 /** Lab Virtual: formulário aberto no fim da página. */
 export function caixaSugestoes(): string {
   return `
-<section class="sug sug__caixa" aria-labelledby="sug-titulo">${conteudo()}
+<section class="sug sug__caixa" aria-labelledby="sug-titulo">${conteudo('lab')}
 </section>${ESTILO_E_SCRIPT}`;
 }
 
 /** Páginas do site: botão com um bug, que abre o formulário numa janela. */
 export function botaoSugestoes(): string {
   return `
-<button type="button" class="sug-bug" aria-haspopup="dialog" aria-label="Relatar um problema ou enviar uma sugestão" title="Relatar um problema ou enviar uma sugestão" hidden>${BUG}</button>
+<button type="button" class="sug-bug" aria-haspopup="dialog" aria-label="Relatar um problema, sugerir algo ou tirar uma dúvida" title="Problema, sugestão ou dúvida" hidden>${BUG}</button>
 <dialog class="sug sug__janela" aria-labelledby="sug-titulo">
-  <button type="button" class="sug__fechar" aria-label="Fechar">&times;</button>${conteudo()}
+  <button type="button" class="sug__fechar" aria-label="Fechar">&times;</button>${conteudo('site')}
 </dialog>${ESTILO_E_SCRIPT}`;
 }

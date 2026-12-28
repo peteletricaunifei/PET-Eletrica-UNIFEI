@@ -116,7 +116,7 @@ A foto do topo da página inicial é `grupo-pet-2026.jpg` (no computador ela ocu
 ### Sugestões e problemas enviados pelo site
 Nas páginas do site, o botão com um bug no canto da tela abre o formulário; no Lab Virtual ele fica no fim da página. As mensagens chegam no e-mail do PET pelo serviço gratuito FormSubmit.
 
-- **Ativação (uma vez para cada endereço do site):** depois de publicar, ou de mudar o endereço, envie uma mensagem de teste pelo próprio site. O FormSubmit manda um e-mail de ativação para o PET; alguém precisa abrir o mais recente e confirmar. Olhe também a caixa de spam. Antes disso, nenhuma mensagem é entregue.
+- **Ativação (uma vez para cada endereço do site):** depois de publicar, ou de mudar o endereço, envie uma mensagem de teste pelo próprio site. O FormSubmit manda um e-mail de ativação para o PET; alguém precisa abrir o mais recente e confirmar. Olhe também a caixa de spam. Antes disso, nenhuma mensagem é entregue. Quando um envio falha, o visitante vê só um aviso simples; o motivo aparece no console do navegador (tecla F12).
 - **Trocar o destino:** altere `ENVIO_SUGESTOES` em `src/config.ts`. Na ativação o FormSubmit também informa um código que pode substituir o endereço de e-mail ali.
 
 ### Menu do site
