@@ -1284,9 +1284,9 @@ var Core = (function(){
     const v=selV();
     const hints={
       wire: ui.pending ? 'Agora toque no segundo borne para concluir o cabo. Esc cancela.' : 'Cabo: toque em dois bornes para ligá-los. Arraste a ponta de um cabo para trocá-la de borne, ou o meio do cabo para tirá-lo do caminho. Toque num cabo pronto para pintá-lo com a cor escolhida.',
-      volt: `${v.ohm?'Ohmímetro':'Voltímetro'} V${v.id}: toque no borne onde vai a ponta ${ui.probe==='red'?'vermelha (+)':'preta (COM)'}. Toque de novo no borne para tirar a ponta, ou numa ponta na bancada para tirar o medidor.${v.ohm?' Meça com as fontes desligadas.':''}`,
+      volt: `${v.ohm?'Ohmímetro':'Voltímetro'} V${v.id}: toque no borne onde vai a ponta ${pontaDaVez(v)==='red'?'vermelha (+)':'preta (COM)'}. Toque de novo no borne para tirar a ponta, ou numa ponta na bancada para tirar o medidor.${v.ohm?' Meça com as fontes desligadas.':''}`,
       clamp: `Alicate A${selA().id}: toque em um cabo para abraçá-lo. Para retirar, toque no próprio alicate ou de novo no cabo.`,
-      watt: `Wattímetro W${selW().id}, ${WH[ui.wstep]} Toque no corpo do wattímetro (W${selW().id}) para tirá-lo, ou arraste-o para mudá-lo de lugar.`,
+      watt: `Wattímetro W${selW().id}, ${WH[passoDaVez()]} Toque no corpo do wattímetro (W${selW().id}) para tirá-lo, ou arraste-o para mudá-lo de lugar.`,
       del: 'Remover: toque em um cabo para retirá-lo, ou na ponta de um medidor, em um alicate ou no corpo de um wattímetro para tirá-lo.'};
     if ($('status').textContent!==hints[ui.tool]) $('status').textContent=hints[ui.tool];
     document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===ui.tool?'true':'false'));
@@ -1533,6 +1533,10 @@ var Core = (function(){
     state.wires=state.wires.filter(w=>w.id!==id);
     state.clamps.forEach(m=>{ if (m.wire===id) m.wire=null; });
   }
+  /* o próximo toque vai para a ponta que falta: + antes do COM; no wattímetro, na ordem dos cabos.
+     Com todas ligadas, move a ponta escolhida */
+  function pontaDaVez(v){ return !v.red?'red':!v.black?'black':ui.probe; }
+  function passoDaVez(){ const q=selW(), i=WL.findIndex(t=>!q[t]); return i<0?ui.wstep:i; }
   /* posição do cabo (de 0 a 1) mais próxima do ponto, sem cobrir os bornes das pontas */
   function posNoCabo(id,pt){
     const w=state.wires.find(x=>x.id===id); if (!w || !pt) return null;
@@ -1567,10 +1571,10 @@ var Core = (function(){
         if (!ui.pending) ui.pending=j; else { addWire(ui.pending,j); ui.pending=null; ui.ptr=null; }
       } else if (ui.tool==='volt'){
         const v=selV(), ja=v.red===j?'red':v.black===j?'black':null;
-        if (ja){ v[ja]=null; ui.probe=ja; }
-        else { v[ui.probe]=j; ui.probe=!v.red?'red':!v.black?'black':ui.probe==='red'?'black':'red'; }
+        if (ja) v[ja]=null;
+        else { const p=pontaDaVez(v); v[p]=j; ui.probe=p==='red'?'black':'red'; }
       } else if (ui.tool==='watt'){
-        selW()[WL[ui.wstep]]=j; ui.wstep=(ui.wstep+1)%4;
+        const i=passoDaVez(); selW()[WL[i]]=j; ui.wstep=(i+1)%4;
       } else if (ui.tool==='del'){
         state.volts.forEach(o=>{ if (o.red===j) o.red=null; if (o.black===j) o.black=null; });
         state.watts.forEach(o=>WL.forEach(t=>{ if (o[t]===j) o[t]=null; }));
