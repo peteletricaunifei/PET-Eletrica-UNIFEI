@@ -22,6 +22,10 @@ export const CONTATO = {
   ],
 };
 
+// Para onde vão as sugestões e avisos de problema do formulário no fim das páginas (serviço FormSubmit).
+// Na primeira mensagem, o FormSubmit manda um e-mail de ativação para este endereço: alguém do PET precisa clicar.
+export const ENVIO_SUGESTOES = `https://formsubmit.co/${CONTATO.email}`;
+
 // Pasta do Google Drive com listas e materiais (aparece na aba Materiais).
 export const DRIVE_MATERIAIS = 'https://drive.google.com/drive/folders/1a9-_vPIEj488BPxFP_ZTxInWv3K5egez?usp=sharing';
 

@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE, CONTATO } from '../config';
 import { url } from '../lib/url';
+import { caixaSugestoes } from '../lib/sugestoes';
 import logo from '../assets/logo.webp';
 import { getImage } from 'astro:assets';
 
@@ -60,6 +61,7 @@ const ogImagem = await getImage({ src: logo, width: 1200, format: 'png' });
     <main id="conteudo" tabindex="-1">
       <slot />
     </main>
+    <Fragment set:html={caixaSugestoes()} />
     <Footer />
     <script>
       import '../lib/rolagem-suave';

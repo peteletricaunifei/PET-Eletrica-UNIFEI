@@ -7,6 +7,7 @@ import logo from '../assets/logo-branca.webp';
 import archivo from '@fontsource-variable/archivo/wght.css?url';
 import sourceSerif from '@fontsource-variable/source-serif-4/opsz.css?url';
 import { url } from '../lib/url';
+import { caixaSugestoes } from '../lib/sugestoes';
 
 export const partial = true;
 
@@ -79,10 +80,10 @@ document.querySelector('.pet-voltar').addEventListener('click', function (e) {
 `;
 
 const corpo = /<body[^>]*>/;
-if (!corpo.test(lab) || !lab.includes('</head>')) {
-  throw new Error('src/lab/lab-virtual.html precisa ter </head> e <body> para receber o cabeçalho do PET.');
+if (!corpo.test(lab) || !lab.includes('</head>') || !lab.includes('</body>')) {
+  throw new Error('src/lab/lab-virtual.html precisa ter </head>, <body> e </body> para receber o cabeçalho do PET.');
 }
-const pagina = lab.replace(/<html\b/, '<html data-theme="light"').replace('</head>', () => `${estilo}</head>`).replace(corpo, (tag) => tag + topo);
+const pagina = lab.replace(/<html\b/, '<html data-theme="light"').replace('</head>', () => `${estilo}</head>`).replace(corpo, (tag) => tag + topo).replace('</body>', () => `${caixaSugestoes()}</body>`);
 ---
 
 <Fragment set:html={pagina} />

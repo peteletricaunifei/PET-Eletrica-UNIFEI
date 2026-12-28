@@ -113,6 +113,12 @@ As fotos atuais vêm do Wikimedia Commons (licença livre) e estão listadas em 
 
 A foto do topo da página inicial é `grupo-pet-2026.jpg` (no computador ela ocupa o lado direito, com o texto à esquerda; prefira fotos horizontais com o grupo no centro); a da página Sobre é `semana-profissao-tutor.jpg`; a de Eventos é `semana-profissao-petianos.jpg`. Essas fotos ficam por trás de uma camada azul, então funcionam melhor fotos horizontais, com o assunto à direita.
 
+### Sugestões e problemas enviados pelo site
+No fim de cada página há um formulário. As mensagens chegam no e-mail do PET pelo serviço gratuito FormSubmit.
+
+- **Ativação (uma única vez):** depois de publicar, envie uma mensagem de teste pelo próprio site. O FormSubmit manda um e-mail de ativação para o PET; alguém precisa abrir e confirmar. Olhe também a caixa de spam. Antes disso, nenhuma mensagem é entregue.
+- **Trocar o destino:** altere `ENVIO_SUGESTOES` em `src/config.ts`. Na ativação o FormSubmit também informa um código que pode substituir o endereço de e-mail ali.
+
 ### Menu do site
 Os itens do menu (nome e endereço) ficam em `src/config.ts`, na parte `MENU`. Um item com `filhos` vira submenu (como "Sobre ▾"). O botão amarelo da direita é o `MENU_DESTAQUE`. O rodapé lista essas mesmas páginas sozinho.
 

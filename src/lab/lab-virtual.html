@@ -127,7 +127,9 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .nopick{pointer-events:none}
 .rub{fill:none;stroke:#101214;stroke-width:3;stroke-dasharray:7 6}
 
-.screens{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr) minmax(0,1fr);gap:12px}
+.screens{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr);gap:12px;align-items:start}
+.screens>.analisador{grid-column:1/-1}
+#phasor{max-width:460px;margin-inline:auto}
 @media (max-width:900px){.screens{grid-template-columns:minmax(0,1fr)}}
 .tblwrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
@@ -371,16 +373,6 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
     <h2 id="hana">Análise do circuito</h2>
     <div class="screens">
       <div class="card">
-        <h3>Analisador nas fontes</h3>
-        <div class="tblwrap">
-        <table>
-          <thead id="anhead"></thead>
-          <tbody id="antab"></tbody>
-        </table>
-        </div>
-        <div class="kpis" id="kpis"></div>
-      </div>
-      <div class="card">
         <h3>Diagrama fasorial</h3>
         <svg class="scr" id="phasor" viewBox="0 0 260 260" role="img" aria-label="Diagrama fasorial das tensões e correntes"></svg>
         <p class="cap" id="phcap"></p>
@@ -394,6 +386,16 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
         <div id="chlist" class="chlist"></div>
         <svg class="scr" id="scope" viewBox="0 0 320 180" role="img" aria-label="Formas de onda dos canais escolhidos"></svg>
         <div class="cap" id="scopecap"></div>
+      </div>
+      <div class="card analisador">
+        <h3>Analisador nas fontes</h3>
+        <div class="tblwrap">
+        <table>
+          <thead id="anhead"></thead>
+          <tbody id="antab"></tbody>
+        </table>
+        </div>
+        <div class="kpis" id="kpis"></div>
       </div>
     </div>
   </section>
@@ -637,7 +639,7 @@ var Core = (function(){
     const L=[];
     L.push({id:'livre', nav:'Livre', title:'Montagem livre (CA monofásica)',
       html:`<p>Bancada com duas fontes CA isoladas, E1 e E2, cada uma com bornes + e −. As duas trabalham em fase (∠ 0°) e na mesma frequência, ajustada no controle de frequência de E1 (10 a 1000 Hz).</p>
-<ol><li><b>Fontes:</b> gire o botão de tensão de cada uma e ligue a saída no interruptor ao lado dos bornes. Fonte desligada fica aberta: para anular uma fonte, desligue-a e ponha um cabo no lugar dela.</li><li><b>Cabos:</b> toque em um borne e depois em outro, ou arraste. As pontas dos medidores e os alicates também podem ser arrastados. Errou? O botão Desfazer (Ctrl+Z) volta um passo.</li><li><b>Estágios:</b> cada estágio só conduz com a chave em LIGA. Para 500 mH, ponha dois indutores em paralelo; para 9,5 µF, dois capacitores em série; para 75 Ω, dois resistores em paralelo.</li><li><b>Osciloscópio:</b> mostra módulo, valor de pico e ângulo de cada canal, sempre com E1 como referência (0°).</li></ol>
+<ol><li><b>Fontes:</b> gire o botão de tensão de cada uma e ligue a saída no interruptor ao lado dos bornes. Fonte desligada fica aberta: para anular uma fonte, desligue-a e ponha um cabo no lugar dela. Dois cliques no botão de frequência voltam para 60 Hz.</li><li><b>Cabos:</b> toque em um borne e depois em outro, ou arraste. As pontas dos medidores e os alicates também podem ser arrastados. Errou? O botão Desfazer (Ctrl+Z) volta um passo.</li><li><b>Estágios:</b> cada estágio só conduz com a chave em LIGA. Para 500 mH, ponha dois indutores em paralelo; para 9,5 µF, dois capacitores em série; para 75 Ω, dois resistores em paralelo.</li><li><b>Osciloscópio:</b> mostra módulo, valor de pico e ângulo de cada canal, sempre com E1 como referência (0°).</li></ol>
 <p>A bancada abre com R1 em paralelo com L1, alimentados por E1 em 30 V.</p>`, checks:[]});
 
     { /* Lab 01 – RC */
@@ -965,7 +967,7 @@ var Core = (function(){
     s+=`<text x="${cx-r-4}" y="${cy+r+14}" text-anchor="middle" style="font-size:11.5px;font-weight:600" fill="#cdd3da">${lo}</text><text x="${cx+r+6}" y="${cy+r+14}" text-anchor="middle" style="font-size:11.5px;font-weight:600" fill="#cdd3da">${hi}</text>`;
     s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#14171b" stroke="#000"/>`;
     const sp=kspec(key);
-    h+=`<circle class="hit" data-knob="${key}" cx="${cx}" cy="${cy}" r="${r+3}" tabindex="0" role="slider" aria-label="${key==='f'?'Frequência das fontes, em hertz':key==='va'?'Varivolt: tensão entre fase e neutro, em volts':'Tensão da fonte E'+key[1]+', em volts'}" aria-valuemin="${sp.min}" aria-valuemax="${sp.max}" style="cursor:grab"/>`;
+    h+=`<circle class="hit" data-knob="${key}" cx="${cx}" cy="${cy}" r="${r+3}" tabindex="0" role="slider" aria-label="${key==='f'?'Frequência das fontes, em hertz. Dois cliques voltam para 60 Hz':key==='va'?'Varivolt: tensão entre fase e neutro, em volts':'Tensão da fonte E'+key[1]+', em volts'}" aria-valuemin="${sp.min}" aria-valuemax="${sp.max}" style="cursor:grab"/>`;
     return [s,h];
   }
   function knobDyn(key,r){
@@ -1241,7 +1243,7 @@ var Core = (function(){
         const dg=ui.grip&&ui.grip.key==='a:'+m.id?ui.grip.pt:null;
         /* na bancada CC, o alicate não para em cima dos visores das fontes */
         const TT=[0.5,0.38,0.62,0.3,0.7,0.45,0.78,0.22,0.85,0.15], ok=isDC()?TT.filter(t=>{ const y=g.at(t).y; return y<298; }):TT.slice(0,6), T2=ok.length?ok:TT;
-        const escolhida=m.t!=null&&(!isDC()||g.at(m.t).y<298), pt=dg||g.at(escolhida?m.t:T2[n%T2.length]), a=g.ang+(m.flip?180:0), on=m.id===ui.selA&&ui.tool==='clamp';
+        const escolhida=m.t!=null, pt=dg||g.at(escolhida?m.t:T2[n%T2.length]), a=g.ang+(m.flip?180:0), on=m.id===ui.selA&&ui.tool==='clamp';
         mk+=`<circle cx="${pt.x}" cy="${pt.y}" r="15" fill="#fff" fill-opacity=".85" stroke="#f08a00" stroke-width="${on?8:5.5}"/><polygon points="-8,-6 9,0 -8,6" fill="#1b2430" transform="translate(${pt.x} ${pt.y}) rotate(${a})"/><text x="${pt.x}" y="${pt.y-22}" text-anchor="middle" style="font-size:14px;font-weight:700" fill="#1b2430" stroke="#fff" stroke-width="3" paint-order="stroke">A${m.id}</text>`;
         gr+=`<circle class="grip" data-grip="a:${m.id}" cx="${pt.x}" cy="${pt.y}" r="18">${dica('clamp','Tirar o alicate A'+m.id)}</circle>`;
       });
@@ -1298,7 +1300,7 @@ var Core = (function(){
     const hints={
       wire: ui.pending ? 'Agora toque no segundo borne para concluir o cabo. Esc cancela.' : 'Cabo: toque em dois bornes, ou arraste de um até o outro. Para trocar uma ponta de borne, arraste o cabo perto dela; pelo meio, você só o afasta. Toque num cabo pronto para pintá-lo com a cor escolhida.',
       volt: `${v.ohm?'Ohmímetro':'Voltímetro'} V${v.id}: toque no borne onde vai a ponta ${pontaDaVez(v)==='red'?'vermelha (+)':'preta (COM)'}. Toque de novo no borne para tirar a ponta, ou numa ponta na bancada para tirar o medidor.${v.ohm?' Meça com as fontes desligadas.':''}`,
-      clamp: `Alicate A${selA().id}: toque em um cabo para abraçá-lo. Para retirar, toque no próprio alicate ou de novo no cabo.`,
+      clamp: `Alicate A${selA().id}: toque no ponto do cabo onde quer o alicate; toque em outro ponto para movê-lo. Para retirar, toque no próprio alicate.`,
       watt: `Wattímetro W${selW().id}, ${WH[passoDaVez()]} Toque no corpo do wattímetro (W${selW().id}) para tirá-lo, ou arraste-o para mudá-lo de lugar.`,
       del: 'Remover: toque em um cabo para retirá-lo, ou na ponta de um medidor, em um alicate ou no corpo de um wattímetro para tirá-lo.'};
     if ($('status').textContent!==hints[ui.tool]) $('status').textContent=hints[ui.tool];
@@ -1550,11 +1552,14 @@ var Core = (function(){
      Com todas ligadas, move a ponta escolhida */
   function pontaDaVez(v){ return !v.red?'red':!v.black?'black':ui.probe; }
   function passoDaVez(){ const q=selW(), i=WL.findIndex(t=>!q[t]); return i<0?ui.wstep:i; }
-  /* posição do cabo (de 0 a 1) mais próxima do ponto, sem cobrir os bornes das pontas */
+  /* posição do cabo (de 0 a 1) mais próxima do ponto; só não vale em cima dos bornes das pontas */
   function posNoCabo(id,pt){
     const w=state.wires.find(x=>x.id===id); if (!w || !pt) return null;
     const g=wireGeom(w); let best=0.5, bd=Infinity;
-    for (let t=0.14;t<=0.86;t+=0.02){ const p=g.at(t), d=Math.hypot(p.x-pt.x,p.y-pt.y); if (d<bd){ bd=d; best=t; } }
+    for (let t=0.02;t<=0.98;t+=0.01){
+      const p=g.at(t); if (Math.hypot(p.x-g.a.x,p.y-g.a.y)<34 || Math.hypot(p.x-g.b.x,p.y-g.b.y)<34) continue;
+      const d=Math.hypot(p.x-pt.x,p.y-pt.y); if (d<bd){ bd=d; best=t; }
+    }
     return best;
   }
   function act(el,pt){
@@ -1596,7 +1601,10 @@ var Core = (function(){
       const id=+t.dataset.wire;
       if (ui.tool==='del') removeWire(id);
       else if (ui.tool==='wire' && !ui.pending){ const w=state.wires.find(x=>x.id===id); if (w) w.color=ui.color||autoColor(w.a,w.b,w.id); }
-      else if (ui.tool==='clamp'){ const m=selA(); if (m.wire===id) m.wire=null; else { m.wire=id; m.flip=false; m.t=posNoCabo(id,pt); } }
+      else if (ui.tool==='clamp'){
+        /* tocar no cabo põe (ou leva) o alicate para aquele ponto; pelo teclado, sem ponto, Enter põe e tira */
+        const m=selA(); if (!pt && m.wire===id) m.wire=null; else { if (m.wire!==id) m.flip=false; m.wire=id; m.t=posNoCabo(id,pt); }
+      }
     }
     render();
   }
@@ -1730,7 +1738,16 @@ var Core = (function(){
 
   let kdrag=null;
   function knobTo(e){ const k=KN[kdrag]; if (!k) return; const q=svgPt(e), s=kspec(kdrag); let a=Math.atan2(q.x-k.cx,-(q.y-k.cy))*180/Math.PI; if (a>135||a<-135) a=kfrac(s,s.get())>0.5?135:-135; setK(kdrag,kval(s,(a+135)/270)); }
-  bench.addEventListener('pointerdown',e=>{ const t=e.target.closest('[data-knob]'); if (!e.button && t){ kdrag=t.dataset.knob; t.focus({preventScroll:true}); knobTo(e); e.preventDefault(); } });
+  let toqueF=-1000;   /* instante do último toque no botão de frequência; dois seguidos voltam para 60 Hz */
+  bench.addEventListener('pointerdown',e=>{
+    const t=e.target.closest('[data-knob]'); if (e.button || !t) return;
+    t.focus({preventScroll:true}); e.preventDefault();
+    if (t.dataset.knob==='f'){
+      if (e.timeStamp-toqueF<400){ toqueF=-1000; setK('f',60); return; }
+      toqueF=e.timeStamp;
+    }
+    kdrag=t.dataset.knob; knobTo(e);
+  });
   window.addEventListener('pointermove',e=>{ if (kdrag) knobTo(e); });
   window.addEventListener('pointerup',()=>{ kdrag=null; });
   window.addEventListener('pointercancel',()=>{ kdrag=null; });
