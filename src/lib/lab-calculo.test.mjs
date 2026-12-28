@@ -127,3 +127,18 @@ test('wattímetro: removido um terminal, o próximo toque é dele; removidos doi
   w.toca('E'); w.toca('F');
   assert.deepEqual(w.q, { ip: 'A', in: 'E', vp: 'A', vn: 'F' });
 });
+
+test('a seta do alicate segue a direção do fio no ponto onde ele está, mesmo com o fio puxado', () => {
+  const a = { x: 100, y: 100 }, b = { x: 500, y: 100 };
+  for (const c of [{ x: 300, y: 180 }, { x: 300, y: -200 }, { x: 40, y: 420 }, { x: 700, y: 260 }]) {
+    const em = (t) => ({ x: (1 - t) ** 2 * a.x + 2 * t * (1 - t) * c.x + t * t * b.x, y: (1 - t) ** 2 * a.y + 2 * t * (1 - t) * c.y + t * t * b.y });
+    for (const t of [0.1, 0.25, 0.5, 0.8, 0.95]) {
+      const p = em(t - 1e-4), q = em(t + 1e-4);
+      const real = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;
+      const erro = ((Core.anguloCurva(a, c, b, t) - real + 540) % 360) - 180;
+      assert.ok(Math.abs(erro) < 0.1, `controle ${c.x},${c.y} em t=${t}: erro de ${erro.toFixed(1)}°`);
+    }
+  }
+  /* curva degenerada (sem direção no ponto): vale a reta entre os bornes */
+  assert.equal(Core.anguloCurva(a, a, b, 0), 0);
+});

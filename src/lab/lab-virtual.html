@@ -912,7 +912,13 @@ var Core = (function(){
     const mesmoPonto=passo==='vp' && !q.vp && nele.length===1 && nele[0]==='ip' && tirado!==j;
     return nele.length && !mesmoPonto ? {tira:nele[nele.length-1]} : {poe:passo};
   }
-  return {P, PH, ELEMS, SRC, F, W, cx, solve, practices, meas, nodeOf, abs, deg, fmt, near, freqOf, escalaOsc, toqueWatt};
+  /* direção, em graus, do fio (curva de Bézier de a até b, com controle c) na posição t */
+  function anguloCurva(a, c, b, t){
+    let dx=(1-t)*(c.x-a.x)+t*(b.x-c.x), dy=(1-t)*(c.y-a.y)+t*(b.y-c.y);
+    if (Math.hypot(dx,dy)<1e-6){ dx=b.x-a.x; dy=b.y-a.y; }
+    return Math.atan2(dy,dx)*180/Math.PI;
+  }
+  return {P, PH, ELEMS, SRC, F, W, cx, solve, practices, meas, nodeOf, abs, deg, fmt, near, freqOf, escalaOsc, toqueWatt, anguloCurva};
 })();
 </script>
 
@@ -1187,7 +1193,7 @@ var Core = (function(){
     if (de && de.id===w.id){ if (de.end==='a') a=de.pt; else b=de.pt; }
     const d=Math.hypot(b.x-a.x,b.y-a.y), sag=Math.min(80,18+d*0.16);
     const cx=(a.x+b.x)/2+(w.bend?w.bend.dx:0), cy=(a.y+b.y)/2+(w.bend?w.bend.dy:sag);
-    return {at:t=>({x:(1-t)*(1-t)*a.x+2*t*(1-t)*cx+t*t*b.x, y:(1-t)*(1-t)*a.y+2*t*(1-t)*cy+t*t*b.y}), d:`M${a.x},${a.y}Q${cx},${cy} ${b.x},${b.y}`, mx:(a.x+2*cx+b.x)/4, my:(a.y+2*cy+b.y)/4, ang:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI, a, b};
+    return {at:t=>({x:(1-t)*(1-t)*a.x+2*t*(1-t)*cx+t*t*b.x, y:(1-t)*(1-t)*a.y+2*t*(1-t)*cy+t*t*b.y}), d:`M${a.x},${a.y}Q${cx},${cy} ${b.x},${b.y}`, mx:(a.x+2*cx+b.x)/4, my:(a.y+2*cy+b.y)/4, ang:t=>Core.anguloCurva(a,{x:cx,y:cy},b,t), a, b};
   }
 
   function compute(){
@@ -1260,7 +1266,7 @@ var Core = (function(){
         const dg=ui.grip&&ui.grip.key==='a:'+m.id?ui.grip.pt:null;
         /* na bancada CC, o alicate não para em cima dos visores das fontes */
         const TT=[0.5,0.38,0.62,0.3,0.7,0.45,0.78,0.22,0.85,0.15], ok=isDC()?TT.filter(t=>{ const y=g.at(t).y; return y<298; }):TT.slice(0,6), T2=ok.length?ok:TT;
-        const escolhida=m.t!=null, pt=dg||g.at(escolhida?m.t:T2[n%T2.length]), a=g.ang+(m.flip?180:0), on=m.id===ui.selA&&ui.tool==='clamp';
+        const onde=m.t!=null?m.t:T2[n%T2.length], pt=dg||g.at(onde), a=g.ang(onde)+(m.flip?180:0), on=m.id===ui.selA&&ui.tool==='clamp';
         mk+=`<circle cx="${pt.x}" cy="${pt.y}" r="15" fill="#fff" fill-opacity=".85" stroke="#f08a00" stroke-width="${on?8:5.5}"/><polygon points="-8,-6 9,0 -8,6" fill="#1b2430" transform="translate(${pt.x} ${pt.y}) rotate(${a})"/><text x="${pt.x}" y="${pt.y-22}" text-anchor="middle" style="font-size:14px;font-weight:700" fill="#1b2430" stroke="#fff" stroke-width="3" paint-order="stroke">A${m.id}</text>`;
         gr+=`<circle class="grip" data-grip="a:${m.id}" cx="${pt.x}" cy="${pt.y}" r="18">${dica('clamp','Tirar o alicate A'+m.id)}</circle>`;
       });
