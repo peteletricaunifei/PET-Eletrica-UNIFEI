@@ -18,8 +18,8 @@
   ordem: 3
   nome: Workshop do PET Elétrica
   descricao: Apresentação do grupo, das atividades do ano e de como funciona o processo seletivo, com depoimentos de PETianos e egressos.
-  quando: Início do ano
-  publico: Alunos de Engenharia Elétrica e Eletrônica
+  quando: Ao longo do ano
+  publico: Público em geral
 
 - id: interpet
   ordem: 4

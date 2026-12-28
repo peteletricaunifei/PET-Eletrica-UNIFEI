@@ -6,6 +6,7 @@ import ProjetoCartao from '../components/ProjetoCartao.astro';
 import Seta from '../components/Seta.astro';
 import LabVirtual from '../components/LabVirtual.astro';
 import Raio from '../components/Raio.astro';
+import UltimaNoticia from '../components/UltimaNoticia.astro';
 import { FRENTES, PROCESSO_SELETIVO, SITE, WHATSAPP_APOIO, type Frente } from '../config';
 import { formatarData, url } from '../lib/url';
 import fotoHero from '../assets/fotos/grupo-hall.jpg';
@@ -20,6 +21,8 @@ const eventos = (await getCollection('eventos')).sort((a, b) => a.data.ordem - b
 const noticias = (await getCollection('noticias', (n) => !n.data.rascunho))
   .sort((a, b) => b.data.data.valueOf() - a.data.data.valueOf())
   .slice(0, 3);
+
+const ultima = noticias[0];
 
 const anoAtual = Math.max(...projetos.map((p) => p.data.ano));
 const anos = new Date().getFullYear() - SITE.anoFundacao;
@@ -47,7 +50,9 @@ const marcos = [
 ---
 
 <Base>
-  <section class="hero escuro">
+  {ultima && <UltimaNoticia noticia={ultima} lugar="celular" />}
+
+  <section class:list={['hero', 'escuro', { 'hero--com-faixa': ultima }]}>
     <div class="hero__foto">
       <Image
         src={fotoHero}
@@ -83,24 +88,7 @@ const marcos = [
     </div>
   </section>
 
-  <section class="section section--papel" aria-labelledby="oque-titulo">
-    <div class="wrap trilho">
-      <div class="trilho__lado">
-        <h2 class="trilho__titulo" id="oque-titulo">O que é o PET</h2>
-      </div>
-      <div class="oque">
-        <p class="lead">
-          O PET (Programa de Educação Tutorial) é um programa do Ministério da Educação: um grupo de alunos,
-          orientado por um professor tutor, que ensina, pesquisa e leva conhecimento para fora da universidade.
-        </p>
-        <p>
-          O PET Elétrica reúne alunos de Engenharia Elétrica e Eletrônica da UNIFEI, em atividades que vão de
-          grupos de estudos a aulas de Arduino para escolas públicas de Itajubá.
-        </p>
-        <a href={url('/sobre')} class="link-seta">Conhecer o PET Elétrica <Seta /></a>
-      </div>
-    </div>
-  </section>
+  {ultima && <UltimaNoticia noticia={ultima} lugar="computador" />}
 
   <section class="section" aria-labelledby="atalhos-titulo">
     <div class="wrap trilho">
@@ -129,6 +117,25 @@ const marcos = [
           ))
         }
       </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="oque-titulo">
+    <div class="wrap trilho">
+      <div class="trilho__lado">
+        <h2 class="trilho__titulo" id="oque-titulo">O que é o PET</h2>
+      </div>
+      <div class="oque">
+        <p class="lead">
+          O PET (Programa de Educação Tutorial) é um programa do Ministério da Educação: um grupo de alunos,
+          orientado por um professor tutor, que ensina, pesquisa e leva conhecimento para fora da universidade.
+        </p>
+        <p>
+          O PET Elétrica reúne alunos de Engenharia Elétrica e Eletrônica da UNIFEI, em atividades que vão de
+          grupos de estudos a aulas de Arduino para escolas públicas de Itajubá.
+        </p>
+        <a href={url('/sobre')} class="link-seta">Conhecer o PET Elétrica <Seta /></a>
       </div>
     </div>
   </section>
@@ -516,6 +523,28 @@ const marcos = [
   @keyframes revelar {
     from {
       transform: scale(1.05);
+    }
+  }
+
+  /* ---------- Capa com a faixa da última notícia ----------
+     A capa encolhe o bastante para a faixa amarela aparecer sem rolar. */
+  .hero--com-faixa {
+    min-height: calc(100svh - var(--topo-h, 9.5rem) - 5.5rem);
+  }
+
+  @media (max-width: 56rem) {
+    .hero--com-faixa {
+      min-height: calc(100svh - var(--topo-h, 9.5rem) - 3.25rem);
+    }
+
+    .hero--com-faixa .hero__foto {
+      min-height: 7rem;
+    }
+  }
+
+  @media (max-width: 40rem) and (max-height: 44rem) {
+    .hero--com-faixa .hero__foto {
+      min-height: 3.5rem;
     }
   }
 

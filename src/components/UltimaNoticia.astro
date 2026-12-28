@@ -1,0 +1,122 @@
+---
+// Faixa amarela com a notícia mais recente, para ela ser vista sem rolar a página.
+// No computador fica no pé da capa; no celular, acima da foto (o outro fica escondido pelo CSS).
+import type { CollectionEntry } from 'astro:content';
+import Seta from './Seta.astro';
+import { formatarData, url } from '../lib/url';
+
+interface Props {
+  noticia: CollectionEntry<'noticias'>;
+  lugar: 'celular' | 'computador';
+}
+const { noticia, lugar } = Astro.props;
+---
+
+<aside class:list={['novidade', `novidade--${lugar}`]} aria-label="Última notícia">
+  <a href={url(`/eventos/${noticia.id}`)} class="novidade__link">
+    <span class="wrap novidade__inner">
+      <span class="novidade__meta">
+        <span class="novidade__selo">{lugar === 'celular' ? 'Novidade' : 'Última notícia'}</span>
+        {lugar === 'computador' && <time datetime={noticia.data.data.toISOString()}>{formatarData(noticia.data.data)}</time>}
+      </span>
+      <span class="novidade__titulo">{noticia.data.titulo}</span>
+      <span class="novidade__ler">
+        <span class:list={{ 'visually-hidden': lugar === 'celular' }}>Ler notícia</span>
+        <Seta />
+      </span>
+    </span>
+  </a>
+</aside>
+
+<style>
+  .novidade {
+    background: var(--yellow);
+    color: var(--on-yellow);
+  }
+
+  .novidade__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .novidade__link:focus-visible {
+    outline: 3px solid var(--on-yellow);
+    outline-offset: -6px;
+  }
+
+  .novidade__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-6);
+    min-height: 5.5rem;
+    padding-block: var(--sp-4);
+  }
+
+  .novidade__meta {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--fs-xs);
+    line-height: 1.35;
+  }
+
+  .novidade__selo {
+    font-weight: 750;
+  }
+
+  .novidade__titulo {
+    font-family: var(--serif);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .novidade__ler {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .novidade__ler :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.35s var(--ease);
+  }
+
+  .novidade__link:hover .novidade__ler :global(svg) {
+    transform: translateX(5px);
+  }
+
+  .novidade--celular {
+    display: none;
+  }
+
+  @media (max-width: 56rem) {
+    .novidade--computador {
+      display: none;
+    }
+
+    .novidade--celular {
+      display: block;
+    }
+
+    .novidade--celular .novidade__inner {
+      flex-wrap: nowrap;
+      gap: var(--sp-3);
+      min-height: 3.25rem;
+      padding-block: var(--sp-2);
+    }
+
+    .novidade--celular .novidade__titulo {
+      flex: 1;
+      font-family: var(--sans);
+      font-size: var(--fs-sm);
+      line-height: 1.3;
+    }
+  }
+</style>

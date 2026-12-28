@@ -64,7 +64,6 @@ export const MENU: ItemMenu[] = [
   { titulo: 'Projetos', href: '/projetos' },
   { titulo: 'Eventos', href: '/eventos' },
   { titulo: 'Materiais', href: '/materiais' },
-  { titulo: 'Lab Virtual', href: '/lab-virtual' },
 ];
 
 // Botão amarelo de destaque, à direita do menu
