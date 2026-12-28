@@ -25,6 +25,8 @@ const projetos = defineCollection({
       imagem: image().optional(),
       imagemAlt: z.string().optional(),
       inscricao: z.string().url().optional(),
+      // mostra o botão que leva à aba Materiais
+      materiais: z.boolean().default(false),
     }),
 });
 

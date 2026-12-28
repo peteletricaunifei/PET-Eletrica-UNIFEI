@@ -10,6 +10,7 @@ cargaHoraria: 200
 inicio: 2026-02-01
 fim: 2026-12-19
 ordem: 5
+materiais: true
 ---
 
 ## O que é

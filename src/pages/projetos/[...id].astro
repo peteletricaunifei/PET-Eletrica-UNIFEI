@@ -65,6 +65,14 @@ const mesAno = { month: 'long', year: 'numeric' } as const;
             </a>
           )
         }
+        {
+          d.materiais && (
+            <a class="btn btn--accent" href={url('/materiais')}>
+              Ver materiais de estudo
+              <Seta />
+            </a>
+          )
+        }
         <a class="link-seta" href={url('/projetos')}>Todos os projetos <Seta /></a>
       </aside>
 

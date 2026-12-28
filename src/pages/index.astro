@@ -6,7 +6,7 @@ import ProjetoCartao from '../components/ProjetoCartao.astro';
 import Seta from '../components/Seta.astro';
 import LabVirtual from '../components/LabVirtual.astro';
 import Raio from '../components/Raio.astro';
-import { FRENTES, PROCESSO_SELETIVO, SITE, type Frente } from '../config';
+import { FRENTES, PROCESSO_SELETIVO, SITE, WHATSAPP_APOIO, type Frente } from '../config';
 import { formatarData, url } from '../lib/url';
 import fotoHero from '../assets/fotos/grupo-hall.jpg';
 
@@ -34,6 +34,7 @@ const atalhos = [
     texto: PROCESSO_SELETIVO.aberto ? `Inscrições abertas: ${PROCESSO_SELETIVO.inscricoes}.` : 'Requisitos, etapas e como acompanhar o próximo edital.',
     href: '/processo-seletivo',
   },
+  { titulo: 'Grupo de apoio no WhatsApp', texto: 'Entre no grupo e tire dúvidas com os PETianos pelo celular.', href: WHATSAPP_APOIO },
 ];
 
 const textoFrente: Record<Frente, string> = {
@@ -100,7 +101,11 @@ const marcos = [
         {
           atalhos.map((a) => (
             <li>
-              <a href={url(a.href)} class="atalho">
+              <a
+                href={a.href.startsWith('http') ? a.href : url(a.href)}
+                rel={a.href.startsWith('http') ? 'noopener' : undefined}
+                class="atalho"
+              >
                 <span class="atalho__titulo">
                   {a.titulo}
                   <Seta />
@@ -523,8 +528,14 @@ const marcos = [
     }
   }
 
+  /* quando sobra um atalho sozinho no fim, ele ocupa as duas colunas */
+  .atalhos li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .atalho {
     display: flex;
+    height: 100%;
     flex-direction: column;
     gap: 0.35rem;
     padding-block: var(--sp-5);
