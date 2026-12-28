@@ -10,7 +10,7 @@ Esta seleção teve uma novidade: a **etapa trainee**. Durante três semanas, en
 
 - a pesquisa sobre a sensibilidade de equipamentos industriais a variações de tensão de curta duração;
 - o projeto ArduEasy, de aulas de Arduino para estudantes de escolas públicas;
-- o Grupo de Estudos dos cursos de Engenharia Elétrica e Eletrônica.
+- o Grupo de Estudos.
 
 Boas-vindas a Caroline, Guilherme, João Vitor, Roan, Mariana e Pedro Lucas!
 

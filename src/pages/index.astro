@@ -26,7 +26,7 @@ const anos = new Date().getFullYear() - SITE.anoFundacao;
 const contar = (f: Frente) => projetos.filter((p) => p.data.frentes.includes(f)).length;
 
 const atalhos = [
-  { titulo: 'Grupo de Estudos', texto: 'Dúvidas de Circuitos Elétricos com os PETianos, na sala do PET e pelo WhatsApp.', href: '/projetos/grupo-de-estudos' },
+  { titulo: 'Grupo de Estudos', texto: 'Ciclo básico e Circuitos Elétricos, para alunos de todos os cursos, na sala do PET e pelo WhatsApp.', href: '/projetos/grupo-de-estudos' },
   { titulo: 'Curso de Python', texto: 'Encontros semanais resolvendo exercícios das disciplinas do curso.', href: '/projetos/python' },
   { titulo: 'Materiais de estudo', texto: 'Videoaulas e listas organizadas por disciplina.', href: '/materiais' },
   {
@@ -69,8 +69,7 @@ const marcos = [
         <h1 class="hero__nome">PET Elétrica</h1>
         <p class="hero__frase">Ensino, pesquisa e extensão na Engenharia Elétrica da UNIFEI.</p>
         <p class="lead hero__lead">
-          Monitorias, cursos e projetos de laboratório feitos por alunos, com a orientação de um professor tutor e abertos a
-          quem estuda Engenharia Elétrica e Eletrônica.
+          Monitorias, cursos e projetos de laboratório feitos por alunos, com a orientação de um professor tutor.
         </p>
         <div class="btn-row">
           <a class="btn btn--accent" href={url('/projetos')}>

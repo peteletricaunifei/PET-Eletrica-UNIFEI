@@ -24,6 +24,21 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
     </div>
   </section>
 
+  <section class="section" id="drive">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo">Listas e materiais</h2>
+      <div class="bloco">
+        <p class="lead ajuda">As listas e os materiais ficam no Drive do PET, separados por disciplina.</p>
+        <div class="btn-row">
+          <a class="btn btn--accent" href={DRIVE_MATERIAIS} rel="noopener">
+            Abrir o Drive de materiais
+            <Seta />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   {
     materiais.map((m) => (
       <section class="section">
@@ -48,28 +63,13 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
     ))
   }
 
-  <section class="section" id="drive">
-    <div class="wrap trilho">
-      <h2 class="trilho__titulo">Listas e materiais</h2>
-      <div class="bloco">
-        <p class="lead ajuda">As listas e os materiais ficam no Drive do PET, separados por disciplina.</p>
-        <div class="btn-row">
-          <a class="btn btn--accent" href={DRIVE_MATERIAIS} rel="noopener">
-            Abrir o Drive de materiais
-            <Seta />
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="section section--papel">
     <div class="wrap trilho">
       <h2 class="trilho__titulo">Precisa de ajuda?</h2>
       <div class="bloco">
         <p class="lead ajuda">
-          O <a href={url('/projetos/grupo-de-estudos')}>Grupo de Estudos</a> atende alunos de Engenharia Elétrica e
-          Eletrônica na sala do PET, nos laboratórios e pelo WhatsApp.
+          O <a href={url('/projetos/grupo-de-estudos')}>Grupo de Estudos</a> atende alunos de todos os cursos, nas matérias
+          do ciclo básico e em Circuitos Elétricos, na sala do PET, nos laboratórios e pelo WhatsApp.
           {youtube && (
             <>
               {' '}Novas videoaulas saem no <a href={youtube.url} rel="noopener">canal do PET no YouTube</a>.

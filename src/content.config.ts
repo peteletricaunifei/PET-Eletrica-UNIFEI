@@ -27,6 +27,8 @@ const projetos = defineCollection({
       inscricao: z.string().url().optional(),
       // mostra o botão que leva à aba Materiais
       materiais: z.boolean().default(false),
+      // mostra o botão do grupo de apoio no WhatsApp
+      grupoWhatsapp: z.boolean().default(false),
     }),
 });
 

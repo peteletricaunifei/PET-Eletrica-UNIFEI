@@ -4,7 +4,8 @@ import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
 import FrenteTag from '../../components/FrenteTag.astro';
 import Seta from '../../components/Seta.astro';
-import { formatarData, url } from '../../lib/url';
+import { WHATSAPP_APOIO } from '../../config';
+import { url } from '../../lib/url';
 
 export async function getStaticPaths() {
   const projetos = await getCollection('projetos');
@@ -14,7 +15,6 @@ export async function getStaticPaths() {
 const { projeto } = Astro.props;
 const { Content } = await render(projeto);
 const d = projeto.data;
-const mesAno = { month: 'long', year: 'numeric' } as const;
 ---
 
 <Base titulo={d.titulo} descricao={d.resumo}>
@@ -27,58 +27,46 @@ const mesAno = { month: 'long', year: 'numeric' } as const;
   >
     <p class="frentes">
       {d.frentes.map((f) => <FrenteTag frente={f} />)}
+      {d.situacao === 'anterior' && <span>Projeto anterior, de {d.ano}</span>}
     </p>
   </Cabecalho>
 
   <section class="section">
     <div class="wrap projeto">
-      <aside class="ficha" aria-label="Ficha da atividade">
-        <dl>
-          <div>
-            <dt>{d.situacao === 'andamento' ? 'Planejamento' : 'Projeto anterior'}</dt>
-            <dd>{d.ano}</dd>
-          </div>
-          {
-            d.cargaHoraria && (
-              <div>
-                <dt>Carga horária</dt>
-                <dd>{d.cargaHoraria} horas</dd>
-              </div>
-            )
-          }
-          {
-            d.inicio && d.fim && (
-              <div>
-                <dt>Período</dt>
-                <dd>
-                  {formatarData(d.inicio, mesAno)} a {formatarData(d.fim, mesAno)}
-                </dd>
-              </div>
-            )
-          }
-        </dl>
+      <article class="prose">
+        <Content />
+      </article>
+
+      <div class="btn-row projeto__fim">
         {
           d.inscricao && (
-            <a class="btn btn--primary" href={d.inscricao}>
+            <a class="btn btn--accent" href={d.inscricao}>
               Fazer inscrição
               <Seta />
             </a>
           )
         }
         {
+          d.grupoWhatsapp && (
+            <a class="btn btn--accent" href={WHATSAPP_APOIO} rel="noopener">
+              Entrar no grupo de apoio no WhatsApp
+              <Seta />
+            </a>
+          )
+        }
+        {
           d.materiais && (
-            <a class="btn btn--accent" href={url('/materiais')}>
+            <a class="btn btn--primary" href={url('/materiais')}>
               Ver materiais de estudo
               <Seta />
             </a>
           )
         }
-        <a class="link-seta" href={url('/projetos')}>Todos os projetos <Seta /></a>
-      </aside>
-
-      <article class="prose">
-        <Content />
-      </article>
+        <a class="btn btn--secondary" href={url('/projetos')}>
+          Todas as atividades
+          <Seta />
+        </a>
+      </div>
     </div>
   </section>
 </Base>
@@ -91,60 +79,19 @@ const mesAno = { month: 'long', year: 'numeric' } as const;
     margin: var(--sp-4) 0 0;
   }
 
+  /* coluna de leitura centralizada, com os botões no fim do texto */
   .projeto {
-    display: grid;
-    grid-template-columns: var(--rail) minmax(0, 1fr);
-    gap: var(--sp-6) clamp(2rem, 5vw, 5rem);
-    align-items: start;
-  }
-
-  @media (max-width: 56rem) {
-    .projeto {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .ficha {
-    position: sticky;
-    top: 8.5rem;
-    display: grid;
-    gap: var(--sp-5);
-    padding-top: var(--sp-4);
-    border-top: 1px solid var(--ink);
-  }
-
-  @media (max-width: 56rem) {
-    .ficha {
-      position: static;
-    }
-  }
-
-  .ficha dl {
-    margin: 0;
-  }
-
-  .ficha dl div {
-    padding-block: var(--sp-3);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .ficha dl div:first-child {
-    padding-top: 0;
-  }
-
-  .ficha dt {
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    color: var(--ink-3);
-  }
-
-  .ficha dd {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: var(--fs-md);
+    max-width: calc(var(--measure) + 2 * var(--gutter));
   }
 
   .prose {
     font-size: var(--fs-md);
+    max-width: none;
+  }
+
+  .projeto__fim {
+    margin-top: var(--sp-6);
+    padding-top: var(--sp-5);
+    border-top: 1px solid var(--line);
   }
 </style>

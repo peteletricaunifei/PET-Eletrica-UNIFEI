@@ -77,7 +77,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .pal .sw{width:28px;padding:0;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--muted)}
 .pal button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
 .pal .sw[aria-pressed="true"]{border-color:var(--surface);box-shadow:0 0 0 3px var(--accent)}
-.status{font-size:13px;color:var(--muted);min-height:20px}
+/* duas linhas reservadas: a bancada não pula quando a dica muda de tamanho */
+.status{font-size:13px;color:var(--muted);line-height:1.5;min-height:3em}
 .alert{border-radius:8px;padding:9px 12px;font-size:14px;font-weight:500;border:1px solid var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
 .alert.warn{border-color:var(--warn);color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
 #alerts{display:flex;flex-direction:column;gap:6px}
@@ -164,6 +165,18 @@ tr.tot td{border-bottom:0;font-weight:600}
 .btn.mini{padding:6px 0;width:34px;flex:none;font-size:15px;line-height:1.2}
 .btn:disabled{opacity:.4;cursor:default}
 .grip{fill:transparent;cursor:grab;touch-action:none}
+/* contorno branco: mostra o que o clique (ou o arraste) vai pegar */
+#bench:is([data-tool="wire"],[data-tool="volt"],[data-tool="watt"],[data-tool="del"]) [data-jack]:hover,
+#bench [data-jack].alvo{stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 2px #000)}
+#bench:is([data-tool="clamp"],[data-tool="del"],[data-tool="wire"]:not(.pendente)) [data-wire]:hover,
+#bench [data-wire].alvo{filter:drop-shadow(0 0 3px #000)}
+#bench:is([data-tool="clamp"],[data-tool="del"],[data-tool="wire"]:not(.pendente)) [data-wire]:hover .wo,
+#bench [data-wire].alvo .wo{stroke:#fff;stroke-width:13;opacity:1}
+/* contorno vermelho: este clique tira o aparelho */
+#bench[data-tool="clamp"] .grip[data-grip^="a:"]:hover,
+#bench[data-tool="volt"] .grip[data-grip^="v:"]:hover,
+#bench[data-tool="watt"] .grip[data-grip$=":body"]:hover,
+#bench[data-tool="del"] .grip:hover{stroke:#d3302a;stroke-width:4;stroke-dasharray:6 4;cursor:pointer;filter:drop-shadow(0 0 2px #fff)}
 .chlist{display:flex;flex-direction:column;gap:5px;margin-top:8px}
 .chrow{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
 .chrow select{flex:1 1 auto;min-width:0;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
@@ -1194,17 +1207,24 @@ var Core = (function(){
     $('dyn').innerHTML=d;
 
     let w='', mk=top, gr=''; GR={};
+    let alvoCabo=null, alvoBorne=null;
+    if (ui.grip){ const [k,,q]=ui.grip.key.split(':'); if (k==='a') alvoCabo=nearWire(ui.grip.pt,28); else if (q!=='body') alvoBorne=nearJack(ui.grip.pt,26); }
+    else if (ui.dragEnd) alvoBorne=nearJack(ui.dragEnd.pt,24);
+    else if (down && down.mode==='new' && ui.ptr) alvoBorne=nearJack(ui.ptr,24);
+    bench.dataset.tool=ui.tool; bench.classList.toggle('pendente',!!ui.pending);
+    bench.querySelectorAll('[data-jack]').forEach(h=>h.classList.toggle('alvo',h.dataset.jack===alvoBorne));
+    const dica=(tool,texto)=>ui.tool===tool||ui.tool==='del'?`<title>${texto}</title>`:'';
     state.wires.forEach(x=>{
       const g=wireGeom(x);
       const presos=state.clamps.filter(m=>m.wire===x.id).map(m=>'A'+m.id), nome=`Cabo de ${nomeBorne(x.a)} até ${nomeBorne(x.b)}${presos.length?', com alicate '+presos.join(' e '):''}`;
-      w+=`<g data-wire="${x.id}" tabindex="0" role="button" aria-label="${esc(nome)}"><path class="wo" d="${g.d}"/><path class="wc" stroke="${x.color}" d="${g.d}"/><circle cx="${g.a.x}" cy="${g.a.y}" r="7" fill="${x.color}" stroke="#101214" stroke-width="1.5"/><circle cx="${g.b.x}" cy="${g.b.y}" r="7" fill="${x.color}" stroke="#101214" stroke-width="1.5"/><path class="wh" d="${g.d}"/></g>`;
+      w+=`<g data-wire="${x.id}"${x.id===alvoCabo?' class="alvo"':''} tabindex="0" role="button" aria-label="${esc(nome)}"><path class="wo" d="${g.d}"/><path class="wc" stroke="${x.color}" d="${g.d}"/><circle cx="${g.a.x}" cy="${g.a.y}" r="7" fill="${x.color}" stroke="#101214" stroke-width="1.5"/><circle cx="${g.b.x}" cy="${g.b.y}" r="7" fill="${x.color}" stroke="#101214" stroke-width="1.5"/><path class="wh" d="${g.d}"/></g>`;
       state.clamps.filter(m=>m.wire===x.id).forEach((m,n)=>{
         const dg=ui.grip&&ui.grip.key==='a:'+m.id?ui.grip.pt:null;
         /* na bancada CC, o alicate não para em cima dos visores das fontes */
         const TT=[0.5,0.38,0.62,0.3,0.7,0.45,0.78,0.22,0.85,0.15], ok=isDC()?TT.filter(t=>{ const y=g.at(t).y; return y<298; }):TT.slice(0,6), T2=ok.length?ok:TT;
-        const pt=dg||g.at(T2[n%T2.length]), a=g.ang+(m.flip?180:0), on=m.id===ui.selA&&ui.tool==='clamp';
+        const escolhida=m.t!=null&&(!isDC()||g.at(m.t).y<298), pt=dg||g.at(escolhida?m.t:T2[n%T2.length]), a=g.ang+(m.flip?180:0), on=m.id===ui.selA&&ui.tool==='clamp';
         mk+=`<circle cx="${pt.x}" cy="${pt.y}" r="15" fill="#fff" fill-opacity=".85" stroke="#f08a00" stroke-width="${on?8:5.5}"/><polygon points="-8,-6 9,0 -8,6" fill="#1b2430" transform="translate(${pt.x} ${pt.y}) rotate(${a})"/><text x="${pt.x}" y="${pt.y-22}" text-anchor="middle" style="font-size:14px;font-weight:700" fill="#1b2430" stroke="#fff" stroke-width="3" paint-order="stroke">A${m.id}</text>`;
-        gr+=`<circle class="grip" data-grip="a:${m.id}" cx="${pt.x}" cy="${pt.y}" r="18"/>`;
+        gr+=`<circle class="grip" data-grip="a:${m.id}" cx="${pt.x}" cy="${pt.y}" r="18">${dica('clamp','Tirar o alicate A'+m.id)}</circle>`;
       });
     });
     $('wires').innerHTML=w;
@@ -1218,7 +1238,7 @@ var Core = (function(){
     const probe=(key,label,c,j,dx,dy)=>{
       const p=tip(key,j); if (!p) return; const hx=p.x+dx, hy=p.y+dy;
       mk+=`<path d="M${p.x},${p.y}L${hx},${hy}" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="${p.x}" cy="${p.y}" r="6.5" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="${hx}" cy="${hy}" r="7.5" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${hx+(dx>0?11:-11)}" y="${hy+(dy<0?-7:15)}" text-anchor="${dx>0?'start':'end'}" ${lab} fill="${c}">${label}</text>`;
-      gr+=`<circle class="grip" data-grip="${key}" cx="${hx}" cy="${hy}" r="14"/>`; GR[key]={ox:-dx,oy:-dy};
+      gr+=`<circle class="grip" data-grip="${key}" cx="${hx}" cy="${hy}" r="14">${dica('volt','Tirar o medidor '+label.slice(0,-1))}</circle>`; GR[key]={ox:-dx,oy:-dy};
     };
     state.volts.forEach((m,n)=>{ const k=n%3, nm=(m.ohm?'Ω':'V')+m.id; probe(`v:${m.id}:red`,`${nm}+`,'#e3281f',m.red,22+k*10,-24-k*12); probe(`v:${m.id}:black`,`${nm}−`,'#15171a',m.black,-22-k*10,-24-k*12); });
     state.watts.forEach(q=>{
@@ -1238,7 +1258,7 @@ var Core = (function(){
       });
       const on=q.id===ui.selW&&ui.tool==='watt';
       mk+=`<rect x="${bx-25}" y="${by-15}" width="50" height="30" rx="7" fill="${col}" stroke="${on?'#fff':'#101214'}" stroke-width="${on?3:1.5}"/><text x="${bx}" y="${by+5.5}" text-anchor="middle" style="font-size:16px;font-weight:700" fill="#fff">W${q.id}</text>`;
-      gr+=`<rect class="grip" data-grip="${bk}" x="${bx-27}" y="${by-17}" width="54" height="34" rx="8"/>`; GR[bk]={ox:0,oy:0};
+      gr+=`<rect class="grip" data-grip="${bk}" x="${bx-27}" y="${by-17}" width="54" height="34" rx="8">${dica('watt','Tirar o wattímetro W'+q.id)}</rect>`; GR[bk]={ox:0,oy:0};
     });
     $('grips').innerHTML=gr;
     $('marks').innerHTML=mk;
@@ -1258,9 +1278,9 @@ var Core = (function(){
     const v=selV();
     const hints={
       wire: ui.pending ? 'Agora toque no segundo borne para concluir o cabo. Esc cancela.' : 'Cabo: toque em dois bornes para ligá-los. Arraste a ponta de um cabo para trocá-la de borne, ou o meio do cabo para tirá-lo do caminho. Toque num cabo pronto para pintá-lo com a cor escolhida.',
-      volt: `${v.ohm?'Ohmímetro':'Voltímetro'} V${v.id}: toque no borne onde vai a ponta ${ui.probe==='red'?'vermelha (+)':'preta (COM)'}.${v.ohm?' Meça com as fontes desligadas.':''}`,
-      clamp: `Alicate A${selA().id}: toque em um cabo para abraçá-lo. Toque de novo no mesmo cabo para retirar.`,
-      watt: `Wattímetro W${selW().id}, ${WH[ui.wstep]} Arraste o corpo do wattímetro para mudá-lo de lugar.`,
+      volt: `${v.ohm?'Ohmímetro':'Voltímetro'} V${v.id}: toque no borne onde vai a ponta ${ui.probe==='red'?'vermelha (+)':'preta (COM)'}. Toque de novo no borne para tirar a ponta, ou numa ponta na bancada para tirar o medidor.${v.ohm?' Meça com as fontes desligadas.':''}`,
+      clamp: `Alicate A${selA().id}: toque em um cabo para abraçá-lo. Para retirar, toque no próprio alicate ou de novo no cabo.`,
+      watt: `Wattímetro W${selW().id}, ${WH[ui.wstep]} Toque no corpo do wattímetro (W${selW().id}) para tirá-lo, ou arraste-o para mudá-lo de lugar.`,
       del: 'Remover: toque em um cabo para retirá-lo, ou na ponta de um medidor, em um alicate ou no corpo de um wattímetro para tirá-lo.'};
     if ($('status').textContent!==hints[ui.tool]) $('status').textContent=hints[ui.tool];
     document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===ui.tool?'true':'false'));
@@ -1507,15 +1527,26 @@ var Core = (function(){
     state.wires=state.wires.filter(w=>w.id!==id);
     state.clamps.forEach(m=>{ if (m.wire===id) m.wire=null; });
   }
-  function act(el){
+  /* posição do cabo (de 0 a 1) mais próxima do ponto, sem cobrir os bornes das pontas */
+  function posNoCabo(id,pt){
+    const w=state.wires.find(x=>x.id===id); if (!w || !pt) return null;
+    const g=wireGeom(w); let best=0.5, bd=Infinity;
+    for (let t=0.14;t<=0.86;t+=0.02){ const p=g.at(t), d=Math.hypot(p.x-pt.x,p.y-pt.y); if (d<bd){ bd=d; best=t; } }
+    return best;
+  }
+  function act(el,pt){
     const gp=el.closest('[data-grip]');
     if (gp){
       const [k,id,t]=gp.dataset.grip.split(':'), m=(k==='v'?state.volts:k==='a'?state.clamps:state.watts).find(x=>x.id===+id);
       if (!m) return;
       if (ui.tool==='del'){ if (k==='a') m.wire=null; else if (t==='body'){ WL.forEach(x=>{ m[x]=null; }); m.pos=null; } else m[t]=null; }
-      else if (k==='v'){ ui.selV=m.id; ui.tool='volt'; ui.probe=t; }
-      else if (k==='a'){ ui.selA=m.id; ui.tool='clamp'; }
-      else { ui.selW=m.id; ui.tool='watt'; ui.wstep=t==='body'?wfirst():WL.indexOf(t); }
+      else if (k==='v'){ ui.selV=m.id; if (ui.tool==='volt'){ m.red=null; m.black=null; ui.probe='red'; } else { ui.tool='volt'; ui.probe=t; } }
+      else if (k==='a'){ ui.selA=m.id; if (ui.tool==='clamp') m.wire=null; else ui.tool='clamp'; }
+      else {
+        ui.selW=m.id;
+        if (t==='body' && ui.tool==='watt'){ WL.forEach(x=>{ m[x]=null; }); m.pos=null; ui.wstep=0; }
+        else { ui.tool='watt'; ui.wstep=t==='body'?wfirst():WL.indexOf(t); }
+      }
       ui.pending=null; render(); return;
     }
     const t=el.closest('[data-jack],[data-sw],[data-breaker],[data-out],[data-wire],[data-vstep]');
@@ -1529,7 +1560,9 @@ var Core = (function(){
       if (ui.tool==='wire'){
         if (!ui.pending) ui.pending=j; else { addWire(ui.pending,j); ui.pending=null; ui.ptr=null; }
       } else if (ui.tool==='volt'){
-        selV()[ui.probe]=j; ui.probe=ui.probe==='red'?'black':'red';
+        const v=selV(), ja=v.red===j?'red':v.black===j?'black':null;
+        if (ja){ v[ja]=null; ui.probe=ja; }
+        else { v[ui.probe]=j; ui.probe=!v.red?'red':!v.black?'black':ui.probe==='red'?'black':'red'; }
       } else if (ui.tool==='watt'){
         selW()[WL[ui.wstep]]=j; ui.wstep=(ui.wstep+1)%4;
       } else if (ui.tool==='del'){
@@ -1540,11 +1573,11 @@ var Core = (function(){
       const id=+t.dataset.wire;
       if (ui.tool==='del') removeWire(id);
       else if (ui.tool==='wire' && !ui.pending){ const w=state.wires.find(x=>x.id===id); if (w) w.color=ui.color||autoColor(w.a,w.b,w.id); }
-      else if (ui.tool==='clamp'){ const m=selA(); if (m.wire===id) m.wire=null; else { m.wire=id; m.flip=false; } }
+      else if (ui.tool==='clamp'){ const m=selA(); if (m.wire===id) m.wire=null; else { m.wire=id; m.flip=false; m.t=posNoCabo(id,pt); } }
     }
     render();
   }
-  bench.addEventListener('click',e=>{ if (!ui.suppress) act(e.target); });
+  bench.addEventListener('click',e=>{ if (!ui.suppress) act(e.target,svgPt(e)); });
 
   let down=null;
   function svgPt(e){ const pt=bench.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const m=bench.getScreenCTM(); if (!m) return {x:0,y:0}; const q=pt.matrixTransform(m.inverse()); return {x:q.x,y:q.y}; }
@@ -1580,7 +1613,7 @@ var Core = (function(){
   function nearWire(pt,max){ let best=null, bd=max; state.wires.forEach(w=>{ const g=wireGeom(w); for (let t=0.04;t<1;t+=0.04){ const p=g.at(t), d=Math.hypot(p.x-pt.x,p.y-pt.y); if (d<bd){bd=d;best=w.id;} } }); return best; }
   function dropGrip(key,pt){
     const [k,id,t]=key.split(':');
-    if (k==='a'){ const m=state.clamps.find(x=>x.id===+id), w=nearWire(pt,28); if (m && w!=null) m.wire=w; return; }
+    if (k==='a'){ const m=state.clamps.find(x=>x.id===+id), w=nearWire(pt,28); if (m && w!=null){ m.wire=w; m.t=posNoCabo(w,pt); } return; }
     if (t==='body'){ const m=state.watts.find(x=>x.id===+id); if (m) m.pos={x:Math.max(34,Math.min(1166,pt.x)), y:Math.max(22,Math.min(566,pt.y))}; return; }
     const j=nearJack(pt,26), m=(k==='v'?state.volts:state.watts).find(x=>x.id===+id);
     if (j && m) m[t]=j;
