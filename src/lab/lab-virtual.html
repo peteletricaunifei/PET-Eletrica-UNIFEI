@@ -48,20 +48,25 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .ctl label{font-size:13px;color:var(--muted)}
 
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"bench side" "meters meters" "screens screens";gap:18px 16px;padding:16px 20px 28px;max-width:1640px;margin:0 auto}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"bench side" "meters side" "screens screens";gap:18px 16px;padding:16px 20px 28px;max-width:1640px;margin:0 auto}
 
 .benchcol{grid-area:bench;display:flex;flex-direction:column;gap:10px;min-width:0}
-.side{grid-area:side;position:relative;min-width:0;min-height:460px}
-.side>.card{position:absolute;inset:0;overflow-y:auto}   /* o roteiro ocupa a altura da bancada e rola por dentro */
+.side{grid-area:side;align-self:start;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow-y:auto;min-width:0}   /* o roteiro acompanha a rolagem */
+.prog-topo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0;font-size:13.5px;color:var(--muted)}
+#abrir{display:none}
 .band{display:flex;flex-direction:column;gap:10px;min-width:0}
 .band.m{grid-area:meters}
 .band.s{grid-area:screens}
 .band>h2{font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);padding-left:2px}
 .meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
-@media (max-width:1080px){
-  .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"bench" "side" "meters" "screens"}
-  .side{min-height:0}
-  .side>.card{position:static}
+@media (max-width:1270px){
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "bench" "meters" "screens"}
+  .side{position:static;max-height:none;overflow:visible}
+  .side.fechado #pbody>:not(.tit):not(.prog-topo):not(.donebox){display:none}
+  .side .rot{display:none}
+  .side .pnav{margin-top:0}
+  #abrir{display:inline-block}
+  #tguide{display:none}
 }
 @media (max-width:900px){.meters{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
@@ -84,10 +89,11 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .status{font-size:13px;color:var(--muted);line-height:1.5;min-height:4.5em}
 /* em tela estreita a dica tem muitas linhas: ela e os alertas vão para baixo da bancada */
 @media (max-width:900px){
-  #alerts,.status{order:1}
-  .benchwrap~*{order:2}
-  .status{min-height:0}
+  .benchwrap~*{order:3}
+  .benchwrap~.fixo{order:1}
+  .status{order:2;min-height:0}
 }
+html{scroll-padding-bottom:64px}
 .alert{border-radius:8px;padding:9px 12px;font-size:14px;font-weight:500;border:1px solid var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
 .alert.warn{border-color:var(--warn);color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
 #alerts{display:flex;flex-direction:column;gap:6px}
@@ -129,10 +135,9 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .rub{fill:none;stroke:#101214;stroke-width:3;stroke-dasharray:7 6}
 
 .screens{display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,1fr);gap:12px}
-.screens>.analisador{grid-column:1/-1}
 #phasor{max-width:400px;margin-inline:auto}   /* diagrama fasorial quadrado */
 .screens #scope{aspect-ratio:3/1}   /* osciloscópio retangular */
-@media (max-width:900px){.screens{grid-template-columns:minmax(0,1fr)}.screens #scope{aspect-ratio:16/9}}
+@media (max-width:900px){.screens .cosc{order:-1}.screens{grid-template-columns:minmax(0,1fr)}.screens #scope{aspect-ratio:16/9}}
 .tblwrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -142,8 +147,6 @@ td{font-family:var(--mono);font-variant-numeric:tabular-nums}
 td:first-child{font-family:var(--body);font-weight:600}
 tr.tot td{border-bottom:0;font-weight:600}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1px solid #0006;vertical-align:-1px}
-.kpis{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:13.5px}
-.kpis b{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
 .scr{background:#0c1512;border-radius:8px;display:block;width:100%;height:auto;margin-top:8px}
 .scr text{font-family:var(--mono);font-size:11px}
 .cap{font-size:13.5px;color:var(--muted);margin:8px 0 0}
@@ -167,6 +170,7 @@ tr.tot td{border-bottom:0;font-weight:600}
 .meter .lcd{background:#c5cfbb;color:#141a12;border-radius:6px;padding:8px 12px;font-family:var(--mono);font-weight:600;font-size:30px;text-align:right;font-variant-numeric:tabular-nums;border:1px solid #8f9a86}
 .meter .lcd small{font-size:16px;font-weight:500;margin-left:6px}
 .meter .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meter .row>.btn{white-space:nowrap}
 .meter p{margin:0;font-size:13.5px;color:var(--muted)}
 .mlist{display:flex;flex-direction:column;gap:6px}
 .mrow{display:flex;align-items:center;gap:6px}
@@ -187,7 +191,7 @@ tr.tot td{border-bottom:0;font-weight:600}
 /* contorno vermelho: este clique tira o aparelho */
 #bench[data-tool="clamp"] .grip[data-grip^="a:"]:hover,
 #bench[data-tool="volt"] .grip[data-grip^="v:"]:hover,
-#bench[data-tool="watt"] .grip[data-grip$=":body"]:hover,
+#bench[data-tool="watt"] .grip[data-grip^="w:"]:hover,
 #bench[data-tool="del"] .grip:hover{stroke:#d3302a;stroke-width:4;stroke-dasharray:6 4;cursor:pointer;filter:drop-shadow(0 0 2px #fff)}
 .chlist{display:flex;flex-direction:column;gap:5px;margin-top:8px}
 .chrow{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted)}
@@ -232,8 +236,20 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cfgact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
 .cfgact select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
 .cfgnote{border-left:4px solid var(--warn);padding:6px 10px;background:color-mix(in srgb,var(--warn) 9%,var(--surface));border-radius:0 8px 8px 0;font-size:13px}
-.layout.noguide{grid-template-columns:minmax(0,1fr);grid-template-areas:"bench" "meters" "screens"}
-.layout.noguide .side{display:none}
+@media (min-width:1271px){
+  .layout.noguide{grid-template-columns:minmax(0,1fr);grid-template-areas:"bench" "meters" "screens"}
+  .layout.noguide .side{display:none}
+}
+.fixo{position:sticky;bottom:0;z-index:4;display:flex;flex-direction:column;gap:6px;padding:6px 0;background:var(--bg)}
+.leituras{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+#lidos{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0}
+#lidos li{background:#c5cfbb;color:#141a12;border-radius:6px;padding:3px 9px;font-family:var(--mono);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#lidos li span{font-size:12px}
+.cores>summary,.como>summary{cursor:pointer;width:max-content;max-width:100%;font-size:13px;font-weight:500;color:var(--muted);padding:4px 0}
+.cores>summary:focus-visible,.como>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.amostra{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:conic-gradient(#d3302a 0 33%,#1b1d21 0 66%,#1c9950 0)}
+.cores .pal{margin-top:6px}
+.como p{margin-top:6px}
 .chsel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;font-size:13.5px;color:var(--muted)}
 .chsel label{display:inline-flex;align-items:center;gap:5px}
 .chsel input{accent-color:var(--accent);margin:0}
@@ -249,6 +265,7 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hit,.wh,.grip{touch-action:auto}
   .wh{stroke-width:30}
   .btn,.tool,.seg button,.mname,.pnav button{min-height:44px}
+  .cores>summary,.como>summary{min-height:44px;padding:13px 0}
   label[for="showph"]{display:inline-flex;align-items:center;gap:8px;min-height:44px}
   .btn.mini{width:44px}
   .pnav button{min-width:44px}
@@ -258,20 +275,37 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .benchwrap.ativa{outline:3px solid var(--accent);outline-offset:2px}
 @media (max-width:600px){#bench{min-width:1100px}}
+@media (max-width:600px){
+  /* no celular, o topo e as práticas ocupam o mínimo para a bancada aparecer logo */
+  .top{padding:10px 14px;gap:8px}
+  .top .grow{flex-basis:100%}
+  .top h1{font-size:20px}
+  #sub{display:none}
+  .layout{padding-top:10px;gap:12px 16px}
+  .side>.card{padding:10px}
+  .side .pnav{flex-wrap:nowrap;overflow-x:auto;margin:0 0 8px;padding:3px}
+  .side .pnav button{flex:none}
+  .side h3.tit{font-size:16px}
+  .prog-topo{justify-content:space-between;margin:4px 0 0}
+  #vercheck{display:none}
+  #lidos{flex-wrap:nowrap;overflow-x:auto}
+  #lidos li{font-size:13.5px}
+  .leituras .btn{flex:none;padding-inline:10px}
+}
+@media (max-width:460px){.seg button{padding:7px 8px;font-size:12.5px}}
 </style>
 </head>
 <body data-mode="ac1">
 <header class="top">
   <div class="grow">
     <h1>Bancada Virtual de Circuitos</h1>
-    <p class="intro">Simulador das práticas de Circuitos I (Fonte CC) e Circuitos II (CA): monte as ligações, meça e confira. Funciona melhor no computador.</p>
     <p id="sub">Módulos de carga resistiva, indutiva e capacitiva · varivolt trifásico de 0 a 220 V por fase, 60 Hz</p>
   </div>
   <div class="ctl">
     <div class="seg" role="group" aria-label="Tipo de bancada">
-      <button type="button" id="modeac1" aria-pressed="true">CA monofásica</button>
-      <button type="button" id="modeac3" aria-pressed="false">CA trifásica</button>
-      <button type="button" id="modedc" aria-pressed="false">Fonte CC</button>
+      <button type="button" id="modedc" aria-pressed="false">Circuitos I (CC)</button>
+      <button type="button" id="modeac1" aria-pressed="true">Circuitos II (CA)</button>
+      <button type="button" id="modeac3" aria-pressed="false">Trifásica (extra)</button>
     </div>
     <button type="button" class="btn" id="tguide" aria-pressed="true">Ocultar guia</button>
     <button type="button" class="btn" id="clear">Limpar montagem</button>
@@ -280,7 +314,15 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 <noscript><p class="alert warn" style="margin:16px 20px">O Lab Virtual precisa de JavaScript para funcionar.</p></noscript>
 <main class="layout">
-  <section class="benchcol" aria-label="Bancada">
+  <aside class="side fechado" id="praticas" tabindex="-1" aria-label="Práticas">
+    <div class="card">
+      <h2 class="rot">Práticas</h2>
+      <div class="pnav" id="pnav" role="group" aria-label="Escolher prática"></div>
+      <div id="pbody"></div>
+    </div>
+  </aside>
+
+  <section class="benchcol" id="bancada" tabindex="-1" aria-label="Bancada">
     <div class="toolbar" role="group" aria-label="Ferramentas">
       <button type="button" class="tool" data-tool="wire" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5c0 9 14 1 14 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="3" cy="5" r="2.2" fill="currentColor"/><circle cx="17" cy="15" r="2.2" fill="currentColor"/></svg>Cabo</button>
       <button type="button" class="tool" data-tool="volt" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 7l3.5 7 3.5-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltímetro / Ohmímetro</button>
@@ -289,10 +331,11 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
       <button type="button" class="tool" data-tool="del" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Remover</button>
       <button type="button" class="tool" id="undo" aria-disabled="true" aria-keyshortcuts="Control+Z" title="Desfazer o último passo (Ctrl+Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4L3.5 8.500 8 13M4 8.500h7.500a5 5 0 0 1 0 10H9" transform="translate(0 -1.500)" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>Desfazer</button>
     </div>
-    <div class="pal" id="pal" role="group" aria-label="Cor do cabo"></div>
-    <div id="alerts" aria-live="assertive"></div>
+    <details class="cores" id="cores"><summary>Cor do cabo: <span class="amostra" id="amostra" aria-hidden="true"></span><span id="cornome">automática</span></summary>
+      <div class="pal" id="pal" role="group" aria-label="Cor do cabo"></div>
+    </details>
     <div class="status" id="status" role="status"></div>
-    <div class="pular"><a href="#medidores">Pular a bancada e ir aos medidores</a><a class="aconly" href="#analise">Ir à análise do circuito</a></div>
+    <div class="pular"><a href="#medidores">Pular a bancada e ir aos medidores</a><a class="aconly" href="#analise">Ir à análise do circuito</a><a href="#praticas">Voltar às práticas</a></div>
     <p class="toque" id="toque" role="status"></p>
     <div class="benchwrap">
       <svg id="bench" viewBox="0 0 1200 588" role="group" aria-label="Bancada com os módulos de carga e o painel de alimentação">
@@ -304,6 +347,13 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
         <g id="grips"></g>
         <g id="foco" class="nopick"></g>
       </svg>
+    </div>
+    <div class="fixo">
+      <div id="alerts" aria-live="assertive"></div>
+      <div class="leituras">
+        <ul id="lidos" aria-label="Leituras dos medidores"></ul>
+        <button type="button" class="btn" id="logfast">Registrar leitura</button>
+      </div>
     </div>
     <details class="cfg">
       <summary>Configurar caixa resistiva</summary>
@@ -318,13 +368,6 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
 
   </section>
 
-  <aside class="side">
-    <div class="card">
-      <h2 class="rot">Práticas</h2>
-      <div class="pnav" id="pnav" role="group" aria-label="Escolher prática"></div>
-      <div id="pbody"></div>
-    </div>
-  </aside>
 
   <section class="band m" id="medidores" tabindex="-1" aria-labelledby="hmed">
     <h2 id="hmed">Medidores</h2>
@@ -332,6 +375,7 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
     <div class="card meter">
       <div class="row"><h3>Voltímetros / Ohmímetros</h3><button type="button" class="btn" id="addv" aria-label="+ Medidor (voltímetro ou ohmímetro)">+ Medidor</button></div>
       <div id="vlist" class="mlist"></div>
+      <details class="como"><summary>Como ligar</summary>
       <svg class="howto" viewBox="0 0 320 118" role="img" aria-label="Esquema de ligação do voltímetro: as duas pontas ficam em paralelo com a carga, a vermelha no lado positivo e a preta (COM) no outro">
         <g fill="none" stroke="currentColor" stroke-width="1.6">
           <path d="M34,30H262M34,100H262"/>
@@ -347,10 +391,12 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
         <text x="120" y="69" text-anchor="middle">em paralelo</text>
       </svg>
       <p>Duas pontas, sempre em paralelo com o que se quer medir: a vermelha no ponto de referência positiva e a preta (COM) no outro. Com as pontas trocadas, em CC a leitura fica negativa. Toque no nome (V1, V2…) para escolher qual posicionar; o botão Ω troca para ohmímetro, que mede com as fontes desligadas.</p>
+      </details>
     </div>
     <div class="card meter">
       <div class="row"><h3>Alicates amperímetros</h3><button type="button" class="btn" id="adda">+ Alicate</button></div>
       <div id="alist" class="mlist"></div>
+      <details class="como"><summary>Como ligar</summary>
       <svg class="howto" viewBox="0 0 320 118" role="img" aria-label="Esquema do alicate amperímetro: a garra abraça um único cabo, sem abrir o circuito; a seta indica o sentido tomado como positivo">
         <g fill="none" stroke="currentColor" stroke-width="1.6">
           <path d="M34,30H262M34,100H262"/>
@@ -366,10 +412,12 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
         <text x="180" y="18" text-anchor="middle">sentido +</text><text x="166" y="78">um único cabo,</text><text x="166" y="92">circuito fechado</text>
       </svg>
       <p>Cada alicate abraça um único cabo, sem abrir o circuito. A seta mostra o sentido tomado como positivo; o botão ⇄ inverte. Para medir a corrente de um ramo, o cabo precisa levar só a corrente daquele ramo.</p>
+      </details>
     </div>
     <div class="card meter aconly">
       <div class="row"><h3>Wattímetros</h3><button type="button" class="btn" id="addw">+ Wattímetro</button></div>
       <div id="wlist" class="mlist"></div>
+      <details class="como"><summary>Como ligar</summary>
       <svg class="howto" viewBox="0 0 320 118" role="img" aria-label="Esquema de ligação do wattímetro: os cabos ±I e I ficam em série entre a fonte e a carga; os cabos ±V e V ficam em paralelo com a carga">
         <g fill="none" stroke="currentColor" stroke-width="1.6">
           <path d="M34,30H112M196,30H262M34,100H262"/>
@@ -385,6 +433,7 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
         <text x="279" y="69" text-anchor="middle" transform="rotate(-90 279 65)">carga</text>
       </svg>
       <p>O wattímetro tem quatro cabos. <b>1 e 2, corrente:</b> em série, no lugar do cabo que alimenta a carga (±I do lado da fonte, I do lado da carga). <b>3 e 4, tensão:</b> em paralelo, ±V no mesmo ponto de ±I e V no retorno (neutro ou outra fase). O botão ⇄ troca os cabos de corrente entre si; com eles invertidos a leitura fica negativa.</p>
+      </details>
     </div>
     <div class="card logcard">
       <div class="row"><h3>Registro de leituras</h3><div class="logbtns"><button type="button" class="btn" id="logadd">Registrar leitura</button><button type="button" class="btn" id="logcopy">Copiar tabela</button><button type="button" class="btn" id="logclear">Limpar</button></div></div>
@@ -402,7 +451,7 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
         <svg class="scr" id="phasor" viewBox="0 0 260 260" role="img" aria-label="Diagrama fasorial das tensões e correntes"></svg>
         <p class="cap" id="phcap"></p>
       </div>
-      <div class="card">
+      <div class="card cosc">
         <h3>Osciloscópio</h3>
         <svg class="scr" id="scope" viewBox="0 0 320 180" role="img" aria-label="Formas de onda dos canais escolhidos"></svg>
         <div class="chsel">
@@ -411,16 +460,6 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
         </div>
         <div id="chlist" class="chlist"></div>
         <div class="cap" id="scopecap"></div>
-      </div>
-      <div class="card analisador">
-        <h3>Analisador nas fontes</h3>
-        <div class="tblwrap">
-        <table>
-          <thead id="anhead"></thead>
-          <tbody id="antab"></tbody>
-        </table>
-        </div>
-        <div class="kpis" id="kpis"></div>
       </div>
     </div>
   </section>
@@ -790,7 +829,7 @@ var Core = (function(){
         return s; };
       L.push({id:'d1', nav:'1', title:'Lab 01 · Lei de Ohm',
         html:`<p>O roteiro usa resistores de protoboard; aqui eles são formados com a caixa de 150 Ω:</p>
-<ol><li><b>Tabela 2:</b> com as fontes desligadas, meça R1, R2 e R3 com o ohmímetro.</li><li><b>Tabela 3:</b> ligue um resistor de cada vez a E1 e meça a corrente em 1, 3, 10, 15 e 20 V, com o voltímetro conferindo a tensão sobre ele.</li></ol><p>${RS.map(x=>x[1]).join('; ')}.</p>`,
+<ol><li><b>Tabela 2:</b> com as fontes desligadas e as chaves dos estágios ligadas, meça R1, R2 e R3 com o ohmímetro.</li><li><b>Tabela 3:</b> ligue um resistor de cada vez a E1 e meça a corrente em 1, 3, 10, 15 e 20 V, com o voltímetro conferindo a tensão sobre ele.</li></ol><p>${RS.map(x=>x[1]).join('; ')}.</p>`,
         checks:[
           {text:'Tabela 2 · R1, R2 e R3 medidos com o ohmímetro', progress:mem=>`${(mem.o||new Set()).size} de 3`, hint:'150, 300 e 75 Ω', ok:(r,st,m,mem)=>seen(mem,'o',true,[150,300,75],m.O,0.01)===3},
           ...RS.map(([R,t])=>({text:`Tabela 3 · ${t.split(' (')[0]} em 1, 3, 10, 15 e 20 V`, progress:mem=>`${(mem['r'+R]||new Set()).size} de 5`, hint:VS.map(v=>mA(v/R)).join(' · '), ok:(r,st,m,mem)=>rec(r,st,m,mem,R).size===5}))],
@@ -801,7 +840,7 @@ var Core = (function(){
       const vb=[75,150,300], Rsb=525, Ib=E/Rsb, Rpd=1/(1/75+1/150+1/300);
       L.push({id:'d2', nav:'2', title:'Lab 02 · Divisores de tensão e de corrente',
         html:`<p>Use E = 12 V. Valores iguais: três estágios de 150 Ω. Valores diferentes: 75 Ω (R1 ∥ R2 da caixa), 150 Ω (R3) e 300 Ω (R4 + R5).</p>
-<ol><li><b>a) Divisor de tensão, iguais:</b> três resistores em série. Meça Req com o ohmímetro (fonte desligada) e depois as tensões com E1 ligada.</li><li><b>b) Divisor de tensão, diferentes:</b> o mesmo com 75, 150 e 300 Ω em série.</li><li><b>c) Divisor de corrente, iguais:</b> três resistores em paralelo. Leve um único cabo do + de E1 até o ponto de união dos resistores: o alicate nesse cabo mede I. Meça também Req e a corrente de cada ramo.</li><li><b>d) Divisor de corrente, diferentes:</b> 75, 150 e 300 Ω em paralelo, também com um único cabo da fonte até a união. No ramo de 75 Ω, meça a corrente em um cabo que alimente os dois estágios juntos.</li></ol>`,
+<ol><li><b>a) Divisor de tensão, iguais:</b> três resistores em série. Meça Req com o ohmímetro (fonte desligada, chaves dos estágios ligadas) e depois as tensões com E1 ligada.</li><li><b>b) Divisor de tensão, diferentes:</b> o mesmo com 75, 150 e 300 Ω em série.</li><li><b>c) Divisor de corrente, iguais:</b> três resistores em paralelo. Leve um único cabo do + de E1 até o ponto de união dos resistores: o alicate nesse cabo mede I. Meça também Req e a corrente de cada ramo.</li><li><b>d) Divisor de corrente, diferentes:</b> 75, 150 e 300 Ω em paralelo, também com um único cabo da fonte até a união. No ramo de 75 Ω, meça a corrente em um cabo que alimente os dois estágios juntos.</li></ol>`,
         checks:[
           {text:'a) Req de três resistores iguais em série', hint:OH(450), ok:(r,st,m)=>has(m.O,450,0.01)},
           {text:'a) VR1, VR2 e VR3', hint:VV(4), ok:(r,st,m)=>sE(r)&&near(I(r),E/450,0.02)&&has(m.V,4,0.02)},
@@ -1054,7 +1093,7 @@ var Core = (function(){
     let s='', h=''; const bw=(w-(steps.length-1)*4)/steps.length;
     steps.forEach(([d,t],i)=>{ const bx=x+i*(bw+4);
       s+=`<rect x="${bx}" y="${y}" width="${bw}" height="26" rx="5" fill="#454b55" stroke="#0f1114"/><text x="${bx+bw/2}" y="${y+17.5}" text-anchor="middle" style="font-size:${bw<40?12.5:13}px;font-weight:700" fill="#fff">${t}</text>`;
-      h+=`<rect class="hit" data-vstep="${key}:${d}" x="${bx}" y="${y}" width="${bw}" height="26" rx="5" tabindex="0" role="button" aria-label="${d>0?'Aumentar':'Diminuir'} ${t.replace(/[+−-]/,'')}"/>`; });
+      h+=`<rect class="hit" data-vstep="${key}:${d}" x="${bx}" y="${y-6}" width="${bw}" height="38" rx="5" tabindex="0" role="button" aria-label="${d>0?'Aumentar':'Diminuir'} ${t.replace(/[+−-]/,'')}"/>`; });
     return [s,h];
   }
 
@@ -1081,6 +1120,7 @@ var Core = (function(){
       if (p==='G') s+=`<path d="M${x},${y-34}v7M${x-9},${y-27}h18M${x-6},${y-23.5}h12M${x-3},${y-20}h6" stroke="#cdd3da" stroke-width="1.8" fill="none"/>`;
       else s+=`<text x="${x}" y="${y-21}" text-anchor="middle" style="font-size:22px;font-weight:700" fill="#cdd3da">${p==='A'?'+':'−'}</text>`;
     });
+    [1,-1].forEach((d,i)=>{ const [a,b]=stepBtns('c'+k,x0+488,y0+134+i*40,66,[[d,d>0?'+1 V':'−1 V']]); s+=a; h+=b; });
     s+=tx(462,251,'POWER',13,700,'end');
     h+=`<rect class="hit" data-out="${k}" x="${x0+396}" y="${y0+226}" width="152" height="42" rx="6" tabindex="0" role="switch" aria-label="Power da fonte E${k}"/>`;
     return [s,h];
@@ -1187,7 +1227,7 @@ var Core = (function(){
         s+=`<text x="${x0+334}" y="${y0+36}" text-anchor="middle" style="font-size:13px;font-weight:700;letter-spacing:.08em" fill="#cdd3da">TENSÃO</text>`;
       });
     }
-    Object.keys(J).forEach(id=>{ h+=`<circle class="hit" data-jack="${id}" cx="${J[id].x}" cy="${J[id].y}" r="17" tabindex="0" role="button" aria-label="${esc(J[id].label)}"/>`; });
+    Object.keys(J).forEach(id=>{ h+=`<circle class="hit" data-jack="${id}" cx="${J[id].x}" cy="${J[id].y}" r="${matchMedia('(pointer:coarse)').matches?22:17}" tabindex="0" role="button" aria-label="${esc(J[id].label)}"/>`; });
     $('static').innerHTML=s; $('hits').innerHTML=h+kh;
     ordenarFoco();
   }
@@ -1304,7 +1344,7 @@ var Core = (function(){
 
     let w='', mk=top, gr=''; GR={};
     let alvoCabo=null, alvoBorne=null;
-    if (ui.grip){ const [k,,q]=ui.grip.key.split(':'); if (k==='a') alvoCabo=nearWire(ui.grip.pt,28); else if (q!=='body') alvoBorne=nearJack(ui.grip.pt,26); }
+    if (ui.grip){ const [k,,q]=ui.grip.key.split(':'); if (k==='a') alvoCabo=nearWire(ui.grip.pt,28); else if (q!=='body') alvoBorne=nearJack(ui.grip.q,26)||nearJack(ui.grip.pt,26); }
     else if (ui.dragEnd) alvoBorne=nearJack(ui.dragEnd.pt,24);
     else if (down && down.mode==='new' && ui.ptr) alvoBorne=nearJack(ui.ptr,24);
     bench.dataset.tool=ui.tool; bench.classList.toggle('pendente',!!ui.pending);
@@ -1332,9 +1372,9 @@ var Core = (function(){
     const tip=(key,j)=>(ui.grip&&ui.grip.key===key)?ui.grip.pt:(j?J[j]:null);
     const lab='style="font-size:13px;font-weight:700" stroke="#fff" stroke-width="3" paint-order="stroke"';
     const probe=(key,label,c,j,dx,dy)=>{
-      const p=tip(key,j); if (!p) return; const hx=p.x+dx, hy=p.y+dy;
-      mk+=`<path d="M${p.x},${p.y}L${hx},${hy}" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="${p.x}" cy="${p.y}" r="6.5" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="${hx}" cy="${hy}" r="7.5" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${hx+(dx>0?11:-11)}" y="${hy+(dy<0?-7:15)}" text-anchor="${dx>0?'start':'end'}" ${lab} fill="${c}">${label}</text>`;
-      gr+=`<circle class="grip" data-grip="${key}" cx="${hx}" cy="${hy}" r="14">${dica('volt','Tirar o medidor '+label.slice(0,-1))}</circle>`; GR[key]={ox:-dx,oy:-dy};
+      const p=tip(key,j); if (!p) return; const hx=Math.max(16,Math.min(1184,p.x+dx)), hy=p.y+dy, dir=hx<52?true:hx>1148?false:dx>0;
+      mk+=`<path d="M${p.x},${p.y}L${hx},${hy}" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="${p.x}" cy="${p.y}" r="6.5" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="${hx}" cy="${hy}" r="7.5" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${hx+(dir?11:-11)}" y="${hy+(dy<0?-7:15)}" text-anchor="${dir?'start':'end'}" ${lab} fill="${c}">${label}</text>`;
+      gr+=`<circle class="grip" data-grip="${key}" cx="${hx}" cy="${hy}" r="14">${dica('volt','Tirar a ponta '+label)}</circle>`; GR[key]={ox:p.x-hx,oy:p.y-hy};
     };
     state.volts.forEach((m,n)=>{ const k=n%3, nm=(m.ohm?'Ω':'V')+m.id; probe(`v:${m.id}:red`,`${nm}+`,'#e3281f',m.red,22+k*10,-24-k*12); probe(`v:${m.id}:black`,`${nm}−`,'#15171a',m.black,-22-k*10,-24-k*12); });
     state.watts.forEach(q=>{
@@ -1350,7 +1390,7 @@ var Core = (function(){
         mk+=`<path d="M${p.x},${p.y}L${bx},${by}" stroke="#101214" stroke-width="${cur?8:4.5}" stroke-linecap="round" opacity=".85"/><path d="M${p.x},${p.y}L${bx},${by}" stroke="${col}" stroke-width="${cur?5:2.2}" stroke-linecap="round"/>`;
         mk+=`<circle cx="${p.x}" cy="${p.y}" r="${cur?7:5.5}" fill="${cur?col:'#fff'}" stroke="${cur?'#101214':col}" stroke-width="${cur?1.5:2.5}"/>`;
         mk+=`<circle cx="${hx}" cy="${hy}" r="10.5" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="${hx}" y="${hy+3.6}" text-anchor="middle" style="font-size:11.5px;font-weight:700" fill="#1b2430">${WLAB[t]}</text>`;
-        gr+=`<circle class="grip" data-grip="${key}" cx="${hx}" cy="${hy}" r="14">${dica('watt','Tirar o wattímetro W'+q.id)}</circle>`; GR[key]={ox:p.x-hx,oy:p.y-hy};
+        gr+=`<circle class="grip" data-grip="${key}" cx="${hx}" cy="${hy}" r="14">${dica('watt','Tirar este cabo do W'+q.id)}</circle>`; GR[key]={ox:p.x-hx,oy:p.y-hy};
       });
       const on=q.id===ui.selW&&ui.tool==='watt';
       mk+=`<rect x="${bx-25}" y="${by-15}" width="50" height="30" rx="7" fill="${col}" stroke="${on?'#fff':'#101214'}" stroke-width="${on?3:1.5}"/><text x="${bx}" y="${by+5.5}" text-anchor="middle" style="font-size:16px;font-weight:700" fill="#fff">W${q.id}</text>`;
@@ -1369,42 +1409,29 @@ var Core = (function(){
     if (r.over.length) al+=`<div class="alert warn">Sobretensão em ${r.over.map(id=>SW[id]?SW[id].name:id).join(', ')}: mais de 250 V em estágio de 220 V. No laboratório isso danifica o módulo.</div>`;
     const live=state.volts.filter(m=>r.volts[m.id]&&r.volts[m.id].live);
     if (live.length) al+=`<div class="alert warn">${live.map(m=>'V'+m.id).join(', ')} em função ohmímetro com o circuito energizado. Desligue as fontes antes de medir resistência.</div>`;
+    const abertos=state.volts.filter(m=>{ const q=r.volts[m.id]; return m.ohm&&q&&vread(q)[0]==='OL'; });
+    if (abertos.length) al+=`<div class="alert warn">${abertos.map(m=>'Ω'+m.id).join(', ')} mostra OL: o circuito está aberto entre as pontas. Confira se a chave do estágio está ligada.</div>`;
     if ($('alerts').dataset.h!==al){ $('alerts').innerHTML=al; $('alerts').dataset.h=al; }
     const WH=['cabo 1 de 4, entrada de corrente (±I): toque no borne de onde a corrente vem, do lado da fonte.','cabo 2 de 4, saída de corrente (I): toque no borne da carga. A corrente passa por dentro do wattímetro, que fica em série, no lugar de um cabo.','cabo 3 de 4, tensão (±V): toque no mesmo ponto da entrada de corrente.','cabo 4 de 4, tensão (V): toque no retorno da carga, o neutro ou a outra fase.'];
     const v=selV(), qw=selW(), lido=r.w[qw.id]&&r.w[qw.id].p;
     const hints={
       wire: ui.pending ? 'Agora toque no segundo borne para concluir o cabo. Esc cancela.' : 'Cabo: toque em dois bornes, ou arraste de um até o outro. Para trocar uma ponta de borne, arraste o cabo perto dela; pelo meio, você só o afasta. Toque num cabo pronto para pintá-lo com a cor escolhida.',
-      volt: `${v.ohm?'Ohmímetro':'Voltímetro'} V${v.id}: toque no borne onde vai a ponta ${pontaDaVez(v)==='red'?'vermelha (+)':'preta (COM)'}. Toque de novo no borne para tirar a ponta, ou numa ponta na bancada para tirar o medidor.${v.ohm?' Meça com as fontes desligadas.':''}`,
+      volt: `${v.ohm?'Ohmímetro':'Voltímetro'} V${v.id}: toque no borne onde vai a ponta ${pontaDaVez(v)==='red'?'vermelha (+)':'preta (COM)'}. Para tirar uma ponta, toque nela ou no borne onde está.${v.ohm?' Meça com as fontes desligadas.':''}`,
       clamp: `Alicate A${selA().id}: toque no ponto do cabo onde quer o alicate; toque em outro ponto para movê-lo. Para retirar, toque no próprio alicate.`,
-      watt: WL.every(t=>qw[t]) ? `W${qw.id} ligado${lido!=null?': '+fmt(lido,2)+' W':''}. Os quatro cabos estão no lugar. Para tirar um, toque no borne dele; para tirar o wattímetro, toque num cabo dele na bancada.`
-        : `Wattímetro W${qw.id}, ${WH[passoDaVez()]} Toque de novo no borne para tirar o cabo, ou num cabo dele na bancada para tirar o wattímetro.`,
+      watt: WL.every(t=>qw[t]) ? `W${qw.id} ligado${lido!=null?': '+fmt(lido,2)+' W':''}. Os quatro cabos estão no lugar. Para tirar um, toque nele; para tirar o wattímetro, toque no corpo dele.`
+        : `Wattímetro W${qw.id}, ${WH[passoDaVez()]} Para tirar um cabo, toque nele; para tirar o wattímetro, toque no corpo dele.`,
       del: 'Remover: toque em um cabo para retirá-lo, ou num borne para tirar o que está ligado nele. Numa ponta de medidor, num alicate ou no corpo de um wattímetro, ele sai.'};
     if ($('status').textContent!==hints[ui.tool]) $('status').textContent=hints[ui.tool];
     document.querySelectorAll('.tool[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===ui.tool?'true':'false'));
     document.querySelectorAll('#pal button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.col||null)===ui.color?'true':'false'));
+    const cor=PAL.find(c=>c[0]===ui.color);
+    $('amostra').style.background=cor?cor[0]:''; $('cornome').textContent=cor?cor[1].toLowerCase():'automática';
     renderMeters(r);
     nomearBornes();
-    renderAnalyzer(r);
     const ctx=scopeCtx(r);
     if (!isDC()){ renderPhasor(r,ctx); renderScope(r,ctx); }
     renderPractice(r,ctx);
     renderLog();
-  }
-
-  function renderAnalyzer(r){
-    let t='', head='';
-    if (is3()){
-      head='<tr><th>Fase</th><th>V (V)</th><th>I (A)</th><th>ângulo</th><th>P (W)</th><th>Q (VAr)</th></tr>';
-      PH.forEach(p=>{ const x=r.phase[p];
-        t+=`<tr><td><span class="dot" style="background:${PCOL[p]}"></span>${p}</td><td>${fmt(x.vabs,1)}</td><td>${fmt(x.iabs,3)}</td><td>${x.iabs>0.0005?fmt(deg(x.i),1)+'°':'–'}</td><td>${fmt(x.p,1)}</td><td>${fmt(x.q,1)}</td></tr>`; });
-      $('kpis').innerHTML=`<span>S = <b>${fmt(r.total.s,1)} VA</b></span><span>FP = <b>${r.total.fp==null?'–':fmt(r.total.fp,3)+' '+r.total.kind}</b></span><span>Neutro = <b>${fmt(r.iNabs,3)} A</b></span>`;
-    } else {
-      head='<tr><th>Fonte</th><th>V (V)</th><th>I (A)</th><th>ângulo de I</th><th>P (W)</th><th>Q (VAr)</th></tr>';
-      [1,2].forEach(k=>{ const x=r.src[k];
-        t+=`<tr><td>E${k}</td><td>${x.on?fmt(x.vabs,2):'desl.'}</td><td>${x.on?fmt(x.iabs,3):'–'}</td><td>${x.on&&x.iabs>0.0005?fmt(deg(x.i),1)+'°':'–'}</td><td>${x.on?fmt(x.p,2):'–'}</td><td>${x.on?fmt(x.q,2):'–'}</td></tr>`; });
-      $('kpis').innerHTML=`<span>f = <b>${fmt(r.f,0)} Hz</b></span>`+[1,2].filter(k=>r.src[k].on).map(k=>{ const x=r.src[k]; return `<span>S de E${k} = <b>${fmt(x.s,2)} VA</b></span><span>FP de E${k} = <b>${x.fp==null?'–':fmt(x.fp,3)+' '+x.kind}</b></span>`; }).join('');
-    }
-    $('anhead').innerHTML=head; $('antab').innerHTML=t;
   }
 
   const CHC=['#f5d90a','#3fd0ff','#ff7eb6','#7dff8a','#ffa64d','#c7a8ff'];
@@ -1462,7 +1489,7 @@ var Core = (function(){
       /* tensões primeiro, por baixo; correntes por cima, mais curtas (70 % do raio) para as pontas não coincidirem */
       C.filter(q=>q.x.kind==='v').forEach(q=>add(q.x.z,100/vm,q.col,1.6,nm(q)));
       C.filter(q=>q.x.kind==='i').forEach(q=>add(q.x.z,70/am,q.col,3.2,nm(q),false,true));
-      if (!C.length) s+=`<text x="${c}" y="254" text-anchor="middle" fill="#7fa89b">ponha medidores nos canais do osciloscópio</text>`;
+      if (!C.length) s+=`<text x="${c}" y="254" text-anchor="middle" fill="#7fa89b">ligue os medidores no circuito</text>`;
       else s+=`<text x="8" y="254" fill="#7fa89b">${vm?`V: ${fmt(vm/3,vm<30?2:1)} V`:''}${vm&&am?' · ':''}${am?`I: ${fmt(am*1000*33/70,1)} mA`:''} por anel</text>`;
       $('phcap').textContent='Os fasores são os canais do osciloscópio, com E1 como referência (0°). Traço fino: tensões; traço grosso: correntes. Fasores com o mesmo ângulo aparecem lado a lado.';
     }
@@ -1571,6 +1598,10 @@ var Core = (function(){
       return `<div class="mrow"><button type="button" class="mname" data-msel="${m.id}" aria-pressed="${sel}" title="Posicionar A${m.id} na bancada">A${m.id}</button><div class="lcd">${t}<small>${u}</small></div><button type="button" class="btn mini" data-mflip="${m.id}" ${m.wire==null?'disabled':''} aria-label="Inverter sentido do alicate A${m.id}" title="Inverter sentido">⇄</button><button type="button" class="btn mini" data-mdel="${m.id}" ${state.clamps.length<2?'disabled':''} aria-label="Remover alicate A${m.id}" title="Remover">×</button></div>`; }).join('');
     const hw=state.watts.map(m=>{ const q=r.w[m.id], sel=m.id===ui.selW;
       return `<div class="wrow"><div class="mrow"><button type="button" class="mname" data-msel="${m.id}" aria-pressed="${sel}" title="Posicionar W${m.id} na bancada">W${m.id}</button><div class="lcd">${q.p!=null?fmt(q.p,2):dash}<small>W</small></div><button type="button" class="btn mini" data-mflip="${m.id}" ${m.ip==null&&m.in==null?'disabled':''} aria-label="Trocar entre si os cabos de corrente de W${m.id}" title="Trocar os cabos de corrente">⇄</button><button type="button" class="btn mini" data-mdel="${m.id}" ${state.watts.length<2?'disabled':''} aria-label="Remover wattímetro W${m.id}" title="Remover">×</button></div><div class="wleads" aria-label="Cabos ligados">${WL.map(t=>`<span class="${m[t]?'on':''}">${WLAB[t]} ${m[t]?'✓':'–'}</span>`).join('')}</div></div>`; }).join('');
+    const li=(nome,[v,u])=>`<li><span>${nome}</span> ${v} ${u}</li>`;
+    const lidos=[...state.volts.map(m=>li((m.ohm?'Ω':'V')+m.id,vread(r.volts[m.id]))), ...state.clamps.map(m=>li('A'+m.id,aread(r.clamps[m.id]))),
+      ...(isDC()?[]:state.watts.filter(m=>WL.some(t=>m[t])).map(m=>li('W'+m.id,[r.w[m.id].p!=null?fmt(r.w[m.id].p,2):dash,'W'])))].join('');
+    if ($('lidos').dataset.h!==lidos){ $('lidos').innerHTML=lidos; $('lidos').dataset.h=lidos; }
     [['vlist',hv],['alist',ha],['wlist',hw]].forEach(([id,h])=>{ const el=$(id); if (el.dataset.h!==h){ el.innerHTML=h; el.dataset.h=h; } });
     $('addv').disabled=state.volts.length>=MAXM; $('adda').disabled=state.clamps.length>=MAXM; $('addw').disabled=state.watts.length>=MAXM;
   }
@@ -1580,21 +1611,24 @@ var Core = (function(){
     const list=practices(state.mode), cur=list.find(p=>p.id===ui.prac)||list[0], key=state.mode+':'+cur.id;
     ui.prac=cur.id;
     const stk=ui.sticky[key]||(ui.sticky[key]=new Set()), mem=ui.mem[key]||(ui.mem[key]={});
-    const m=meas(r,ctx);
-    cur.checks.forEach((c,i)=>{ let ok=false; try{ ok=!!c.ok(r,state,m,mem); }catch(e){} if (ok) stk.add(i); });
+    const m=meas(r,ctx), intocado=ui.exemplos[state.mode]===assinatura();
+    if (!intocado) cur.checks.forEach((c,i)=>{ let ok=false; try{ ok=!!c.ok(r,state,m,mem); }catch(e){} if (ok) stk.add(i); });
     const all=cur.checks.length>0 && stk.size===cur.checks.length;
     if (all) ui.done.add(key);
     $('pnav').innerHTML=list.map(p=>{ const k=state.mode+':'+p.id, d=ui.done.has(k); return `<button type="button" data-prac="${p.id}" aria-pressed="${p.id===cur.id}" class="${d?'done':''}" title="${esc(p.title)}">${p.nav}${d?' ✓':''}</button>`; }).join('');
-    let h=`<h3 class="tit">${cur.title}</h3>${cur.html}`;
+    let h=`<h3 class="tit">${cur.title}</h3>`;
+    h+=`<div class="prog-topo">${cur.checks.length?`<span><b>${stk.size} de ${cur.checks.length}</b> itens feitos</span><button type="button" class="btn" id="vercheck">Ver a lista</button>`:''}<button type="button" class="btn" id="abrir" aria-expanded="${!!ui.aberto}">${ui.aberto?'Ocultar roteiro':'Mostrar roteiro'}</button></div>${cur.html}`;
     if (cur.checks.length){
       if (custom()) h+=`<p class="cfgnote">A caixa resistiva está com valores ajustados. Os valores esperados e a verificação automática consideram 150 Ω por estágio, então itens podem não marcar; compare com os seus cálculos feitos com os valores medidos.</p>`;
+      if (intocado) h+=`<p class="cfgnote">A bancada está com o circuito de exemplo, que não conta para a prática. Limpe a montagem ou mude o circuito.</p>`;
       h+=`<div class="pacts"><label for="showexp"><input type="checkbox" id="showexp" ${ui.showExp?'checked':''}> Mostrar valores esperados</label><button type="button" class="btn" id="preset">Recomeçar verificação</button></div>`;
       h+=`<ul class="checks">`+cur.checks.map((c,i)=>{ const ok=stk.has(i), pg=c.progress&&!ok?` <span class="prog">(${c.progress(mem)})</span>`:'';
         return `<li class="${ok?'ok':''}"><span class="mk" aria-hidden="true">${ok?'✓':''}</span><span>${c.text}${pg}${ui.showExp&&c.hint?`<span class="hint">${c.hint}</span>`:''}<span class="vh"> ${ok?'(feito)':'(pendente)'}</span></span></li>`; }).join('')+`</ul>`;
       if (all) h+=`<div class="donebox"><strong>Prática concluída.</strong> ${cur.done}</div>`;
     }
-    const hk=key+'|'+custom()+'|'+[...stk].join()+'|'+cur.checks.map(c=>c.progress?c.progress(mem):'').join()+'|'+ui.showExp+'|'+[...ui.done].join();
-    if ($('pbody').dataset.key!==hk){ const sc=$('pbody').closest('.card'), top=sc?sc.scrollTop:0; $('pbody').innerHTML=h; $('pbody').dataset.key=hk; if (sc) sc.scrollTop=top; }
+    const hk=key+'|'+intocado+'|'+custom()+'|'+[...stk].join()+'|'+cur.checks.map(c=>c.progress?c.progress(mem):'').join()+'|'+ui.showExp+'|'+!!ui.aberto+'|'+[...ui.done].join();
+    $('praticas').classList.toggle('fechado',!ui.aberto);
+    if ($('pbody').dataset.key!==hk){ const sc=$('pbody').closest('.side'), top=sc?sc.scrollTop:0; $('pbody').innerHTML=h; $('pbody').dataset.key=hk; if (sc) sc.scrollTop=top; }
   }
 
   /* registro de leituras, para montar as tabelas dos roteiros */
@@ -1654,11 +1688,14 @@ var Core = (function(){
       const [k,id,t]=gp.dataset.grip.split(':'), m=(k==='v'?state.volts:k==='a'?state.clamps:state.watts).find(x=>x.id===+id);
       if (!m) return;
       if (ui.tool==='del'){ if (k==='a') m.wire=null; else if (t==='body'){ WL.forEach(x=>{ m[x]=null; }); m.pos=null; } else m[t]=null; }
-      else if (k==='v'){ ui.selV=m.id; if (ui.tool==='volt'){ m.red=null; m.black=null; ui.probe='red'; } else { ui.tool='volt'; ui.probe=t; } }
+      else if (k==='v'){ ui.selV=m.id; if (ui.tool==='volt'){ m[t]=null; ui.probe=t; } else { ui.tool='volt'; ui.probe=t; } }
       else if (k==='a'){ ui.selA=m.id; if (ui.tool==='clamp') m.wire=null; else ui.tool='clamp'; }
       else {
         ui.selW=m.id;
-        if (ui.tool==='watt'){ WL.forEach(x=>{ m[x]=null; }); m.pos=null; ui.wstep=0; ui.tirado=null; }
+        if (ui.tool==='watt'){
+          if (t==='body'){ WL.forEach(x=>{ m[x]=null; }); m.pos=null; ui.wstep=0; } else { m[t]=null; ui.wstep=WL.indexOf(t); }
+          ui.tirado=null;
+        }
         else { ui.tool='watt'; ui.wstep=t==='body'?wfirst():WL.indexOf(t); }
       }
       ui.pending=null; render(); return;
@@ -1757,25 +1794,25 @@ var Core = (function(){
       }
     }
     const q=svgPt(e);
-    if (down.mode==='grip') ui.grip={key:down.key,pt:{x:q.x+down.off.ox,y:q.y+down.off.oy}};
+    if (down.mode==='grip') ui.grip={key:down.key,pt:{x:q.x+down.off.ox,y:q.y+down.off.oy},q};
     else if (down.mode==='new') ui.ptr=q;
     else if (down.mode==='end') ui.dragEnd={id:down.wire,end:down.end,pt:q};
     else { const w=state.wires.find(x=>x.id===down.wire); if (w){ const a=J[w.a], b=J[w.b]; w.bend={dx:2*(q.x-(a.x+b.x)/2), dy:2*(q.y-(a.y+b.y)/2)}; } }
     render();
   });
   function nearWire(pt,max){ let best=null, bd=max; state.wires.forEach(w=>{ const g=wireGeom(w); for (let t=0.04;t<1;t+=0.04){ const p=g.at(t), d=Math.hypot(p.x-pt.x,p.y-pt.y); if (d<bd){bd=d;best=w.id;} } }); return best; }
-  function dropGrip(key,pt){
+  function dropGrip(key,pt,dedo){
     const [k,id,t]=key.split(':');
     if (k==='a'){ const m=state.clamps.find(x=>x.id===+id), w=nearWire(pt,28); if (m && w!=null){ m.wire=w; m.t=posNoCabo(w,pt); } return; }
     if (t==='body'){ const m=state.watts.find(x=>x.id===+id); if (m) m.pos={x:Math.max(34,Math.min(1166,pt.x)), y:Math.max(22,Math.min(566,pt.y))}; return; }
-    const j=nearJack(pt,26), m=(k==='v'?state.volts:state.watts).find(x=>x.id===+id);
+    const j=nearJack(dedo,26)||nearJack(pt,26), m=(k==='v'?state.volts:state.watts).find(x=>x.id===+id);
     if (j && m) m[t]=j;
   }
   function endDrag(e,cancel){
     if (!down) return; const d=down; down=null;
     if (!d.active) return;
     ui.suppress=true; setTimeout(()=>{ui.suppress=false;},80);
-    if (d.mode==='grip'){ const pt=ui.grip?ui.grip.pt:null; ui.grip=null; if (pt && !cancel) dropGrip(d.key,pt); render(); return; }
+    if (d.mode==='grip'){ const g=ui.grip; ui.grip=null; if (g && !cancel) dropGrip(d.key,g.pt,g.q); render(); return; }
     const tj=cancel?null:nearJack(svgPt(e),24);
     if (d.mode==='new'){ if (tj) addWire(d.jack,tj); ui.pending=null; ui.ptr=null; }
     else if (d.mode==='end'){
@@ -1814,11 +1851,16 @@ var Core = (function(){
   const wfirst=()=>{ const q=selW(), i=WL.findIndex(t=>!q[t]); return i<0?0:i; };
   const pick=tool=>{ ui.tool=tool; ui.probe='red'; ui.tirado=null; ui.pending=null; ui.ptr=null; ui.wstep=wfirst(); };
   document.querySelectorAll('.tool[data-tool]').forEach(b=>b.addEventListener('click',()=>{ pick(b.dataset.tool); render(); }));
-  $('pal').innerHTML=`<span>Cor do cabo</span><button type="button" data-col="" title="Cor conforme o borne">Automática</button>`+PAL.map(([c,n])=>`<button type="button" class="sw" data-col="${c}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('');
-  $('pal').addEventListener('click',e=>{ const b=e.target.closest('button'); if (!b) return; const keep=ui.tool==='wire'?ui.pending:null; ui.color=b.dataset.col||null; pick('wire'); ui.pending=keep; render(); });
-  $('pnav').addEventListener('click',e=>{ const b=e.target.closest('[data-prac]'); if (b){ ui.prac=b.dataset.prac; const sc=$('pbody').closest('.card'); if (sc) sc.scrollTop=0; render(); const n=$('pnav').querySelector(`[data-prac="${ui.prac}"]`); if (n) n.focus(); } });
+  $('pal').innerHTML=`<button type="button" data-col="" title="Cor conforme o borne">Automática</button>`+PAL.map(([c,n])=>`<button type="button" class="sw" data-col="${c}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('');
+  $('pal').addEventListener('click',e=>{ const b=e.target.closest('button'); if (!b) return; const keep=ui.tool==='wire'?ui.pending:null; ui.color=b.dataset.col||null; pick('wire'); ui.pending=keep; $('cores').open=false; $('cores').querySelector('summary').focus(); render(); });
+  $('pnav').addEventListener('click',e=>{ const b=e.target.closest('[data-prac]'); if (b){ ui.prac=b.dataset.prac; const sc=$('pbody').closest('.side'); if (sc) sc.scrollTop=0; render(); const n=$('pnav').querySelector(`[data-prac="${ui.prac}"]`); if (n) n.focus(); } });
   $('pbody').addEventListener('change',e=>{ if (e.target.id==='showexp'){ ui.showExp=e.target.checked; try{ localStorage.setItem('bancada-esperados',ui.showExp?'1':'0'); }catch(x){} render(); } });
   $('pbody').addEventListener('click',e=>{ if (e.target.id==='preset'){ const k=state.mode+':'+ui.prac; delete ui.sticky[k]; delete ui.mem[k]; ui.done.delete(k); render(); } });
+  $('pbody').addEventListener('click',e=>{
+    const id=e.target.id;
+    if (id==='abrir'){ ui.aberto=!ui.aberto; render(); const b=$('abrir'); if (b) b.focus(); }
+    else if (id==='vercheck'){ ui.aberto=true; render(); const l=$('pbody').querySelector('.checks'); if (l) l.scrollIntoView({block:'nearest'}); }
+  });
   $('addv').addEventListener('click',()=>{ if (state.volts.length>=MAXM) return; const id=freeId(state.volts); state.volts.push({id,red:null,black:null,ohm:false}); state.volts.sort((a,b)=>a.id-b.id); ui.selV=id; pick('volt'); render(); });
   $('adda').addEventListener('click',()=>{ if (state.clamps.length>=MAXM) return; const id=freeId(state.clamps); state.clamps.push({id,wire:null,flip:false}); state.clamps.sort((a,b)=>a.id-b.id); ui.selA=id; pick('clamp'); render(); });
   $('addw').addEventListener('click',()=>{ if (state.watts.length>=MAXM) return; const id=freeId(state.watts); state.watts.push({id,ip:null,in:null,vp:null,vn:null}); state.watts.sort((a,b)=>a.id-b.id); ui.selW=id; pick('watt'); render(); });
@@ -1842,6 +1884,7 @@ var Core = (function(){
   $('chlist').addEventListener('click',e=>{ const b=e.target.closest('[data-chdel]'); if (b && ui.chs.length>1){ ui.chs.splice(+b.dataset.chdel,1); render(); } });
   $('addch').addEventListener('click',()=>{ if (ui.chs.length>=6) return; ui.chs.push({src:null}); render(); });
   $('logadd').addEventListener('click',()=>{ snapshot(); render(); });
+  $('logfast').addEventListener('click',()=>{ snapshot(); render(); const b=$('logfast'); b.textContent=`Registrada (${ui.log.rows.length})`; setTimeout(()=>{ b.textContent='Registrar leitura'; },1600); });
   $('logclear').addEventListener('click',()=>{ ui.log={cols:[],rows:[]}; render(); });
   $('logcopy').addEventListener('click',()=>{
     const {cols,rows}=ui.log, txt=['#\t'+cols.join('\t'),...rows.map((x,i)=>(i+1)+'\t'+cols.map(c=>x[c]!=null?x[c]:'').join('\t'))].join('\n');
@@ -1921,6 +1964,17 @@ var Core = (function(){
     else if (m==='ac1'){ state.src={1:{v:30,on:true},2:{v:0,on:false}}; state.f=60; const w0=addWire('bus.A.1','res1.a'); addWire('res1.b','bus.B.1'); addWire('res1.a','ind1.a'); addWire('ind1.b','res1.b'); state.sw.res1=state.sw.ind1=true; state.volts[0].red='res1.a'; state.volts[0].black='res1.b'; state.clamps[0].wire=w0; }
     else { state.src={1:{v:12,on:true},2:{v:0,on:false}}; const w0=addWire('bus.A.1','res1.a'); addWire('res1.b','bus.B.1'); state.sw.res1=true; state.volts[0].red='res1.a'; state.volts[0].black='res1.b'; state.clamps[0].wire=w0; }
   }
+  /* o que define a montagem, sem cor nem curva dos cabos: serve para saber se ainda é o exemplo */
+  const assinatura=()=>JSON.stringify([state.wires.map(w=>w.a+' '+w.b).sort(), Object.keys(state.sw).filter(k=>state.sw[k]).sort(), state.volts.map(v=>[v.red,v.black,v.ohm]), state.clamps.map(c=>c.wire!=null), state.watts.map(q=>WL.map(t=>q[t]||null)), state.breaker, state.mode==='ac3'?state.vf:state.mode==='ac1'?[state.src,state.f]:state.src]);
+  function assinaturasDosExemplos(){
+    const antes=JSON.stringify(state), wid=ui.wid; ui.exemplos={};
+    ['ac1','ac3','dc'].forEach(m=>{ Object.assign(state,JSON.parse(antes)); state.mode=m; blank(); example(m); ui.exemplos[m]=assinatura(); });
+    Object.assign(state,JSON.parse(antes)); ui.wid=wid; ui.chs=[{src:'v1'},{src:'a1'}];
+  }
+  function centraBancada(){
+    const w=bench.parentElement; if (w.scrollWidth<=w.clientWidth) return;
+    w.scrollLeft=state.mode==='dc'&&J['res1.a'] ? Math.max(0,J['res1.a'].x*bench.getBoundingClientRect().width/1200-60) : 0;
+  }
   function applyMode(){
     document.body.dataset.mode=state.mode;
     ['ac1','ac3','dc'].forEach(m=>$('mode'+m).setAttribute('aria-pressed',state.mode===m?'true':'false'));
@@ -1930,8 +1984,9 @@ var Core = (function(){
     if (m===state.mode) return;
     stash[state.mode]=snap(); pracBy[state.mode]=ui.prac;
     state.mode=m; blank(); ui.tool='wire'; ui.grip=null; ui.dragEnd=null; ui.wstep=0;
-    if (stash[m]) carregar(JSON.parse(stash[m])); else example(m);
-    ui.prac=pracBy[m]; applyMode(); buildStatic(); Core.limparMontagem(state,J); render();
+    const novo=!stash[m];
+    if (novo) example(m); else carregar(JSON.parse(stash[m]));
+    ui.prac=pracBy[m]; applyMode(); buildStatic(); Core.limparMontagem(state,J); render(); centraBancada();
   }
   function carregar(o){
     Object.assign(state,{wires:o.wires,sw:o.sw,volts:o.volts,clamps:o.clamps,watts:o.watts,breaker:o.breaker,src:o.src,f:o.f});
@@ -1966,9 +2021,11 @@ var Core = (function(){
   $('rreset').disabled=true;
 
   try{
+    assinaturasDosExemplos();
     const voltou=restaurar();
     applyMode(); buildStatic();
     if (voltou){ Core.limparMontagem(state,J); syncR(); } else { example('ac1'); render(); }
+    centraBancada();
   }catch(erro){
     /* montagem guardada estragada: apaga e recomeça do exemplo */
     let havia=false; try{ havia=localStorage.getItem(SALVO)!==null; localStorage.removeItem(SALVO); }catch(e){}
