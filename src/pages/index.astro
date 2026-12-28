@@ -28,7 +28,7 @@ const contar = (f: Frente) => projetos.filter((p) => p.data.frentes.includes(f))
 const atalhos = [
   { titulo: 'Grupo de Estudos', texto: 'Dúvidas de Circuitos Elétricos com os PETianos, na sala do PET e pelo WhatsApp.', href: '/projetos/grupo-de-estudos' },
   { titulo: 'Curso de Python', texto: 'Encontros semanais resolvendo exercícios das disciplinas do curso.', href: '/projetos/python' },
-  { titulo: 'Materiais de estudo', texto: 'Videoaulas e listas organizadas por disciplina.', href: '/materiais' },
+  { titulo: 'Materiais de estudo', texto: 'Videoaulas do Grupo de Estudos, organizadas por disciplina.', href: '/materiais' },
   {
     titulo: 'Processo seletivo',
     texto: PROCESSO_SELETIVO.aberto ? `Inscrições abertas: ${PROCESSO_SELETIVO.inscricoes}.` : 'Requisitos, etapas e como acompanhar o próximo edital.',
@@ -144,10 +144,10 @@ const marcos = [
       <div class="cabeca">
         <div>
           <p class="sobretitulo">O que fazemos</p>
-          <h2 id="projetos-titulo">Projetos em andamento</h2>
+          <h2 id="projetos-titulo">Atividades de {anoAtual}</h2>
         </div>
         <a href={url('/projetos')} class="link-seta">
-          Ver as {projetos.length} atividades de {anoAtual}
+          Ver as {projetos.length} atividades
           <Seta />
         </a>
       </div>

@@ -3,6 +3,7 @@
 import { defineCollection } from 'astro:content';
 import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { linkValido } from './lib/link';
 
 const frente = z.enum(['ensino', 'pesquisa', 'extensao']);
 
@@ -105,7 +106,7 @@ const materiais = defineCollection({
     links: z.array(
       z.object({
         titulo: z.string(),
-        url: z.string().url(),
+        url: z.string().refine(linkValido, 'Use um link https://... ou um arquivo /materiais/nome.pdf'),
         tipo: z.enum(['video', 'pdf', 'lista', 'outro']),
       }),
     ),

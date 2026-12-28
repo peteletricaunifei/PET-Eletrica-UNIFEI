@@ -1,4 +1,4 @@
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/archivo/wght.css';
 @import '@fontsource-variable/source-serif-4/opsz.css';
 @import '@fontsource-variable/source-serif-4/opsz-italic.css';
 
@@ -105,7 +105,8 @@ body {
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: 7rem;
+  /* Links para âncoras (#etapas) não ficam escondidos sob o topo fixo */
+  scroll-padding-top: 8rem;
   color-scheme: light;
   accent-color: var(--navy);
 }
@@ -114,11 +115,6 @@ html {
   html {
     scroll-behavior: smooth;
   }
-}
-
-/* Links para âncoras (#etapas) não ficam escondidos sob o topo fixo */
-[id] {
-  scroll-margin-top: 8rem;
 }
 
 body {

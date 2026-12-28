@@ -25,7 +25,7 @@ const etapas = [
     nome: 'Trainee',
     peso: 70,
     tipo: 'Eliminatória, nota mínima 6',
-    texto: 'Durante cerca de três semanas, os candidatos passam uma semana em cada atividade do grupo, como se já fossem PETianos.',
+    texto: 'Durante cerca de três semanas, os candidatos passam uma semana em cada uma de três atividades do grupo, como se já fossem PETianos.',
   },
 ];
 const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
@@ -164,7 +164,7 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
           <li>Ajudar na formação dos colegas, especialmente dos calouros.</li>
         </ul>
         <p>
-          Quer conhecer o grupo antes de se inscrever? Veja os <a href={url('/projetos')}>projetos em andamento</a> ou
+          Quer conhecer o grupo antes de se inscrever? Veja os <a href={url('/projetos')}>projetos do grupo</a> ou
           escreva para <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>.
         </p>
       </div>
@@ -177,7 +177,7 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    margin: 0;
+    margin: var(--sp-4) 0 0;
     font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--ink-2);

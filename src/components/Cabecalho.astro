@@ -18,15 +18,17 @@ interface Props {
   fotoInteira?: boolean;
   /** Foto em pé: fica inteira à direita e se dissolve no azul; o texto fica à esquerda */
   fotoLateral?: boolean;
+  /** Foto deitada à direita: o texto fica no azul, sem cobrir as pessoas */
+  fotoDireita?: boolean;
 }
 
-const { titulo, intro, trilha = [], atual, imagem, imagemAlt = '', posicao = 'center', fotoInteira = false, fotoLateral = false } = Astro.props;
+const { titulo, intro, trilha = [], atual, imagem, imagemAlt = '', posicao = 'center', fotoInteira = false, fotoLateral = false, fotoDireita = false } = Astro.props;
 const proporcao = imagem ? (imagem.width / imagem.height).toFixed(3) : '2';
 ---
 
 <section
-  class:list={['abertura', 'escuro', { 'abertura--foto': imagem, 'abertura--inteira': imagem && fotoInteira, 'abertura--lateral': imagem && fotoLateral }]}
-  style={imagem && (fotoInteira || fotoLateral) ? `--proporcao:${proporcao}` : undefined}
+  class:list={['abertura', 'escuro', { 'abertura--foto': imagem, 'abertura--inteira': imagem && fotoInteira, 'abertura--lateral': imagem && fotoLateral, 'abertura--direita': imagem && fotoDireita }]}
+  style={imagem && (fotoInteira || fotoLateral || fotoDireita) ? `--proporcao:${proporcao}` : undefined}
 >
   {
     imagem && (
@@ -171,6 +173,55 @@ const proporcao = imagem ? (imagem.width / imagem.height).toFixed(3) : '2';
     }
 
     .abertura--lateral .trilha ol {
+      margin-bottom: var(--sp-4);
+    }
+  }
+
+  @media (min-width: 56.01rem) {
+    .abertura--direita {
+      min-height: 31.625rem;
+    }
+
+    .abertura--direita .abertura__foto {
+      left: 36%;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, var(--mascara) 22%);
+      mask-image: linear-gradient(to right, transparent 0, var(--mascara) 22%);
+    }
+
+    .abertura--direita .abertura__foto::after {
+      background: linear-gradient(to top, var(--veu-55) 0%, var(--veu-38) 40%);
+    }
+
+    .abertura--direita .abertura__corpo {
+      grid-template-columns: minmax(0, 28rem);
+    }
+
+    .abertura--direita h1 {
+      max-width: 18ch;
+      font-size: clamp(2.25rem, 1.4rem + 2vw, 3.25rem);
+    }
+  }
+
+  /* No celular a foto vai inteira para cima e o texto fica abaixo */
+  @media (max-width: 56rem) {
+    .abertura--direita {
+      padding-top: 0;
+    }
+
+    .abertura--direita .abertura__foto {
+      position: relative;
+      inset: auto;
+      aspect-ratio: var(--proporcao);
+      z-index: 0;
+      -webkit-mask-image: linear-gradient(to bottom, var(--mascara) 80%, transparent 100%);
+      mask-image: linear-gradient(to bottom, var(--mascara) 80%, transparent 100%);
+    }
+
+    .abertura--direita .abertura__foto::after {
+      background: none;
+    }
+
+    .abertura--direita .trilha ol {
       margin-bottom: var(--sp-4);
     }
   }
