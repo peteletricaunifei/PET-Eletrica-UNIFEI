@@ -485,6 +485,7 @@ var Core = (function(){
     const N=id=>(id in idx)?idx[id]:(idx[id]=n++);
     ['bus.R','bus.S','bus.T','bus.N','bus.A','bus.B','bus.C','bus.D','bus.G'].forEach(N);
     ELEMS.forEach(e=>{ N(e.id+'.a'); N(e.id+'.b'); });
+    N('vent.a'); N('vent.b');   /* terminais da ventilação da caixa resistiva: só ligação, sem consumo simulado */
     const Ar=[], Ai=[]; for (let i=0;i<n;i++){ Ar.push(new Float64Array(n)); Ai.push(new Float64Array(n)); }
     const br=new Float64Array(n), bi=new Float64Array(n);
     const gnd=(a,yr,yi)=>{ Ar[a][a]+=yr; Ai[a][a]+=yi; };
@@ -1043,9 +1044,11 @@ var Core = (function(){
       s+=`<path d="M${m.x+5},${MY}h${MW-10}a5,5 0 0 1 5,5v25h-${MW}v-25a5,5 0 0 1 5,-5z" class="modhead"/>`;
       s+=`<text x="${m.x+12}" y="${MY+21}" class="modt">${m.title}</text>`;
       s+=`<text x="${m.x+MW-12}" y="${MY+20}" class="mods" text-anchor="end">${m.key==='res'&&custom()?'resistências ajustadas · 350 W':m.sub}</text>`;
-      for (let g=0;g<3;g++) s+=`<rect x="${m.x+21+g*122}" y="${MY+38}" width="114" height="194" rx="4" class="grp"/>`;
+      /* esquerda do 1º grupo, passo, largura, recuo do 1º borne e espaço entre bornes */
+      const [gx,passo,larg,recuo,vao]=m.key==='res'?[10,114,108,18,36]:[21,122,114,19,38];
+      for (let g=0;g<3;g++) s+=`<rect x="${m.x+gx+g*passo}" y="${MY+38}" width="${larg}" height="184" rx="4" class="grp"/>`;
       for (let n=1;n<=9;n++){
-        const g=Math.floor((n-1)/3), k=(n-1)%3, x=m.x+40+g*122+k*38, id=m.key+n, nm=m.pre+n;
+        const g=Math.floor((n-1)/3), k=(n-1)%3, x=m.x+gx+recuo+g*passo+k*vao, id=m.key+n, nm=m.pre+n;
         J[id+'.a']={x,y:MY+72,label:`${nm}, borne de cima`};
         J[id+'.b']={x,y:MY+152,label:`${nm}, borne de baixo`};
         SW[id]={x,y:MY+200,name:nm};
@@ -1057,6 +1060,13 @@ var Core = (function(){
       }
     });
     const jack=(id,x,y,col,label)=>{ J[id]={x,y,label}; s+=`<circle cx="${x}" cy="${y}" r="12" fill="${col}" stroke="#30343a" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="5" fill="#2c3036"/>`; };
+    const res=mods().find(m=>m.key==='res');
+    if (res){
+      const x=res.x+365;
+      s+=`<rect x="${x-15}" y="${MY+38}" width="30" height="184" rx="4" class="grp"/><text x="${x}" y="${MY+55}" class="elab" style="font-size:10.5px">VENT.</text>`;
+      jack('vent.a',x,MY+72,'#1c9950','Ventilação da caixa resistiva, borne de cima');
+      jack('vent.b',x,MY+152,'#1c9950','Ventilação da caixa resistiva, borne de baixo');
+    }
     let kh='';
     if (is3()){
       s+=`<text x="30" y="298" class="ptxt">PAINEL DA BANCADA · ALIMENTAÇÃO TRIFÁSICA + NEUTRO</text>`;

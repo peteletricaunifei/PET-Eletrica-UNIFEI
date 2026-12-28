@@ -48,3 +48,12 @@ test('o ohmímetro lê 150 ohms no estágio ligado e OL no desligado', () => {
   const aberto = Core.solve(bancada({ ligada: false, volts }));
   assert.equal(aberto.volts[1].R, Infinity);
 });
+
+test('os terminais da ventilação aceitam cabo e o voltímetro lê a fonte neles', () => {
+  const wires = [
+    { id: 1, a: 'bus.A.1', b: 'vent.a' },
+    { id: 2, a: 'vent.b', b: 'bus.B.1' },
+  ];
+  const r = Core.solve(bancada({ wires, volts: medidor('vent.a', 'vent.b') }));
+  assert.ok(Math.abs(r.volts[1].abs - 30) < 0.02, `leu ${r.volts[1].abs} V`);
+});
