@@ -540,6 +540,28 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
       display: block;
     }
 
+    /* entrada e saída suaves; onde o navegador não suporta, abre direto */
+    @media (prefers-reduced-motion: no-preference) {
+      :global(html.js) .menu {
+        opacity: 0;
+        translate: 0 -0.5rem;
+        transition: opacity 0.16s var(--ease), translate 0.16s var(--ease), display 0.16s allow-discrete;
+      }
+
+      :global(html.js) .menu.aberto {
+        opacity: 1;
+        translate: 0 0;
+        transition-duration: 0.22s;
+      }
+
+      @starting-style {
+        :global(html.js) .menu.aberto {
+          opacity: 0;
+          translate: 0 -0.5rem;
+        }
+      }
+    }
+
     .menu ul {
       flex-direction: column;
       align-items: stretch;

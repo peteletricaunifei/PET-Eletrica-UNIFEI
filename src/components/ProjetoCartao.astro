@@ -51,9 +51,11 @@ const d = projeto.data;
     transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
   }
 
-  .cartao__link:hover {
-    border-color: var(--line-2);
-    transform: translateY(-3px);
+  @media (hover: hover) {
+    .cartao__link:hover {
+      border-color: var(--line-2);
+      transform: translateY(-3px);
+    }
   }
 
   .cartao__titulo a {
