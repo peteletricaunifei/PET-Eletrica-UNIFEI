@@ -89,9 +89,6 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
             ),
           )
         }
-        <li class="menu__so-celular">
-          <a href={url('/contato')} aria-current={ativo('/contato') ? 'page' : undefined}>Contato</a>
-        </li>
       </ul>
     </nav>
   </div>
@@ -442,6 +439,12 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     box-shadow: 0 18px 40px -18px var(--sombra);
   }
 
+  /* o último item abre para a esquerda, para não sair da tela */
+  .menu .sub:last-child .sub__lista {
+    left: auto;
+    right: 0;
+  }
+
   .sub__botao[aria-expanded='true'] + .sub__lista {
     display: block;
   }
@@ -476,15 +479,7 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     display: none;
   }
 
-  .menu__so-celular {
-    display: none;
-  }
-
   @media (max-width: 48rem) {
-    .menu__so-celular {
-      display: list-item;
-    }
-
     .marca {
       padding-block: 0.8rem;
     }

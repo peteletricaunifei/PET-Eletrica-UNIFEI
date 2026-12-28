@@ -64,16 +64,21 @@ export const MENU: ItemMenu[] = [
   { titulo: 'Projetos', href: '/projetos' },
   { titulo: 'Eventos', href: '/eventos' },
   { titulo: 'Materiais', href: '/materiais' },
+  {
+    titulo: 'Outros',
+    href: '/processo-seletivo',
+    filhos: [
+      { titulo: 'Processo seletivo', href: '/processo-seletivo' },
+      { titulo: 'Lab Virtual', href: '/lab-virtual' },
+      { titulo: 'Glossário', href: '/glossario' },
+      { titulo: 'Contato', href: '/contato' },
+    ],
+  },
 ];
 
 // Todas as páginas numa lista só (usada no rodapé). Contato aparece no menu só no celular
 // (no computador, o e-mail já está na faixa do topo).
-export const PAGINAS = [
-  ...MENU.flatMap((i) => i.filhos ?? [i]),
-  { titulo: 'Processo seletivo', href: '/processo-seletivo' },
-  { titulo: 'Contato', href: '/contato' },
-  { titulo: 'Glossário', href: '/glossario' },
-];
+export const PAGINAS = MENU.flatMap((i) => i.filhos ?? [i]);
 
 // Nomes das três frentes
 export const FRENTES = {
