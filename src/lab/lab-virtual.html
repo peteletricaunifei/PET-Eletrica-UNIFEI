@@ -127,9 +127,9 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .nopick{pointer-events:none}
 .rub{fill:none;stroke:#101214;stroke-width:3;stroke-dasharray:7 6}
 
-.screens{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr);gap:12px;align-items:start}
+.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .screens>.analisador{grid-column:1/-1}
-#phasor{max-width:460px;margin-inline:auto}
+.screens .scr{height:240px}   /* diagrama fasorial e osciloscópio do mesmo tamanho */
 @media (max-width:900px){.screens{grid-template-columns:minmax(0,1fr)}}
 .tblwrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
@@ -379,12 +379,12 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
       </div>
       <div class="card">
         <h3>Osciloscópio</h3>
+        <svg class="scr" id="scope" viewBox="0 0 320 180" role="img" aria-label="Formas de onda dos canais escolhidos"></svg>
         <div class="chsel">
           <button type="button" class="btn" id="addch">+ Canal</button>
           <label for="showph"><input type="checkbox" id="showph" checked> Medir fase</label>
         </div>
         <div id="chlist" class="chlist"></div>
-        <svg class="scr" id="scope" viewBox="0 0 320 180" role="img" aria-label="Formas de onda dos canais escolhidos"></svg>
         <div class="cap" id="scopecap"></div>
       </div>
       <div class="card analisador">
