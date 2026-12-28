@@ -57,3 +57,28 @@ test('os terminais da ventilação aceitam cabo e o voltímetro lê a fonte nele
   const r = Core.solve(bancada({ wires, volts: medidor('vent.a', 'vent.b') }));
   assert.ok(Math.abs(r.volts[1].abs - 30) < 0.02, `leu ${r.volts[1].abs} V`);
 });
+
+test('o osciloscópio mostra dois períodos quando não há fase pequena a medir', () => {
+  for (const graus of [0, 0.01, 15, 21.7, 90, 180]) {
+    const e = Core.escalaOsc(graus, 60);
+    assert.equal(e.zoom, false, `${graus}°`);
+    assert.equal(e.vao, 720);
+    assert.equal(e.ganho, 1);
+    assert.ok(Math.abs(e.msDiv - 200 / 60) < 1e-9);
+  }
+});
+
+test('com fase pequena a base de tempo amplia em passos 1-2-5 e a defasagem ocupa de 1,6 a 4 divisões', () => {
+  for (const f of [10, 60, 400, 1000]) {
+    for (const graus of [0.05, 0.3, 1, -1, 4, 10, 14.9]) {
+      const e = Core.escalaOsc(graus, f), dt = Math.abs(graus) / 360 * 1000 / f;
+      assert.equal(e.zoom, true, `${graus}° a ${f} Hz`);
+      const mantissa = e.msDiv / 10 ** Math.floor(Math.log10(e.msDiv) + 1e-9);
+      assert.ok([1, 2, 5].some((m) => Math.abs(m - mantissa) < 1e-6), `${e.msDiv} ms/div`);
+      assert.ok(dt / e.msDiv > 1.59 && dt / e.msDiv <= 4.001, `${dt / e.msDiv} divisões`);
+      assert.ok(Math.abs(e.vao - 10 * e.msDiv * f / 1000 * 360) < 1e-9);
+      /* ganho vertical: as ondas continuam chegando à borda da tela */
+      assert.ok(Math.abs(e.ganho * Math.sin((e.vao / 2) * Math.PI / 180) - 1) < 1e-9);
+    }
+  }
+});

@@ -640,7 +640,7 @@ var Core = (function(){
     const L=[];
     L.push({id:'livre', nav:'Livre', title:'Montagem livre (CA monofásica)',
       html:`<p>Bancada com duas fontes CA isoladas, E1 e E2, cada uma com bornes + e −. As duas trabalham em fase (∠ 0°) e na mesma frequência, ajustada no controle de frequência de E1 (10 a 1000 Hz).</p>
-<ol><li><b>Fontes:</b> gire o botão de tensão de cada uma e ligue a saída no interruptor ao lado dos bornes. Fonte desligada fica aberta: para anular uma fonte, desligue-a e ponha um cabo no lugar dela. Dois cliques no botão de frequência voltam para 60 Hz.</li><li><b>Cabos:</b> toque em um borne e depois em outro, ou arraste. As pontas dos medidores e os alicates também podem ser arrastados. Errou? O botão Desfazer (Ctrl+Z) volta um passo.</li><li><b>Estágios:</b> cada estágio só conduz com a chave em LIGA. Para 500 mH, ponha dois indutores em paralelo; para 9,5 µF, dois capacitores em série; para 75 Ω, dois resistores em paralelo.</li><li><b>Osciloscópio:</b> mostra módulo, valor de pico e ângulo de cada canal, sempre com E1 como referência (0°).</li></ol>
+<ol><li><b>Fontes:</b> gire o botão de tensão de cada uma e ligue a saída no interruptor ao lado dos bornes. Fonte desligada fica aberta: para anular uma fonte, desligue-a e ponha um cabo no lugar dela. Dois cliques no botão de frequência voltam para 60 Hz.</li><li><b>Cabos:</b> toque em um borne e depois em outro, ou arraste. As pontas dos medidores e os alicates também podem ser arrastados. Errou? O botão Desfazer (Ctrl+Z) volta um passo.</li><li><b>Estágios:</b> cada estágio só conduz com a chave em LIGA. Para 500 mH, ponha dois indutores em paralelo; para 9,5 µF, dois capacitores em série; para 75 Ω, dois resistores em paralelo.</li><li><b>Osciloscópio:</b> mostra módulo, valor de pico e ângulo de cada canal, sempre com E1 como referência (0°). Com defasagem menor que 15°, a escala se amplia sozinha.</li></ol>
 <p>A bancada abre com R1 em paralelo com L1, alimentados por E1 em 30 V.</p>`, checks:[]});
 
     { /* Lab 01 – RC */
@@ -896,7 +896,16 @@ var Core = (function(){
   }
 
   const practices = mode => mode==='dc' ? practicesDC() : (mode==='ac3' ? practicesAC3() : practicesAC1());
-  return {P, PH, ELEMS, SRC, F, W, cx, solve, practices, meas, nodeOf, abs, deg, fmt, near, freqOf};
+  /* base de tempo do osciloscópio. Normal: dois períodos em dez divisões. Se a maior defasagem for pequena
+     (abaixo de 15°), amplia em passos 1-2-5 até ela ocupar de 1,6 a 4 divisões; o ganho vertical acompanha */
+  function escalaOsc(graus, freq){
+    const g=Math.abs(graus), normal={zoom:false, msDiv:200/freq, vao:720, ganho:1};
+    if (!(g>=0.05 && g<15)) return normal;
+    const alvo=g/360*1000/freq/4, e=Math.pow(10,Math.floor(Math.log10(alvo))), m=alvo/e;
+    const msDiv=(m<=1+1e-9?1:m<=2+1e-9?2:m<=5+1e-9?5:10)*e, vao=10*msDiv*freq/1000*360;
+    return {zoom:true, msDiv, vao, ganho:1/Math.sin(vao/2*Math.PI/180)};
+  }
+  return {P, PH, ELEMS, SRC, F, W, cx, solve, practices, meas, nodeOf, abs, deg, fmt, near, freqOf, escalaOsc};
 })();
 </script>
 
@@ -1429,25 +1438,32 @@ var Core = (function(){
     for (let i=0;i<=10;i++) s+=`<line x1="${i*Wd/10}" y1="0" x2="${i*Wd/10}" y2="${H}" stroke="#1f3a33" stroke-width="${i===5?1.4:.7}"/>`;
     for (let i=0;i<=6;i++) s+=`<line x1="0" y1="${i*30}" x2="${Wd}" y2="${i*30}" stroke="#1f3a33" stroke-width="${i===3?1.4:.7}"/>`;
     const vmax=Math.max(0,...C.filter(c=>c.on&&c.x.kind==='v').map(c=>c.a)), imax=Math.max(0,...C.filter(c=>c.on&&c.x.kind==='i').map(c=>c.a));
+    const ref=C.find(c=>c.on), per=Wd/2;
+    const tempo=ms=>{ const [v,u]=ms>=0.1?[ms,'ms']:ms>=0.0001?[ms*1000,'µs']:[ms*1e6,'ns']; return `${v.toLocaleString('pt-BR',{maximumFractionDigits:v<10?2:1})} ${u}`; };
+    const dt=d=>{ const ms=Math.abs(d)/360*1000/f; return ms>=0.1||ms<1e-9?`${fmt(ms,2)} ms`:tempo(ms); };
+    C.forEach(c=>{ if (c.on && ref){ let d=(ref.ph-c.ph)*180/Math.PI; while(d>180)d-=360; while(d<=-180)d+=360; c.d=d; } });
+    /* fase pequena: a tela se aproxima da passagem por zero (só com "Medir fase" marcado) */
+    const ds=C.filter(c=>c.on).map(c=>c.d), esc=Core.escalaOsc(ui.showph&&ref?Math.max(0,...ds.map(Math.abs)):0, f);
+    const rad=Math.PI/180, zero=ref?-Math.PI/2-ref.ph:0, centro=zero+(Math.min(0,...ds)+Math.max(0,...ds))/2*rad;
+    const ang=x=>esc.zoom?centro+(x/Wd-0.5)*esc.vao*rad:4*Math.PI*x/Wd;
     C.forEach(c=>{
       if (!c.x.z) return;
-      const amp=c.on?(c.x.kind==='v'?70*c.a/vmax:48*c.a/imax):0; let d='';
-      for (let x=0;x<=Wd;x+=2){ const y=H/2-amp*Math.cos(4*Math.PI*x/Wd+c.ph); d+=(x?'L':'M')+x+','+y.toFixed(1); }
+      const amp=c.on?(c.x.kind==='v'?70*c.a/vmax:48*c.a/imax)*esc.ganho:0; let d='';
+      for (let x=0;;x+=2){ const xx=Math.min(x,Wd), y=H/2-amp*Math.cos(ang(xx)+c.ph); d+=(x?'L':'M')+xx+','+y.toFixed(1); if (xx>=Wd) break; }
       s+=`<path d="${d}" fill="none" stroke="${c.col}" stroke-width="2.2"/>`;
     });
-    const ref=C.find(c=>c.on), per=Wd/2, dt=d=>fmt(Math.abs(d)/360*1000/f,2);
-    C.forEach(c=>{ if (c.on && ref){ let d=(ref.ph-c.ph)*180/Math.PI; while(d>180)d-=360; while(d<=-180)d+=360; c.d=d; } });
     if (ui.showph && ref){
       let x1=((-Math.PI/2-ref.ph)*Wd/(4*Math.PI))%per; if (x1<0) x1+=per; if (x1<per/2) x1+=per;
-      C.filter(c=>c.on).forEach(c=>{ const x=x1+c.d/360*per; c.xc=x; s+=`<line x1="${x}" y1="14" x2="${x}" y2="${H}" stroke="${c.col}" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="${x}" cy="${H/2}" r="3.5" fill="${c.col}"/>`; });
-      const o=C.find(c=>c.on&&c!==ref);
+      C.filter(c=>c.on).forEach(c=>{ const x=esc.zoom?((zero+c.d*rad-centro)/(esc.vao*rad)+0.5)*Wd:x1+c.d/360*per; c.xc=x; s+=`<line x1="${x}" y1="14" x2="${x}" y2="${H}" stroke="${c.col}" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="${x}" cy="${H/2}" r="3.5" fill="${c.col}"/>`; });
+      const o=C.find(c=>c.on&&c!==ref&&Math.abs(c.d)>=0.05)||C.find(c=>c.on&&c!==ref);
       if (o){
         const xa=Math.min(ref.xc,o.xc), xb=Math.max(ref.xc,o.xc);
         if (xb-xa>3) s+=`<path d="M${xa},20H${xb}M${xa+5},17l-5,3l5,3M${xb-5},17l5,3l-5,3" fill="none" stroke="#e7ebf0" stroke-width="1.2"/>`;
-        const lab=`CH${ref.i+1}–CH${o.i+1}: φ = ${fmt(Math.abs(o.d),1)}° · Δt = ${dt(o.d)} ms`, lw=lab.length*6.7, lx=Math.min(Wd-lw/2-4,Math.max(lw/2+4,(xa+xb)/2));
+        const lab=`CH${ref.i+1}–CH${o.i+1}: φ = ${fmt(Math.abs(o.d),1)}° · Δt = ${dt(o.d)}`, lw=lab.length*6.7, lx=Math.min(Wd-lw/2-4,Math.max(lw/2+4,(xa+xb)/2));
         s+=`<rect x="${lx-lw/2-3}" y="1" width="${lw+6}" height="14" rx="3" fill="#0c1512" fill-opacity=".85"/><text x="${lx}" y="12" text-anchor="middle" fill="#e7ebf0">${lab}</text>`;
       }
     }
+    if (esc.zoom) s+=`<text x="${Wd-6}" y="${H-6}" text-anchor="end" fill="#e7ebf0">${tempo(esc.msDiv)}/div · ampliado</text>`;
     $('scope').innerHTML=s;
     let warn=false;
     const rows=C.map(c=>{
@@ -1459,12 +1475,13 @@ var Core = (function(){
         t+=`${val(c.a)} ${v||c.a>=1?u:'mA'} eficaz, ${val(c.a*Math.SQRT2)} ${v||c.a*Math.SQRT2>=1?u:'mA'} de pico`;
         if (ui.showph){
           t+=`, ∠ ${fmt(c.ph*180/Math.PI,1)}°`;
-          if (c!==ref){ t+=Math.abs(c.d)<0.7?`, em fase com CH${ref.i+1}`:`, ${c.d>0?'atrasado':'adiantado'} ${fmt(Math.abs(c.d),1)}° (${dt(c.d)} ms) em relação a CH${ref.i+1}`; if (c.x.kind!==ref.x.kind&&Math.abs(c.d)>90.5) warn=true; }
+          if (c!==ref){ t+=Math.abs(c.d)<0.05?`, em fase com CH${ref.i+1}`:`, ${c.d>0?'atrasado':'adiantado'} ${fmt(Math.abs(c.d),1)}° (${dt(c.d)}) em relação a CH${ref.i+1}`; if (c.x.kind!==ref.x.kind&&Math.abs(c.d)>90.5) warn=true; }
         }
       }
       return `<li><span class="chsw" style="background:${c.col}"></span><span>${t}</span></li>`;
     }).join('');
-    let note=`Tensões em uma escala e correntes em outra. Grade: ${fmt(msd,msd<1?3:2)} ms por divisão (${fmt(f,0)} Hz).`;
+    let note=`Tensões em uma escala e correntes em outra. Grade: ${esc.zoom?tempo(esc.msDiv):fmt(msd,msd<1?3:2)+' ms'} por divisão (${fmt(f,0)} Hz).`;
+    if (esc.zoom) note+=' Defasagem pequena: a escala se ampliou sozinha em torno da passagem por zero. Desmarque "Medir fase" para ver os dois períodos.';
     if (ui.showph) note+=` Ângulos em relação a ${refName()}.`;
     if (warn) note+=' Mais de 90° entre tensão e corrente costuma indicar medidor com o sentido invertido.';
     const hc=`<ul class="chread">${rows}</ul><p>${note}</p>`, cap=$('scopecap');
