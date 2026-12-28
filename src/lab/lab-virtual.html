@@ -77,8 +77,14 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .pal .sw{width:28px;padding:0;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--muted)}
 .pal button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
 .pal .sw[aria-pressed="true"]{border-color:var(--surface);box-shadow:0 0 0 3px var(--accent)}
-/* duas linhas reservadas: a bancada não pula quando a dica muda de tamanho */
-.status{font-size:13px;color:var(--muted);line-height:1.5;min-height:3em}
+/* três linhas reservadas: a bancada não pula quando a dica muda de tamanho */
+.status{font-size:13px;color:var(--muted);line-height:1.5;min-height:4.5em}
+/* em tela estreita a dica tem muitas linhas: ela e os alertas vão para baixo da bancada */
+@media (max-width:900px){
+  #alerts,.status{order:1}
+  .benchwrap~*{order:2}
+  .status{min-height:0}
+}
 .alert{border-radius:8px;padding:9px 12px;font-size:14px;font-weight:500;border:1px solid var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
 .alert.warn{border-color:var(--warn);color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
 #alerts{display:flex;flex-direction:column;gap:6px}
