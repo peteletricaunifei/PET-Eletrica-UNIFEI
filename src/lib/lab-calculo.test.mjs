@@ -82,3 +82,48 @@ test('com fase pequena a base de tempo amplia em passos 1-2-5 e a defasagem ocup
     }
   }
 });
+
+/* toques nos bornes com o wattímetro, na ordem ±I, I, ±V, V */
+function wattimetro() {
+  const q = { ip: null, in: null, vp: null, vn: null };
+  let tirado = null;
+  return {
+    q,
+    toca(j) {
+      const passo = ['ip', 'in', 'vp', 'vn'].find((t) => !q[t]) ?? 'ip';
+      const r = Core.toqueWatt(q, j, passo, tirado);
+      if (r.tira) { q[r.tira] = null; tirado = j; } else { q[r.poe] = j; tirado = null; }
+    },
+  };
+}
+
+test('wattímetro: tocar de novo no borne tira o terminal que está nele', () => {
+  const w = wattimetro();
+  w.toca('A'); w.toca('A');
+  assert.equal(w.q.ip, null);
+  w.toca('A'); w.toca('B'); w.toca('B');
+  assert.deepEqual(w.q, { ip: 'A', in: null, vp: null, vn: null });
+});
+
+test('wattímetro: o ±V entra no mesmo borne do ±I, e os dois saem um a um', () => {
+  const w = wattimetro();
+  w.toca('A'); w.toca('B'); w.toca('A');
+  assert.equal(w.q.vp, 'A');
+  w.toca('A');
+  assert.deepEqual(w.q, { ip: 'A', in: 'B', vp: null, vn: null });
+  w.toca('A');
+  assert.deepEqual(w.q, { ip: null, in: 'B', vp: null, vn: null });
+  w.toca('A'); w.toca('A');
+  assert.deepEqual(w.q, { ip: 'A', in: 'B', vp: 'A', vn: null });
+});
+
+test('wattímetro: removido um terminal, o próximo toque é dele; removidos dois, vale a ordem', () => {
+  const w = wattimetro();
+  w.toca('A'); w.toca('B'); w.toca('A'); w.toca('C');
+  w.toca('B');
+  w.toca('D');
+  assert.equal(w.q.in, 'D');
+  w.toca('C'); w.toca('D');
+  w.toca('E'); w.toca('F');
+  assert.deepEqual(w.q, { ip: 'A', in: 'E', vp: 'A', vn: 'F' });
+});
