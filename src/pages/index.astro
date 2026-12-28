@@ -6,7 +6,7 @@ import ProjetoCartao from '../components/ProjetoCartao.astro';
 import Seta from '../components/Seta.astro';
 import LabVirtual from '../components/LabVirtual.astro';
 import Raio from '../components/Raio.astro';
-import UltimaNoticia from '../components/UltimaNoticia.astro';
+import NoticiasInicio from '../components/NoticiasInicio.astro';
 import { FRENTES, PROCESSO_SELETIVO, SITE, WHATSAPP_APOIO, type Frente } from '../config';
 import { url } from '../lib/url';
 import fotoHero from '../assets/fotos/grupo-hall.jpg';
@@ -16,13 +16,12 @@ const projetos = (await getCollection('projetos', (p) => p.data.situacao === 'an
 );
 const destaques = projetos.filter((p) => p.data.destaque && p.data.imagem).slice(0, 4);
 const [principal, ...laterais] = destaques;
-const membros = await getCollection('membros');
 const eventos = (await getCollection('eventos')).sort((a, b) => a.data.ordem - b.data.ordem);
-const [ultima] = (await getCollection('noticias', (n) => !n.data.rascunho))
-  .sort((a, b) => b.data.data.valueOf() - a.data.data.valueOf());
+const noticias = (await getCollection('noticias', (n) => !n.data.rascunho))
+  .sort((a, b) => b.data.data.valueOf() - a.data.data.valueOf())
+  .slice(0, 3);
 
 const anoAtual = Math.max(...projetos.map((p) => p.data.ano));
-const anos = new Date().getFullYear() - SITE.anoFundacao;
 const contar = (f: Frente) => projetos.filter((p) => p.data.frentes.includes(f)).length;
 
 const atalhos = [
@@ -38,12 +37,6 @@ const textoFrente: Record<Frente, string> = {
   extensao: 'Aulas de Arduino para escolas públicas de Itajubá, divulgação científica e a rede de egressos.',
 };
 
-const marcos = [
-  { ano: '1992', texto: 'Fundação, com o prof. Germano Lambert Torres como primeiro tutor' },
-  { ano: '2016', texto: 'O prof. Thiago Clé de Oliveira assume a tutoria' },
-  { ano: '2022', texto: 'O grupo completa 30 anos' },
-  { ano: String(anoAtual), texto: `${projetos.length} atividades e ${membros.length} PETianos` },
-];
 ---
 
 <Base>
@@ -114,7 +107,7 @@ const marcos = [
     </div>
   </section>
 
-  {ultima && <UltimaNoticia noticia={ultima} />}
+  {noticias.length > 0 && <NoticiasInicio noticias={noticias} />}
 
   <section class="section" aria-labelledby="oque-titulo">
     <div class="wrap trilho">
@@ -211,28 +204,6 @@ const marcos = [
           ))
         }
       </ul>
-    </div>
-  </section>
-
-  <section class="section section--papel" aria-labelledby="historia-titulo">
-    <div class="wrap">
-      <div class="cabeca">
-        <div>
-          <p class="sobretitulo">Desde {SITE.anoFundacao}</p>
-          <h2 id="historia-titulo">{anos} anos de PET Elétrica</h2>
-        </div>
-        <a href={url('/historia')} class="link-seta">Ver a linha do tempo <Seta /></a>
-      </div>
-      <ol class="marcos">
-        {
-          marcos.map((m) => (
-            <li>
-              <span class="marcos__ano">{m.ano}</span>
-              <span class="marcos__texto">{m.texto}</span>
-            </li>
-          ))
-        }
-      </ol>
     </div>
   </section>
 </Base>
@@ -759,67 +730,5 @@ const marcos = [
   .eventos__publico {
     margin-top: auto;
     padding-top: var(--sp-2);
-  }
-
-  /* ---------- Marcos ---------- */
-  .marcos {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border-top: 1px solid var(--ink);
-  }
-
-  .marcos li {
-    position: relative;
-    padding: var(--sp-6) var(--sp-5) 0 0;
-  }
-
-  .marcos li::before {
-    content: '';
-    position: absolute;
-    top: -5px;
-    left: 0;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--ink);
-  }
-
-  .marcos li:first-child::before {
-    background: var(--yellow);
-    box-shadow: 0 0 0 1px var(--ink);
-  }
-
-  .marcos__ano {
-    display: block;
-    font-family: var(--serif);
-    font-size: var(--fs-2xl);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.02em;
-    margin-bottom: var(--sp-3);
-    font-variant-numeric: lining-nums;
-  }
-
-  .marcos__texto {
-    display: block;
-    color: var(--ink-2);
-    font-size: var(--fs-sm);
-    max-width: 24ch;
-  }
-
-  @media (max-width: 52rem) {
-    .marcos {
-      grid-template-columns: 1fr 1fr;
-      row-gap: var(--sp-6);
-    }
-  }
-
-  @media (max-width: 30rem) {
-    .marcos {
-      grid-template-columns: 1fr;
-    }
   }
 </style>

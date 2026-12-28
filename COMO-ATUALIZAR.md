@@ -32,7 +32,7 @@ Este guia é para quem cuida do site e **não precisa saber programar**. Quase t
 | Eventos anuais (SEMEEL, InterPET…) | `src/data/eventos.yaml` |
 | Materiais de estudo | `src/data/materiais.yaml` |
 | Projetos | `src/content/projetos/` (um arquivo por projeto) |
-| Notícias | `src/content/noticias/` (um arquivo por notícia; a mais recente vira a faixa amarela da página inicial) |
+| Notícias | `src/content/noticias/` (um arquivo por notícia; na página inicial, a mais recente fica em destaque e as duas anteriores aparecem abaixo dela) |
 | Textos fixos das páginas (Sobre, Processo seletivo…) | `src/pages/` (peça ajuda na primeira vez) |
 
 ---

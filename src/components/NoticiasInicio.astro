@@ -1,0 +1,251 @@
+---
+// Notícias na página inicial, entre "Para alunos" e "O que é o PET":
+// a mais recente em destaque e, se houver, as duas anteriores em lista.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Seta from './Seta.astro';
+import { formatarData, url } from '../lib/url';
+
+interface Props {
+  noticias: CollectionEntry<'noticias'>[];
+}
+const [ultima, ...anteriores] = Astro.props.noticias;
+const { data, titulo, resumo, imagem, imagemAlt } = ultima.data;
+const mes = formatarData(data, { month: 'long' });
+---
+
+<section class="section" aria-labelledby="noticias-inicio-titulo">
+  <div class="wrap trilho">
+    <div class="trilho__lado">
+      <h2 class="trilho__titulo" id="noticias-inicio-titulo">Notícias</h2>
+      <p class="trilho__nota">
+        <a href={url('/eventos#noticias-titulo')} class="link-seta">Todas as notícias <Seta /></a>
+      </p>
+    </div>
+
+    <div class="noticias-inicio">
+      <article class:list={['destaque', { 'destaque--foto': imagem }]}>
+        {
+          imagem ? (
+            <div class="destaque__painel">
+              {/* a foto entra inteira, sem recorte */}
+              <Image src={imagem} alt={imagemAlt ?? ''} widths={[400, 640, 960]} sizes="(max-width: 48rem) 100vw, 24rem" />
+            </div>
+          ) : (
+            <time class="destaque__painel destaque__data" datetime={data.toISOString().slice(0, 10)}>
+              <span class="destaque__dia">{formatarData(data, { day: 'numeric' })}</span>
+              <span class="destaque__mes">de {mes}</span>
+              <span class="destaque__ano">{formatarData(data, { year: 'numeric' })}</span>
+            </time>
+          )
+        }
+        <div class="destaque__corpo">
+          <p class="destaque__selo">
+            Última notícia
+            {imagem && <time datetime={data.toISOString().slice(0, 10)}>{formatarData(data)}</time>}
+          </p>
+          <h3>
+            <a href={url(`/eventos/${ultima.id}`)}>{titulo}</a>
+          </h3>
+          <p class="destaque__resumo">{resumo}</p>
+          <span class="destaque__ler" aria-hidden="true">Ler notícia <Seta /></span>
+        </div>
+      </article>
+
+      {
+        anteriores.length > 0 && (
+          <ul class="anteriores" aria-label="Notícias anteriores">
+            {anteriores.map((n) => (
+              <li>
+                <a href={url(`/eventos/${n.id}`)}>
+                  <time datetime={n.data.data.toISOString().slice(0, 10)}>{formatarData(n.data.data)}</time>
+                  <span>{n.data.titulo}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .noticias-inicio {
+    min-width: 0;
+  }
+
+  .destaque {
+    position: relative;
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+  }
+
+  .destaque--foto {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+
+  .destaque__painel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: var(--yellow);
+    color: var(--on-yellow);
+  }
+
+  .destaque__painel :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .destaque__data {
+    padding: var(--sp-5);
+    line-height: 1.35;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+
+  .destaque__dia {
+    font-family: var(--serif);
+    font-size: var(--fs-2xl);
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: lining-nums;
+  }
+
+  .destaque__corpo {
+    align-self: center;
+    padding: var(--sp-6);
+  }
+
+  .destaque__selo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+    margin: 0 0 var(--sp-2);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+
+  .destaque h3 {
+    margin: 0 0 var(--sp-3);
+    font-size: var(--fs-lg);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .destaque h3 a {
+    text-decoration: none;
+  }
+
+  /* o cartão inteiro é clicável, mas o leitor de tela anuncia só o título */
+  .destaque h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .destaque:has(a:focus-visible) {
+    outline: 3px solid var(--navy);
+    outline-offset: 3px;
+  }
+
+  .destaque h3 a:focus-visible {
+    outline: none;
+  }
+
+  .destaque__resumo {
+    max-width: 56ch;
+    margin: 0 0 var(--sp-4);
+    color: var(--ink-2);
+  }
+
+  .destaque__ler {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.3em;
+  }
+
+  .destaque__ler :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.35s var(--ease);
+  }
+
+  .destaque:hover .destaque__ler :global(svg) {
+    transform: translateX(5px);
+  }
+
+  .anteriores {
+    list-style: none;
+    margin: var(--sp-4) 0 0;
+    padding: 0;
+  }
+
+  .anteriores a {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--sp-2) var(--sp-5);
+    padding-block: var(--sp-4);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .anteriores a:hover span {
+    text-decoration: underline;
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+
+  .anteriores time {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .anteriores span {
+    font-family: var(--serif);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  @media (max-width: 40rem) {
+    .destaque,
+    .destaque--foto,
+    .anteriores a {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* no celular a data vira uma faixa em uma linha só */
+    .destaque__data {
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: baseline;
+      gap: 0.35rem;
+      padding: var(--sp-3) var(--sp-5);
+    }
+
+    .destaque__dia {
+      font-size: var(--fs-xl);
+    }
+
+    .destaque__corpo {
+      padding: var(--sp-5);
+    }
+  }
+</style>
