@@ -11,7 +11,7 @@
 /* Layout: bancada (SVG fiel ao laboratório) à esquerda, prática guiada e instrumentos à direita; telas de análise sob a bancada. */
 :root{
   --bg:#e9ecf0; --surface:#ffffff; --ink:#1b2430; --muted:#5a6676; --line:#d0d6de;
-  --accent:#b85f00; --accent-soft:#fdebcf; --good:#1c8548; --bad:#c22f28; --warn:#9a6700;
+  --accent:#b85f00; --accent-soft:#fdebcf; --good:#1c8548; --bad:#c22f28; --warn:#8a5c00;
   --display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
   --body:"IBM Plex Sans","Segoe UI",Helvetica,Arial,sans-serif;
   --mono:"IBM Plex Mono",Consolas,Menlo,monospace;
@@ -64,8 +64,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 }
 @media (max-width:900px){.meters{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
-.card h2{font-size:18px;font-weight:600}
-.card h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.card h2,.card h3.tit{font-size:18px;font-weight:600;text-transform:none;letter-spacing:.01em;color:inherit}
+.card h2.rot,.card h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tool{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-weight:500;font-size:14px}
@@ -100,7 +100,13 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .jh{fill:#454a52}
 .swl{fill:#2a1c00;font-size:10.5px;font-weight:600;letter-spacing:.08em}
 .hit{fill:transparent;cursor:pointer;outline:none;touch-action:none}
-.hit:focus-visible{stroke:#0b63f6;stroke-width:3}
+.hit:focus-visible{outline:none}
+/* anel de foco em duas cores: aparece tanto no módulo claro quanto no painel escuro */
+#foco .f1{fill:none;stroke:#000;stroke-width:7}
+#foco .f2{fill:none;stroke:#fff;stroke-width:3}
+.cables{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cables li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.cables li>span:nth-child(2){flex:1 1 220px;color:var(--ink)}
 .ptxt{fill:#3d4652;font-size:14px;font-weight:600;letter-spacing:.08em}
 .plab{fill:#1b2430;font-size:22px;font-weight:700;text-anchor:middle}
 .psub{fill:#5a6676;font-size:11.5px;font-weight:500;text-anchor:middle}
@@ -228,6 +234,7 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
   </div>
 </header>
 
+<noscript><p class="alert warn" style="margin:16px 20px">O Lab Virtual precisa de JavaScript para funcionar.</p></noscript>
 <main class="layout">
   <section class="benchcol" aria-label="Bancada">
     <div class="toolbar" role="group" aria-label="Ferramentas">
@@ -248,8 +255,14 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
         <g id="hits"></g>
         <g id="marks" class="nopick"></g>
         <g id="grips"></g>
+        <g id="foco" class="nopick"></g>
       </svg>
     </div>
+    <details class="cfg">
+      <summary id="cablesum">Cabos ligados</summary>
+      <p>A mesma montagem em texto. Use estes botões para prender o alicate amperímetro ou remover um cabo pelo teclado.</p>
+      <ul class="cables" id="cables"></ul>
+    </details>
     <details class="cfg">
       <summary>Configurar caixa resistiva</summary>
       <p>Na bancada real os estágios não têm exatamente 150 Ω. Digite aqui o valor medido de cada um; o simulador e o ohmímetro passam a usar esses valores.</p>
@@ -265,7 +278,7 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
 
   <aside class="side">
     <div class="card">
-      <h3>Práticas</h3>
+      <h2 class="rot">Práticas</h2>
       <div class="pnav" id="pnav" role="group" aria-label="Escolher prática"></div>
       <div id="pbody"></div>
     </div>
@@ -275,7 +288,7 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
     <h2 id="hmed">Medidores</h2>
     <div class="meters">
     <div class="card meter">
-      <div class="row"><h3>Voltímetros / Ohmímetros</h3><button type="button" class="btn" id="addv" aria-label="Adicionar voltímetro / ohmímetro">+ Medidor</button></div>
+      <div class="row"><h3>Voltímetros / Ohmímetros</h3><button type="button" class="btn" id="addv" aria-label="+ Medidor (voltímetro ou ohmímetro)">+ Medidor</button></div>
       <div id="vlist" class="mlist"></div>
       <svg class="howto" viewBox="0 0 320 118" role="img" aria-label="Esquema de ligação do voltímetro: as duas pontas ficam em paralelo com a carga, a vermelha no lado positivo e a preta (COM) no outro">
         <g fill="none" stroke="currentColor" stroke-width="1.6">
@@ -1075,6 +1088,59 @@ var Core = (function(){
     }
     Object.keys(J).forEach(id=>{ h+=`<circle class="hit" data-jack="${id}" cx="${J[id].x}" cy="${J[id].y}" r="17" tabindex="0" role="button" aria-label="${esc(J[id].label)}"/>`; });
     $('static').innerHTML=s; $('hits').innerHTML=h+kh;
+    ordenarFoco();
+  }
+
+  /* o Tab segue o desenho: módulo por módulo, elemento por elemento, e depois o painel */
+  function ordenarFoco(){
+    const chave=el=>{
+      const b=el.getBBox(), x=Math.round(b.x+b.width/2), y=b.y+b.height/2;
+      if (y<272) return [0, mods().findIndex(m=>x>=m.x && x<m.x+MW), x, y];
+      if (is3()) return [1, el.dataset.jack?0:el.dataset.breaker?1:2, y, x];
+      const k=x<600?0:1, dx=x-UX[k], col=isDC()?0:dx<200?0:dx<262?1:dx<414?2:3;
+      return [1, k, col, y, x];
+    };
+    const comparar=(a,b)=>{ for (let i=0;i<Math.max(a.length,b.length);i++){ const d=(a[i]||0)-(b[i]||0); if (d) return d; } return 0; };
+    [...$('hits').children].map(el=>[chave(el),el]).sort((a,b)=>comparar(a[0],b[0])).forEach(([,el])=>$('hits').appendChild(el));
+  }
+
+  /* lista dos cabos e nome de cada borne com o que está ligado nele */
+  const nomeBorne=id=>J[id]?J[id].label:id;
+  function renderCables(){
+    const m=selA(), n=state.wires.length;
+    $('cablesum').textContent='Cabos ligados ('+n+')';
+    const h=n?state.wires.map((w,i)=>{
+      const aqui=state.clamps.filter(c=>c.wire===w.id).map(c=>'A'+c.id), tem=m.wire===w.id, desc=nomeBorne(w.a)+' → '+nomeBorne(w.b);
+      return `<li><span class="chsw" style="background:${w.color}"></span><span>Cabo ${i+1}: ${esc(desc)}${aqui.length?' (alicate '+aqui.join(', ')+')':''}</span><button type="button" class="btn" data-wclamp="${w.id}" aria-label="${tem?'Tirar':'Pôr'} alicate A${m.id} no cabo ${i+1}">${tem?'Tirar':'Pôr'} alicate A${m.id}</button><button type="button" class="btn" data-wdel="${w.id}" aria-label="Remover cabo ${i+1}">Remover</button></li>`;
+    }).join(''):'<li>Nenhum cabo ligado.</li>';
+    const el=$('cables'); if (el.dataset.h!==h){ el.innerHTML=h; el.dataset.h=h; }
+    bench.querySelectorAll('[data-jack]').forEach(hit=>{
+      const id=hit.dataset.jack, ligados=state.wires.filter(w=>w.a===id||w.b===id).map(w=>nomeBorne(w.a===id?w.b:w.a)), extra=[];
+      if (ligados.length) extra.push('ligado a '+ligados.join(' e a '));
+      state.volts.forEach(v=>{ const q=(v.ohm?'ohmímetro ':'V')+v.id; if (v.red===id) extra.push('ponta vermelha de '+q); if (v.black===id) extra.push('ponta preta de '+q); });
+      if (!isDC()) state.watts.forEach(v=>WL.forEach(t=>{ if (v[t]===id) extra.push('cabo '+WLAB[t]+' de W'+v.id); }));
+      if (ui.pending===id) extra.push('início do cabo escolhido');
+      const nome=[nomeBorne(id),...extra].join(', ');
+      if (hit.getAttribute('aria-label')!==nome) hit.setAttribute('aria-label',nome);
+    });
+  }
+
+  /* o foco volta ao mesmo botão quando uma lista é redesenhada */
+  const CHAVES=['data-msel','data-mohm','data-mdel','data-mflip','data-prac','data-chdel','data-wclamp','data-wdel'];
+  function marcaFoco(){
+    const a=document.activeElement, box=a&&a.closest&&a.closest('#vlist,#alist,#wlist,#pbody,#pnav,#chlist,#cables');
+    if (!box) return null;
+    const k=CHAVES.find(k=>a.hasAttribute(k));
+    return {box:box.id, sel:k?`[${k}="${a.getAttribute(k)}"]`:(a.id?'#'+a.id:null)};
+  }
+  function voltaFoco(f){
+    if (!f) return;
+    const a=document.activeElement;
+    if (a && a!==document.body && a.isConnected && !a.disabled) return;
+    const box=$(f.box); let n=f.sel&&box.querySelector(f.sel);
+    if (!n || n.disabled) n=box.querySelector('button:not([disabled]),select,input');
+    if (!n){ box.tabIndex=-1; n=box; }
+    n.focus();
   }
 
   function wireGeom(w){
@@ -1094,7 +1160,8 @@ var Core = (function(){
   }
 
   const fV=(x)=>fmt(x,Math.abs(x)<100?2:1);
-  function render(){
+  function render(){ const foco=marcaFoco(); desenha(); voltaFoco(foco); }
+  function desenha(){
     const r=compute();
     let d='', top='';   /* top: dígitos da fonte CC, por cima dos cabos */
     ELEMS.forEach(e=>{
@@ -1198,7 +1265,7 @@ var Core = (function(){
     if (r.over.length) al+=`<div class="alert warn">Sobretensão em ${r.over.map(id=>SW[id]?SW[id].name:id).join(', ')}: mais de 250 V em estágio de 220 V. No laboratório isso danifica o módulo.</div>`;
     const live=state.volts.filter(m=>r.volts[m.id]&&r.volts[m.id].live);
     if (live.length) al+=`<div class="alert warn">${live.map(m=>'V'+m.id).join(', ')} em função ohmímetro com o circuito energizado. Desligue as fontes antes de medir resistência.</div>`;
-    $('alerts').innerHTML=al;
+    if ($('alerts').dataset.h!==al){ $('alerts').innerHTML=al; $('alerts').dataset.h=al; }
     const WH=['cabo 1 de 4, entrada de corrente (±I): toque no borne de onde a corrente vem, do lado da fonte.','cabo 2 de 4, saída de corrente (I): toque no borne da carga. A corrente passa por dentro do wattímetro, que fica em série, no lugar de um cabo.','cabo 3 de 4, tensão (±V): toque no mesmo ponto da entrada de corrente.','cabo 4 de 4, tensão (V): toque no retorno da carga, o neutro ou a outra fase.'];
     const v=selV();
     const hints={
@@ -1207,10 +1274,11 @@ var Core = (function(){
       clamp: `Alicate A${selA().id}: toque em um cabo para abraçá-lo. Toque de novo no mesmo cabo para retirar.`,
       watt: `Wattímetro W${selW().id}, ${WH[ui.wstep]} Arraste o corpo do wattímetro para mudá-lo de lugar.`,
       del: 'Remover: toque em um cabo para retirá-lo, ou na ponta de um medidor, em um alicate ou no corpo de um wattímetro para tirá-lo.'};
-    $('status').textContent=hints[ui.tool];
+    if ($('status').textContent!==hints[ui.tool]) $('status').textContent=hints[ui.tool];
     document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===ui.tool?'true':'false'));
     document.querySelectorAll('#pal button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.col||null)===ui.color?'true':'false'));
     renderMeters(r);
+    renderCables();
     renderAnalyzer(r);
     const ctx=scopeCtx(r);
     if (!isDC()){ renderPhasor(r,ctx); renderScope(r,ctx); }
@@ -1402,7 +1470,7 @@ var Core = (function(){
     const all=cur.checks.length>0 && stk.size===cur.checks.length;
     if (all) ui.done.add(key);
     $('pnav').innerHTML=list.map(p=>{ const k=state.mode+':'+p.id, d=ui.done.has(k); return `<button type="button" data-prac="${p.id}" aria-pressed="${p.id===cur.id}" class="${d?'done':''}" title="${esc(p.title)}">${p.nav}${d?' ✓':''}</button>`; }).join('');
-    let h=`<h2>${cur.title}</h2>${cur.html}`;
+    let h=`<h3 class="tit">${cur.title}</h3>${cur.html}`;
     if (cur.checks.length){
       if (custom()) h+=`<p class="cfgnote">A caixa resistiva está com valores ajustados. Os valores esperados e a verificação automática consideram 150 Ω por estágio, então itens podem não marcar; compare com os seus cálculos feitos com os valores medidos.</p>`;
       h+=`<div class="pacts"><label for="showexp"><input type="checkbox" id="showexp" ${ui.showExp?'checked':''}> Mostrar valores esperados</label><button type="button" class="btn" id="preset">Recomeçar verificação</button></div>`;
@@ -1622,6 +1690,17 @@ var Core = (function(){
     ELEMS.forEach(e=>state.sw[e.id]=false); ui.pending=null; ui.trip=null; ui.trip1=null; ui.probe='red';
   }
   $('clear').addEventListener('click',()=>{ blank(); render(); });
+  $('cables').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if (!b) return;
+    if (b.dataset.wclamp){ const id=+b.dataset.wclamp, m=selA(); if (m.wire===id) m.wire=null; else { m.wire=id; m.flip=false; } }
+    else if (b.dataset.wdel) removeWire(+b.dataset.wdel);
+    render();
+  });
+  bench.addEventListener('focusin',e=>{
+    const t=e.target; if (!t.classList || !t.classList.contains('hit') || !t.matches(':focus-visible')) return;
+    $('foco').innerHTML=['f1','f2'].map(c=>{ const k=t.cloneNode(false); ['tabindex','role','style','aria-label','aria-checked','aria-valuenow','aria-valuemin','aria-valuemax','data-jack','data-sw','data-out','data-breaker','data-knob','data-vstep'].forEach(a=>k.removeAttribute(a)); k.setAttribute('class',c); return k.outerHTML; }).join('');
+  });
+  bench.addEventListener('focusout',()=>{ $('foco').innerHTML=''; });
 
   /* cada bancada guarda a própria montagem */
   const stash={}, pracBy={ac1:'livre',ac3:'livre',dc:'livre'};
@@ -1649,7 +1728,7 @@ var Core = (function(){
   /* configuração da caixa resistiva: valor real de cada estágio */
   $('rcfg').innerHTML=RIDS.map((id,i)=>`<label for="rv${i+1}">R${i+1}<input type="text" id="rv${i+1}" data-rv="${id}" value="150" inputmode="decimal" autocomplete="off"><span>Ω</span></label>`).join('');
   function syncR(){ RIDS.forEach((id,i)=>{ const el=$('rv'+(i+1)); if (document.activeElement!==el) el.value=String(+rOf(id).toFixed(1)).replace('.',','); }); $('rreset').disabled=!custom(); buildStatic(); render(); }
-  $('rcfg').addEventListener('change',e=>{ const id=e.target.dataset.rv; if (!id) return; const v=parseFloat(String(e.target.value).replace(',','.')); if (v>=1&&v<=10000) state.rv[id]=Math.round(v*10)/10; e.target.blur(); syncR(); });
+  $('rcfg').addEventListener('change',e=>{ const id=e.target.dataset.rv; if (!id) return; const v=parseFloat(String(e.target.value).replace(',','.')); if (v>=1&&v<=10000) state.rv[id]=Math.round(v*10)/10; e.target.value=String(+rOf(id).toFixed(1)).replace('.',','); syncR(); });
   $('rrand').addEventListener('click',()=>{ const t=(+$('rtol').value)/100; RIDS.forEach(id=>{ state.rv[id]=Math.round(150*(1+(Math.random()*2-1)*t)*10)/10; }); syncR(); });
   $('rreset').addEventListener('click',()=>{ state.rv={}; syncR(); });
   $('rreset').disabled=true;
