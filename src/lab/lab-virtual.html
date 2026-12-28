@@ -1227,7 +1227,7 @@ var Core = (function(){
         s+=`<text x="${x0+334}" y="${y0+36}" text-anchor="middle" style="font-size:13px;font-weight:700;letter-spacing:.08em" fill="#cdd3da">TENSÃO</text>`;
       });
     }
-    Object.keys(J).forEach(id=>{ h+=`<circle class="hit" data-jack="${id}" cx="${J[id].x}" cy="${J[id].y}" r="${matchMedia('(pointer:coarse)').matches?22:17}" tabindex="0" role="button" aria-label="${esc(J[id].label)}"/>`; });
+    Object.keys(J).forEach(id=>{ h+=`<circle class="hit" data-jack="${id}" cx="${J[id].x}" cy="${J[id].y}" r="17" tabindex="0" role="button" aria-label="${esc(J[id].label)}"/>`; });
     $('static').innerHTML=s; $('hits').innerHTML=h+kh;
     ordenarFoco();
   }
