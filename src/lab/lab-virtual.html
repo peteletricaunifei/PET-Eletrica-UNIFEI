@@ -127,10 +127,11 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .nopick{pointer-events:none}
 .rub{fill:none;stroke:#101214;stroke-width:3;stroke-dasharray:7 6}
 
-.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.screens{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr);gap:12px}
 .screens>.analisador{grid-column:1/-1}
-.screens .scr{height:240px}   /* diagrama fasorial e osciloscópio do mesmo tamanho */
-@media (max-width:900px){.screens{grid-template-columns:minmax(0,1fr)}}
+.screens .scr{height:280px}   /* mesma altura: o diagrama fasorial quadrado, o osciloscópio retangular */
+#phasor{max-width:280px;margin-inline:auto}
+@media (max-width:900px){.screens{grid-template-columns:minmax(0,1fr)}.screens #phasor{height:auto;aspect-ratio:1}.screens #scope{height:auto;aspect-ratio:16/9}}
 .tblwrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13.5px}
 th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -1413,6 +1414,8 @@ var Core = (function(){
     $('phasor').innerHTML=s;
   }
 
+  /* largura do desenho para uma altura de 180, conforme o formato da tela (nunca mais estreito que 16:9) */
+  function larguraScope(){ const b=$('scope').getBoundingClientRect(); return b.width&&b.height?Math.max(320,Math.round(180*b.width/b.height)):320; }
   function renderScope(r,ctx){
     const {S,C}=ctx;
     const opts=S.map(x=>`<option value="${x.key}">${x.name}</option>`).join('');
@@ -1421,8 +1424,9 @@ var Core = (function(){
     ui.chs.forEach((c,i)=>{ const q=$('chs'+i); if (q) q.value=c.src; });
     $('addch').disabled=ui.chs.length>=6||!S.length;
     const f=r.f, msd=200/f;   /* a tela mostra dois períodos em dez divisões */
-    const Wd=320,H=180; let s='';
-    for (let i=0;i<=10;i++) s+=`<line x1="${i*32}" y1="0" x2="${i*32}" y2="${H}" stroke="#1f3a33" stroke-width="${i===5?1.4:.7}"/>`;
+    const Wd=larguraScope(),H=180; let s='';
+    $('scope').setAttribute('viewBox',`0 0 ${Wd} ${H}`);
+    for (let i=0;i<=10;i++) s+=`<line x1="${i*Wd/10}" y1="0" x2="${i*Wd/10}" y2="${H}" stroke="#1f3a33" stroke-width="${i===5?1.4:.7}"/>`;
     for (let i=0;i<=6;i++) s+=`<line x1="0" y1="${i*30}" x2="${Wd}" y2="${i*30}" stroke="#1f3a33" stroke-width="${i===3?1.4:.7}"/>`;
     const vmax=Math.max(0,...C.filter(c=>c.on&&c.x.kind==='v').map(c=>c.a)), imax=Math.max(0,...C.filter(c=>c.on&&c.x.kind==='i').map(c=>c.a));
     C.forEach(c=>{
@@ -1826,6 +1830,8 @@ var Core = (function(){
   $('rreset').disabled=true;
 
   applyMode(); buildStatic(); example('ac1'); render();
+  /* se a tela do osciloscópio mudar de formato (janela, guia oculto), redesenha */
+  if (window.ResizeObserver) new ResizeObserver(()=>{ if ($('scope').getAttribute('viewBox')!==`0 0 ${larguraScope()} 180`) render(); }).observe($('scope'));
 })();
 </script>
 </body>
