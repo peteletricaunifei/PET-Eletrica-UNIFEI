@@ -231,3 +231,26 @@ test('dois cabos do wattímetro no mesmo borne ficam com cabeças separadas', ()
   );
   semCobrir(pos);
 });
+
+/* Corpo do wattímetro: não pode tampar os terminais já colocados */
+const corpoEm = (c) => Core.caixa(c.x, c.y, 27, 17);
+const tampa = (c, p) => cruza(corpoEm(c), Core.caixa(p.x, p.y, 22));
+
+test('com o ±I em cima e o I embaixo do resistor, o corpo sai de cima do terminal', () => {
+  const ip = { x: 300, y: 150 }, saida = { x: 300, y: 230 };
+  const c = Core.lugarCorpo([ip, saida], { x: 300, y: 230 }, []);
+  for (const p of [ip, saida]) assert.ok(!tampa(c, p), `corpo em ${c.x},${c.y} tampa ${p.x},${p.y}`);
+});
+
+test('o corpo também não tampa os outros bornes e chaves quando há lugar', () => {
+  const terminais = [{ x: 300, y: 150 }, { x: 336, y: 150 }];
+  const bornes = [];
+  for (let x = 228; x <= 480; x += 36) bornes.push(Core.caixa(x, 150, 13), Core.caixa(x, 230, 13));
+  const c = Core.lugarCorpo(terminais, { x: 318, y: 190 }, bornes);
+  for (const b of bornes) assert.ok(!cruza(corpoEm(c), b), `corpo em ${c.x},${c.y} tampa ${b}`);
+});
+
+test('sem nada por perto, o corpo fica onde era', () => {
+  const c = Core.lugarCorpo([{ x: 300, y: 150 }], { x: 356, y: 250 }, []);
+  assert.deepEqual([c.x, c.y], [356, 250]);
+});

@@ -264,8 +264,9 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
   .toque{display:block;margin:0;min-height:3em;font-size:14px;line-height:1.45;font-weight:500}
   .hit,.wh,.grip{touch-action:auto}
   /* sem barra: o celular a mostrava sozinho quando o Lab rolava a bancada até os resistores */
-  .benchwrap{scrollbar-width:none;overflow-y:hidden}
-  .benchwrap::-webkit-scrollbar{display:none}
+  .benchwrap{overflow-y:hidden}
+  .benchwrap,#lidos,.side .pnav{scrollbar-width:none}
+  .benchwrap::-webkit-scrollbar,#lidos::-webkit-scrollbar,.side .pnav::-webkit-scrollbar{display:none}
   .wh{stroke-width:30}
   .btn,.tool,.seg button,.mname,.pnav button{min-height:44px}
   .cores>summary,.como>summary{min-height:44px;padding:13px 0}
@@ -1034,6 +1035,17 @@ var Core = (function(){
     }
     return out;
   }
+  /* corpo do wattímetro: o lugar livre mais perto do preferido; tampar um terminal dele pesa mais */
+  function lugarCorpo(terminais,pref,ocupado){
+    const opcoes=[];
+    for (let dx=-240;dx<=240;dx+=20) for (let dy=-200;dy<=200;dy+=20){
+      const x=lim(pref.x+dx,34,1166), y=lim(pref.y+dy,22,566);
+      opcoes.push({x,y,longe:Math.hypot(dx,dy*1.2),caixas:[caixa(x,y,27,17)]});
+    }
+    opcoes.sort((a,b)=>a.longe-b.longe);
+    const perto=terminais.map(p=>caixa(p.x,p.y,30,34));
+    return arrumarCabecas([{key:'c',opcoes}],[...ocupado,...perto,...perto,...perto,...perto]).c;
+  }
   /* escolhe, na ordem, o primeiro lugar livre de cada ponta (ou o que menos cobre) */
   function arrumarCabecas(pontas,ocupado){
     const occ=ocupado.slice(), out={};
@@ -1049,7 +1061,7 @@ var Core = (function(){
     return out;
   }
 
-  return {caixa, opcoesPonta, opcoesCabo, arrumarCabecas, P, PH, ELEMS, SRC, F, W, cx, solve, practices, meas, nodeOf, abs, deg, fmt, near, freqOf, escalaOsc, toqueWatt, anguloCurva, girar, noBorne, lerSalvo, limparMontagem};
+  return {caixa, lugarCorpo, opcoesPonta, opcoesCabo, arrumarCabecas, P, PH, ELEMS, SRC, F, W, cx, solve, practices, meas, nodeOf, abs, deg, fmt, near, freqOf, escalaOsc, toqueWatt, anguloCurva, girar, noBorne, lerSalvo, limparMontagem};
 })();
 </script>
 
@@ -1419,13 +1431,32 @@ var Core = (function(){
     /* a ponta que está sendo arrastada fica no dedo; as outras procuram lugar livre */
     const nodedo=()=>{ const q=ui.grip.q, x=Math.max(12,Math.min(1188,q.x)), y=Math.max(12,Math.min(578,q.y)); return {x,y,dir:x<1148,base:y-7}; };
     const aparelhos=[], cabecas=[];
+    /* o corpo do wattímetro também foge dos bornes, chaves e botões da bancada */
+    const proibido=[];
+    if (state.watts.some(q=>WL.some(t=>q[t]))){
+      Object.keys(J).forEach(id=>proibido.push(Core.caixa(J[id].x,J[id].y,13)));
+      bench.querySelectorAll('[data-sw],[data-breaker],[data-out],[data-vstep],[data-knob]').forEach(el=>{
+        const r=el.getBoundingClientRect(), a=svgPt({clientX:r.left,clientY:r.top}), b=svgPt({clientX:r.right,clientY:r.bottom}); proibido.push([a.x,a.y,b.x,b.y]); });
+    }
     state.watts.forEach(q=>{
       const T={}; WL.forEach(t=>{ T[t]=tip(`w:${q.id}:${t}`,q[t]); });
       const placed=WL.filter(t=>T[t]); if (!placed.length) return;
       const bk=`w:${q.id}:body`; let bx,by;
       if (arr===bk){ bx=ui.grip.pt.x; by=ui.grip.pt.y; }
-      else if (q.pos){ bx=q.pos.x; by=q.pos.y; }
-      else if (T.ip&&T.in){ bx=(T.ip.x+T.in.x)/2; by=(T.ip.y+T.in.y)/2+40; } else { bx=T[placed[0]].x+56; by=T[placed[0]].y+46; }
+      else {
+        const terminais=placed.filter(t=>arr!==`w:${q.id}:${t}`).map(t=>T[t]);
+        /* a posição escolhida com o dedo vale enquanto não tampar um terminal */
+        if (q.pos && terminais.every(p=>Math.abs(p.x-q.pos.x)>=39||Math.abs(p.y-q.pos.y)>=29)){ bx=q.pos.x; by=q.pos.y; }
+        else {
+          if (T.ip&&T.in){ bx=(T.ip.x+T.in.x)/2; by=(T.ip.y+T.in.y)/2+40; } else { bx=T[placed[0]].x+56; by=T[placed[0]].y+46; }
+          /* se os terminais estão na parte da bancada que aparece na tela, o corpo fica nela também */
+          const v=bench.parentElement.getBoundingClientRect(), e=svgPt({clientX:v.left,clientY:v.top}).x, d=svgPt({clientX:v.right,clientY:v.top}).x;
+          const fora=terminais.every(p=>p.x>e&&p.x<d)?[[-99,0,e,600],[d,0,1299,600]]:[];
+          ({x:bx,y:by}=Core.lugarCorpo(terminais,{x:bx,y:by},[...proibido,...ocupado,...fora]));
+          /* com os quatro ligados o lugar fica guardado, para o corpo não pular enquanto se rola a bancada */
+          if (!arr && WL.every(t=>q[t])) q.pos={x:bx,y:by};
+        }
+      }
       bx=Math.max(34,Math.min(1166,bx)); by=Math.max(22,Math.min(566,by));
       if (arr!==bk) ocupado.push(Core.caixa(bx,by,27,17));
       aparelhos.push({q,T,placed,bk,bx,by});
@@ -1784,7 +1815,7 @@ var Core = (function(){
       } else if (ui.tool==='watt'){
         const q=selW(), i=passoDaVez(), r=Core.toqueWatt(q,j,WL[i],ui.tirado);
         if (r.tira){ q[r.tira]=null; ui.tirado=j; ui.wstep=WL.indexOf(r.tira); }
-        else { q[r.poe]=j; ui.tirado=null; ui.wstep=(i+1)%4; }
+        else { q[r.poe]=j; ui.tirado=null; ui.wstep=(i+1)%4; if (WL.every(t=>q[t])) q.pos=null; }
       } else if (ui.tool==='del'){
         const x=Core.noBorne(state,j);
         if (x && x.cabo) removeWire(x.cabo);
