@@ -89,6 +89,16 @@ const ESTILO_E_SCRIPT = `
 .sug .sug__fechar{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:0;margin:0;padding:0;background:transparent;color:#181547;font-size:28px;font-weight:400;line-height:1}
 .sug .sug__fechar:hover{background:#f1f1f6}
 html:has(.sug__janela[open]){overflow:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .sug-bug{transition:opacity .2s,visibility .2s,scale .12s}
+  .sug-bug.no-topo{opacity:0}
+  .sug-bug:active{scale:.94}
+  .sug__janela{opacity:0;scale:.96;transition:opacity .15s,scale .15s,overlay .15s allow-discrete,display .15s allow-discrete}
+  .sug__janela[open]{opacity:1;scale:1;transition-duration:.2s}
+  .sug__janela::backdrop{background:rgb(16 14 51 / 0);transition:background-color .15s,overlay .15s allow-discrete,display .15s allow-discrete}
+  .sug__janela[open]::backdrop{background:rgb(16 14 51 / .6);transition-duration:.2s}
+  @starting-style{.sug__janela[open]{opacity:0;scale:.96}.sug__janela[open]::backdrop{background:rgb(16 14 51 / 0)}}
+}
 @media print{.sug-bug{display:none}}
 </style>
 <script>

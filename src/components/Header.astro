@@ -453,6 +453,31 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     display: none;
   }
 
+  @media (min-width: 48.01rem) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .menu .sub__lista {
+      opacity: 0;
+      translate: 0 -0.35rem;
+      transition: opacity 0.1s var(--ease), translate 0.1s var(--ease), display 0.1s allow-discrete;
+    }
+
+    :global(html.js) .sub__botao[aria-expanded='true'] + .sub__lista {
+      opacity: 1;
+      translate: 0 0;
+      transition-duration: 0.15s;
+    }
+
+    @starting-style {
+      :global(html.js) .sub__botao[aria-expanded='true'] + .sub__lista {
+        opacity: 0;
+        translate: 0 -0.35rem;
+      }
+    }
+
+    :global(html.js) .sub:has(:focus-visible) .sub__lista {
+      transition: none;
+    }
+  }
+
   /* Sem JavaScript, o submenu abre pelo mouse ou pelo teclado só com CSS */
   @media (min-width: 48.01rem) {
     :global(html:not(.js)) .sub:hover .sub__lista,

@@ -496,7 +496,7 @@ table {
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   cursor: pointer;
-  transition: background-color var(--dur-rapida) var(--ease), color var(--dur-rapida) var(--ease), border-color var(--dur-rapida) var(--ease);
+  transition: background-color var(--dur-rapida) var(--ease), color var(--dur-rapida) var(--ease), border-color var(--dur-rapida) var(--ease), scale 0.12s var(--ease);
 }
 
 .btn svg {
@@ -512,7 +512,7 @@ table {
 }
 
 .btn:active {
-  transform: translateY(1px);
+  scale: 0.97;
 }
 
 .btn--primary {
@@ -578,8 +578,10 @@ table {
   transition: transform 0.3s var(--ease);
 }
 
-.link-seta:hover svg {
-  transform: translateX(4px);
+@media (hover: hover) {
+  .link-seta:hover svg {
+    transform: translateX(4px);
+  }
 }
 
 /* =====================================================================

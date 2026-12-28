@@ -162,9 +162,11 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
     transition: transform 0.35s var(--ease);
   }
 
-  .links a:hover :global(svg) {
-    transform: translateX(4px);
-    color: var(--ink);
+  @media (hover: hover) {
+    .links a:hover :global(svg) {
+      transform: translateX(4px);
+      color: var(--ink);
+    }
   }
 
   .canal {
@@ -253,6 +255,21 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
     height: 0.8rem;
     background: var(--navy);
     clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .videos__capa img,
+    .videos__play {
+      transition: scale 0.25s var(--ease);
+    }
+
+    .videos li:hover .videos__capa img {
+      scale: 1.05;
+    }
+
+    .videos li:hover .videos__play {
+      scale: 1.12;
+    }
   }
 
   .videos h3 {

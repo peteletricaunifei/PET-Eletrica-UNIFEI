@@ -85,7 +85,14 @@ const planejamento = DOCUMENTOS.find((g) => g.id === 'planejamentos')!.arquivos[
     if (contagem) contagem.textContent = `${n} ${n === 1 ? 'atividade' : 'atividades'}`;
   }
 
-  botoes.forEach((b) => b.addEventListener('click', () => aplicar(b.dataset.filtro ?? 'todas')));
+  const lista = document.querySelector<HTMLElement>('[data-lista]');
+  const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
+  botoes.forEach((b) =>
+    b.addEventListener('click', () => {
+      aplicar(b.dataset.filtro ?? 'todas');
+      if (!semMovimento.matches) lista?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+    }),
+  );
   const inicial = location.hash.slice(1);
   aplicar(['ensino', 'pesquisa', 'extensao'].includes(inicial) ? inicial : 'todas');
 </script>
@@ -130,7 +137,11 @@ const planejamento = DOCUMENTOS.find((g) => g.id === 'planejamentos')!.arquivos[
     background: none;
     border: 0;
     cursor: pointer;
-    transition: color 0.2s;
+    transition: color 0.2s, scale 0.12s var(--ease);
+  }
+
+  .filtros button:active {
+    scale: 0.97;
   }
 
   .filtros button span {

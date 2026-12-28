@@ -109,8 +109,10 @@ import { CONTATO } from '../config';
     transition: transform 0.35s var(--ease);
   }
 
-  .redes a:hover :global(svg) {
-    transform: translateX(4px);
-    color: var(--ink);
+  @media (hover: hover) {
+    .redes a:hover :global(svg) {
+      transform: translateX(4px);
+      color: var(--ink);
+    }
   }
 </style>

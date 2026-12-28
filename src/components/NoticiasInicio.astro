@@ -184,8 +184,10 @@ const mes = formatarData(data, { month: 'long' });
     transition: transform 0.35s var(--ease);
   }
 
-  .destaque:hover .destaque__ler :global(svg) {
-    transform: translateX(5px);
+  @media (hover: hover) {
+    .destaque:hover .destaque__ler :global(svg) {
+      transform: translateX(5px);
+    }
   }
 
   .anteriores {
