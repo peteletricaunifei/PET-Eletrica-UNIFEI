@@ -57,9 +57,9 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
 
   <div class="wrap rodape__base">
     <p>
-      © {ano} {SITE.nome}. Programa de Educação Tutorial, Ministério da Educação. Universidade Federal de Itajubá.{' '}
-      <a href={url('/creditos')}>Créditos das fotos</a>
+      © {ano} {SITE.nome}. Programa de Educação Tutorial, Ministério da Educação. Universidade Federal de Itajubá.
     </p>
+    <p class="rodape__creditos"><a href={url('/creditos')}>Créditos das fotos</a></p>
   </div>
 </footer>
 
@@ -205,6 +205,11 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
   }
 
   .rodape__base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2) var(--sp-5);
     margin-top: var(--sp-6);
     padding-top: var(--sp-4);
     border-top: 1px solid var(--line-2);
@@ -216,10 +221,15 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
     margin: 0;
   }
 
-  /* link dentro da frase: não vira botão alto no celular */
+  /* canto direito, também quando quebra para a linha de baixo */
+  .rodape__base .rodape__creditos {
+    margin-left: auto;
+  }
+
   .rodape .rodape__base a {
-    display: inline;
+    display: inline-block;
     min-height: 0;
+    padding-block: 0.2rem;
     color: var(--ink-2);
     text-decoration: underline;
     text-underline-offset: 0.2em;
