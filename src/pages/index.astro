@@ -109,46 +109,40 @@ const textoFrente: Record<Frente, string> = {
 
   {noticias.length > 0 && <NoticiasInicio noticias={noticias} />}
 
-  <section class="section" aria-labelledby="oque-titulo">
+  <section class="section section--papel" aria-labelledby="oque-titulo">
     <div class="wrap trilho">
       <div class="trilho__lado">
         <h2 class="trilho__titulo" id="oque-titulo">O que é o PET</h2>
+        <p class="trilho__nota">Todo PETiano participa das três frentes ao longo do tempo no grupo, com 20 horas por semana.</p>
       </div>
-      <div class="oque">
-        <p class="lead">
-          O PET (Programa de Educação Tutorial) é um programa do Ministério da Educação: um grupo de alunos,
-          orientado por um professor tutor, que ensina, pesquisa e leva conhecimento para fora da universidade.
-        </p>
-        <p>
-          O PET Elétrica reúne alunos de Engenharia Elétrica e Eletrônica da UNIFEI, em atividades que vão de
-          grupos de estudos a aulas de Arduino para escolas públicas de Itajubá.
-        </p>
-        <a href={url('/sobre')} class="link-seta">Conhecer o PET Elétrica <Seta /></a>
+      <div>
+        <div class="oque">
+          <p class="lead">
+            O PET (Programa de Educação Tutorial) é um programa do Ministério da Educação: um grupo de alunos,
+            orientado por um professor tutor, que ensina, pesquisa e leva conhecimento para fora da universidade.
+          </p>
+          <p>
+            O PET Elétrica reúne alunos de Engenharia Elétrica e Eletrônica da UNIFEI, em atividades que vão de
+            grupos de estudos a aulas de Arduino para escolas públicas de Itajubá.
+          </p>
+          <a href={url('/sobre')} class="link-seta">Conhecer o PET Elétrica <Seta /></a>
+        </div>
+        <ol class="frentes">
+          {
+            (Object.keys(FRENTES) as Frente[]).map((f) => (
+              <li class={`frentes__item frentes__item--${f}`}>
+                <h3>{FRENTES[f].nome}</h3>
+                <p>{textoFrente[f]}</p>
+                <a href={url(`/projetos#${f}`)} class="link-seta">
+                  {contar(f)} {contar(f) === 1 ? 'atividade' : 'atividades'} em {anoAtual}
+                  <span class="visually-hidden"> de {FRENTES[f].nome.toLowerCase()}</span>
+                  <Seta />
+                </a>
+              </li>
+            ))
+          }
+        </ol>
       </div>
-    </div>
-  </section>
-
-  <section class="section section--papel" aria-labelledby="frentes-titulo">
-    <div class="wrap trilho">
-      <div class="trilho__lado">
-        <h2 class="trilho__titulo" id="frentes-titulo">Três frentes, um só grupo</h2>
-        <p class="trilho__nota">Todo PETiano participa das três ao longo do tempo no grupo, com 20 horas por semana.</p>
-      </div>
-      <ol class="frentes">
-        {
-          (Object.keys(FRENTES) as Frente[]).map((f) => (
-            <li class={`frentes__item frentes__item--${f}`}>
-              <h3>{FRENTES[f].nome}</h3>
-              <p>{textoFrente[f]}</p>
-              <a href={url(`/projetos#${f}`)} class="link-seta">
-                {contar(f)} {contar(f) === 1 ? 'atividade' : 'atividades'} em {anoAtual}
-                <span class="visually-hidden"> de {FRENTES[f].nome.toLowerCase()}</span>
-                <Seta />
-              </a>
-            </li>
-          ))
-        }
-      </ol>
     </div>
   </section>
 
@@ -167,17 +161,6 @@ const textoFrente: Record<Frente, string> = {
           {laterais.map((p) => <ProjetoCartao projeto={p} lateral />)}
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="section section--amarelo citacao" aria-label="Missão">
-    <div class="wrap">
-      <figure class="citacao__fig">
-        <blockquote>
-          <p>Desenvolver atividades acadêmicas em padrões de qualidade de excelência e estimular uma atuação profissional pautada pela ética e pela cidadania.</p>
-        </blockquote>
-        <figcaption>Missão do PET Elétrica, Planejamento Anual {anoAtual}</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -432,6 +415,7 @@ const textoFrente: Record<Frente, string> = {
   /* ---------- O que é o PET ---------- */
   .oque {
     max-width: 46rem;
+    margin-bottom: var(--sp-7);
   }
 
   /* ---------- Atalhos ---------- */
@@ -516,6 +500,7 @@ const textoFrente: Record<Frente, string> = {
     list-style: none;
     margin: 0;
     padding: 0;
+    border-top: 1px solid var(--line);
   }
 
   .frentes__item {
@@ -525,10 +510,6 @@ const textoFrente: Record<Frente, string> = {
     align-items: baseline;
     padding-block: var(--sp-5);
     border-bottom: 1px solid var(--line);
-  }
-
-  .frentes__item:first-child {
-    padding-top: 0;
   }
 
   @media (max-width: 48rem) {
@@ -594,54 +575,6 @@ const textoFrente: Record<Frente, string> = {
 
   .destaques__lado > :global(*:first-child) {
     padding-top: 0;
-  }
-
-  /* ---------- Citação ---------- */
-  .citacao__fig {
-    margin: 0;
-    max-width: 58rem;
-    margin-inline: auto;
-    text-align: center;
-  }
-
-  .citacao blockquote {
-    margin: 0;
-  }
-
-  .citacao blockquote p {
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 400;
-    font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.6rem);
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-    margin: 0;
-    text-wrap: balance;
-  }
-
-  .citacao blockquote p::before {
-    content: '“';
-  }
-
-  .citacao blockquote p::after {
-    content: '”';
-  }
-
-  .citacao figcaption {
-    margin-top: var(--sp-5);
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    color: var(--ink-3);
-  }
-
-  .citacao figcaption::before {
-    content: '';
-    display: block;
-    width: 2.5rem;
-    height: 2px;
-    margin: 0 auto var(--sp-4);
-    background: var(--yellow);
   }
 
   /* ---------- Eventos ---------- */
