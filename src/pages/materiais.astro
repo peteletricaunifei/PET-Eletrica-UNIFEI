@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Cabecalho from '../components/Cabecalho.astro';
 import Seta from '../components/Seta.astro';
 import LabVirtual from '../components/LabVirtual.astro';
-import { CONTATO, DRIVE_MATERIAIS } from '../config';
+import { CONTATO, DRIVE_MATERIAIS, WHATSAPP_APOIO } from '../config';
 import { url } from '../lib/url';
 
 const materiais = (await getCollection('materiais')).sort((a, b) => a.data.disciplina.localeCompare(b.data.disciplina));
@@ -51,7 +51,7 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
   <section class="section" id="drive">
     <div class="wrap trilho">
       <h2 class="trilho__titulo">Listas e materiais</h2>
-      <div class="drive">
+      <div class="bloco">
         <p class="lead ajuda">As listas e os materiais ficam no Drive do PET, separados por disciplina.</p>
         <div class="btn-row">
           <a class="btn btn--accent" href={DRIVE_MATERIAIS} rel="noopener">
@@ -66,15 +66,23 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
   <section class="section section--papel">
     <div class="wrap trilho">
       <h2 class="trilho__titulo">Precisa de ajuda?</h2>
-      <p class="lead ajuda">
-        O <a href={url('/projetos/grupo-de-estudos')}>Grupo de Estudos</a> atende alunos de Engenharia Elétrica e
-        Eletrônica na sala do PET, nos laboratórios e pelo WhatsApp.
-        {youtube && (
-          <>
-            {' '}Novas videoaulas saem no <a href={youtube.url} rel="noopener">canal do PET no YouTube</a>.
-          </>
-        )}
-      </p>
+      <div class="bloco">
+        <p class="lead ajuda">
+          O <a href={url('/projetos/grupo-de-estudos')}>Grupo de Estudos</a> atende alunos de Engenharia Elétrica e
+          Eletrônica na sala do PET, nos laboratórios e pelo WhatsApp.
+          {youtube && (
+            <>
+              {' '}Novas videoaulas saem no <a href={youtube.url} rel="noopener">canal do PET no YouTube</a>.
+            </>
+          )}
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--accent" href={WHATSAPP_APOIO} rel="noopener">
+            Entrar no grupo de apoio no WhatsApp
+            <Seta />
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 </Base>
@@ -134,7 +142,7 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
     margin: 0;
   }
 
-  .drive {
+  .bloco {
     display: grid;
     gap: var(--sp-5);
     justify-items: start;

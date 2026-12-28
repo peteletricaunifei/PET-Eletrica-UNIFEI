@@ -25,6 +25,9 @@ export const CONTATO = {
 // Pasta do Google Drive com listas e materiais (aparece na aba Materiais).
 export const DRIVE_MATERIAIS = 'https://drive.google.com/drive/folders/1a9-_vPIEj488BPxFP_ZTxInWv3K5egez?usp=sharing';
 
+/** Convite do grupo de apoio no WhatsApp. O grupo é da turma de 2026: trocar quando abrirem o do ano seguinte. */
+export const WHATSAPP_APOIO = 'https://chat.whatsapp.com/GUK16nC9YGBBwYfRjNZX4w';
+
 // ---------------------------------------------------------------------
 // PROCESSO SELETIVO
 // Quando abrir um edital: mude "aberto" para true e preencha os campos.
