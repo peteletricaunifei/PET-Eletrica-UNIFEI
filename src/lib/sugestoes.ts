@@ -11,7 +11,6 @@ export function caixaSugestoes(): string {
     <div>
       <h2 id="sug-titulo">Sugestões e problemas no site</h2>
       <p>Achou um erro ou tem uma ideia? Conte ao PET: isso ajuda a manter o site e o Lab Virtual.</p>
-      <p class="sug__nota">A mensagem chega em <a href="mailto:${CONTATO.email}">${CONTATO.email}</a> pelo serviço FormSubmit, que guarda uma cópia por 30 dias. Não escreva senhas nem dados de outras pessoas.</p>
     </div>
     <form class="sug__form" action="${ENVIO_SUGESTOES}" method="POST" data-ajax="${ajax}" data-email="${CONTATO.email}">
       <fieldset>
@@ -36,8 +35,6 @@ export function caixaSugestoes(): string {
 .sug__in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 56px;max-width:1120px;margin:0 auto}
 .sug h2{margin:0 0 10px;font-family:'Source Serif 4 Variable',Georgia,serif;font-size:26px;font-weight:600;line-height:1.2;letter-spacing:normal;text-transform:none;color:#181547}
 .sug p{margin:0 0 10px;max-width:46ch}
-.sug__nota{font-size:13px;color:#4f4e66}
-.sug__nota a{color:#181547}
 .sug__form{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;margin:0}
 .sug fieldset{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 4px;padding:0;border:0}
 .sug legend{padding:0;margin-bottom:4px;font-weight:600}
@@ -66,13 +63,18 @@ export function caixaSugestoes(): string {
     dados.pagina=location.href.split('#')[0]+' (tela de '+window.innerWidth+' px)';
     botao.disabled=true; aviso.textContent='Enviando…';
     fetch(f.dataset.ajax,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(dados)})
-      .then(function(r){ return r.json().then(function(j){ if (!r.ok || String(j.success)==='false') throw new Error('recusado'); }); })
+      .then(function(r){ return r.json().then(function(j){ if (!r.ok || String(j.success)==='false') throw new Error(j.message || 'resposta '+r.status); }); })
       .then(function(){ f.reset(); aviso.textContent='Mensagem enviada. Obrigado!'; })
-      .catch(function(){
+      .catch(function(erro){
+        /* o aviso diz o motivo, para quem cuida do site saber o que corrigir */
+        var motivo = /activat/i.test(erro.message) ? 'O envio ainda não foi ativado: falta confirmar o e-mail do FormSubmit na caixa do PET.'
+          : erro.name==='TypeError' ? 'Não consegui falar com o serviço de envio (internet ou bloqueador de anúncios).'
+          : 'O serviço de envio recusou a mensagem.';
+        console.warn('Envio de sugestão falhou:', erro.message);
         var a=document.createElement('a');
         a.href='mailto:'+f.dataset.email+'?subject='+encodeURIComponent(dados.tipo+' sobre o site')+'&body='+encodeURIComponent(dados.mensagem+'\\n\\nPágina: '+dados.pagina);
         a.textContent='envie pelo seu e-mail';
-        aviso.textContent='Não foi possível enviar por aqui. Sua mensagem continua no campo; se preferir, ';
+        aviso.textContent=motivo+' Sua mensagem continua no campo; se preferir, ';
         aviso.appendChild(a); aviso.appendChild(document.createTextNode('.'));
       })
       .then(function(){ botao.disabled=false; });
