@@ -116,8 +116,8 @@ A foto do topo da página inicial é `grupo-pet-2026.jpg` (no computador ela ocu
 ### Publicar um planejamento ou edital
 Coloque o PDF em `public/documentos/` (nome sem espaços nem acentos, ex.: `planejamento-2027.pdf`) e adicione uma linha em `DOCUMENTOS`, no arquivo `src/config.ts`, acima das mais antigas. Antes de publicar, confira se o PDF não tem dados pessoais (CPF, telefone, e-mail particular, notas de alunos).
 
-### Adicionar um vídeo em Materiais
-Em `src/data/materiais.yaml`, copie um bloco de vídeo e troque o título e o link. A miniatura aparece sozinha. Em uma playlist, escreva também `capa:` com o código de um vídeo dela (o que vem depois de `v=` no endereço).
+### Adicionar uma playlist em Materiais
+Em `src/data/materiais.yaml`, copie um bloco e troque o título, o link da playlist e a `capa:`, que é o código de um vídeo dela (o que vem depois de `v=` no endereço do vídeo).
 
 ### Sugestões e problemas enviados pelo site
 Nas páginas do site, o botão com um bug no canto da tela abre o formulário; no Lab Virtual ele fica no fim da página. As mensagens chegam no e-mail do PET pelo serviço gratuito FormSubmit.

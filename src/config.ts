@@ -70,6 +70,7 @@ export const DOCUMENTOS = [
 export type ItemMenu = { titulo: string; href: string; filhos?: { titulo: string; href: string }[] };
 
 export const MENU: ItemMenu[] = [
+  { titulo: 'Início', href: '/' },
   {
     titulo: 'Sobre',
     href: '/sobre',

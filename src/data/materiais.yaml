@@ -5,24 +5,49 @@
 
 - id: videoaulas
   disciplina: Videoaulas
-  descricao: Aulas publicadas no canal do PET no YouTube.
+  descricao: Playlists do canal do PET no YouTube.
   links:
-    - titulo: 'Playlist de Circuitos Polifásicos'
+    - titulo: 'Álgebra Linear Aplicada (ELE204)'
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JqhANoRM12EqV2wJH0udAwR
+      tipo: video
+      capa: kLuVFLRqSJA
+    - titulo: 'Equações Diferenciais A (MAT00D)'
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2Jrgxbl6IUB_wWh4phcA-HZk
+      tipo: video
+      capa: 3R6dPdP6DOc
+    - titulo: 'Eletrotécnica Geral I (EEL301)'
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JoxpL7m_KIeqr4kk-NB3PPp
+      tipo: video
+      capa: j8bsxMa5rHs
+    - titulo: 'Eletrônica Analógica I (ELT303)'
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2Jr-8BE_StMD8_a2iOj1Aoef
+      tipo: video
+      capa: yB33HT-G0qM
+    - titulo: 'Circuitos Magnéticos (ELE401)'
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JoMbsWzAoSyjaKZikMEZTWT
+      tipo: video
+      capa: H2XQ4efwqPE
+    - titulo: 'Circuitos Polifásicos (ELE402)'
       url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JqQobPY3iH-xuAVjcAmOhzW
       tipo: video
       capa: Xe5Wx53Pq9I
-    - titulo: 'Equações Diferenciais A, aula 1: fator integrante'
-      url: https://www.youtube.com/watch?v=3R6dPdP6DOc
+    - titulo: 'Eletrônica Digital I (ELT502)'
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JoJjJUGFAv0hvPL1OaOQCoj
       tipo: video
-    - titulo: 'Equações Diferenciais A, aula 2: modelagem'
-      url: https://www.youtube.com/watch?v=cx7ePDbIURE
+      capa: N1tAgR3vsoo
+    - titulo: 'Conversão Eletromecânica de Energia I (ELE506)'
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JpS9S-uT_tvrUZ4KXuQqfWB
       tipo: video
-    - titulo: 'Circuitos 1: resolução de provas anteriores'
-      url: https://www.youtube.com/watch?v=STLc3uHFXdc
+      capa: XvuPUKhmHbg
+    - titulo: 'Análise de Sistemas de Energia Elétrica I (EEL701)'
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JpXNXzOGkChjmpaC0F33dex
       tipo: video
-    - titulo: 'Circuitos 2: prova P2 de 2023 resolvida'
-      url: https://www.youtube.com/watch?v=FxYJ0VPDU7E
+      capa: rThkuTn_jSE
+    - titulo: 'HP 50g aplicada à Engenharia Elétrica'
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JrBBZdtI6eknCmsOmZSmU6G
       tipo: video
-    - titulo: 'Circuitos Elétricos II: Thévenin e Norton'
-      url: https://www.youtube.com/watch?v=-M88ZIh_-AM
+      capa: O9zbt4YviZ8
+    - titulo: 'ENAPET 2020'
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JoikymnKLvwL2i8WatbQZRX
       tipo: video
+      capa: XdeDrG4PHFM
