@@ -67,10 +67,12 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .card h2,.card h3.tit{font-size:18px;font-weight:600;text-transform:none;letter-spacing:.01em;color:inherit}
 .card h2.rot,.card h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tool{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-weight:500;font-size:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tool{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;font-weight:500;font-size:14px}
 .tool svg{width:18px;height:18px;flex:none}
 .tool[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+#undo{margin-left:4px}
+.tool[aria-disabled="true"]{opacity:.45;cursor:default}
 .pal{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .pal span{margin-right:4px}
 .pal button{height:28px;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:0 10px;font-size:13px}
@@ -260,6 +262,7 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
       <button type="button" class="tool" data-tool="clamp" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 4.2A6 6 0 1 0 15 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M10 13v5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Alicate amperímetro</button>
       <button type="button" class="tool aconly" data-tool="watt" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 7l2.2 6.5L10 8.5l2.3 5L14.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Wattímetro</button>
       <button type="button" class="tool" data-tool="del" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Remover</button>
+      <button type="button" class="tool" id="undo" aria-disabled="true" aria-keyshortcuts="Control+Z" title="Desfazer o último passo (Ctrl+Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4L3.5 8.500 8 13M4 8.500h7.500a5 5 0 0 1 0 10H9" transform="translate(0 -1.500)" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>Desfazer</button>
     </div>
     <div class="pal" id="pal" role="group" aria-label="Cor do cabo"></div>
     <div id="alerts" aria-live="assertive"></div>
@@ -408,7 +411,7 @@ var Core = (function(){
     ZS: 0.05,      // impedância interna de cada fonte (ohms)
     RN: 0.01,      // resistência do retorno de neutro da rede trifásica (ohms)
     RWIRE: 0.01,   // resistência de um cabo (ohms)
-    GMIN: 1e-7,    // fuga de cada borne para a referência (S)
+    GMIN: 1e-12,   // fuga de cada borne para a referência (S): muito menor que a do voltímetro, para não inventar leitura
     RVOLT: 10e6,   // impedância de entrada do voltímetro (ohms)
     RAMM: 0.01,    // resistência da bobina de corrente do wattímetro (ohms)
     RWPOT: 1e6,    // resistência da bobina de tensão do wattímetro (ohms)
@@ -633,7 +636,7 @@ var Core = (function(){
     const L=[];
     L.push({id:'livre', nav:'Livre', title:'Montagem livre (CA monofásica)',
       html:`<p>Bancada com duas fontes CA isoladas, E1 e E2, cada uma com bornes + e −. As duas trabalham em fase (∠ 0°) e na mesma frequência, ajustada no controle de frequência de E1 (10 a 1000 Hz).</p>
-<ol><li><b>Fontes:</b> gire o botão de tensão de cada uma e ligue a saída no interruptor ao lado dos bornes. Fonte desligada fica aberta: para anular uma fonte, desligue-a e ponha um cabo no lugar dela.</li><li><b>Cabos:</b> toque em um borne e depois em outro, ou arraste. As pontas dos medidores e os alicates também podem ser arrastados.</li><li><b>Estágios:</b> cada estágio só conduz com a chave em LIGA. Para 500 mH, ponha dois indutores em paralelo; para 9,5 µF, dois capacitores em série; para 75 Ω, dois resistores em paralelo.</li><li><b>Osciloscópio:</b> mostra módulo, valor de pico e ângulo de cada canal, sempre com E1 como referência (0°).</li></ol>
+<ol><li><b>Fontes:</b> gire o botão de tensão de cada uma e ligue a saída no interruptor ao lado dos bornes. Fonte desligada fica aberta: para anular uma fonte, desligue-a e ponha um cabo no lugar dela.</li><li><b>Cabos:</b> toque em um borne e depois em outro, ou arraste. As pontas dos medidores e os alicates também podem ser arrastados. Errou? O botão Desfazer (Ctrl+Z) volta um passo.</li><li><b>Estágios:</b> cada estágio só conduz com a chave em LIGA. Para 500 mH, ponha dois indutores em paralelo; para 9,5 µF, dois capacitores em série; para 75 Ω, dois resistores em paralelo.</li><li><b>Osciloscópio:</b> mostra módulo, valor de pico e ângulo de cada canal, sempre com E1 como referência (0°).</li></ol>
 <p>A bancada abre com R1 em paralelo com L1, alimentados por E1 em 30 V.</p>`, checks:[]});
 
     { /* Lab 01 – RC */
@@ -1166,7 +1169,7 @@ var Core = (function(){
   }
 
   const fV=(x)=>fmt(x,Math.abs(x)<100?2:1);
-  function render(){ const foco=marcaFoco(); desenha(); voltaFoco(foco); }
+  function render(){ const foco=marcaFoco(); desenha(); registra(); voltaFoco(foco); }
   function desenha(){
     const r=compute();
     let d='', top='';   /* top: dígitos da fonte CC, por cima dos cabos */
@@ -1283,13 +1286,13 @@ var Core = (function(){
     const WH=['cabo 1 de 4, entrada de corrente (±I): toque no borne de onde a corrente vem, do lado da fonte.','cabo 2 de 4, saída de corrente (I): toque no borne da carga. A corrente passa por dentro do wattímetro, que fica em série, no lugar de um cabo.','cabo 3 de 4, tensão (±V): toque no mesmo ponto da entrada de corrente.','cabo 4 de 4, tensão (V): toque no retorno da carga, o neutro ou a outra fase.'];
     const v=selV();
     const hints={
-      wire: ui.pending ? 'Agora toque no segundo borne para concluir o cabo. Esc cancela.' : 'Cabo: toque em dois bornes para ligá-los. Arraste a ponta de um cabo para trocá-la de borne, ou o meio do cabo para tirá-lo do caminho. Toque num cabo pronto para pintá-lo com a cor escolhida.',
+      wire: ui.pending ? 'Agora toque no segundo borne para concluir o cabo. Esc cancela.' : 'Cabo: toque em dois bornes, ou arraste de um até o outro. Para trocar uma ponta de borne, arraste o cabo perto dela; pelo meio, você só o afasta. Toque num cabo pronto para pintá-lo com a cor escolhida.',
       volt: `${v.ohm?'Ohmímetro':'Voltímetro'} V${v.id}: toque no borne onde vai a ponta ${pontaDaVez(v)==='red'?'vermelha (+)':'preta (COM)'}. Toque de novo no borne para tirar a ponta, ou numa ponta na bancada para tirar o medidor.${v.ohm?' Meça com as fontes desligadas.':''}`,
       clamp: `Alicate A${selA().id}: toque em um cabo para abraçá-lo. Para retirar, toque no próprio alicate ou de novo no cabo.`,
       watt: `Wattímetro W${selW().id}, ${WH[passoDaVez()]} Toque no corpo do wattímetro (W${selW().id}) para tirá-lo, ou arraste-o para mudá-lo de lugar.`,
       del: 'Remover: toque em um cabo para retirá-lo, ou na ponta de um medidor, em um alicate ou no corpo de um wattímetro para tirá-lo.'};
     if ($('status').textContent!==hints[ui.tool]) $('status').textContent=hints[ui.tool];
-    document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===ui.tool?'true':'false'));
+    document.querySelectorAll('.tool[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===ui.tool?'true':'false'));
     document.querySelectorAll('#pal button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.col||null)===ui.color?'true':'false'));
     renderMeters(r);
     nomearBornes();
@@ -1599,7 +1602,7 @@ var Core = (function(){
     if (g){ down={x:e.clientX,y:e.clientY,active:false,mode:'grip',key:g.dataset.grip,jack:null,wire:null}; return; }
     if (ui.tool!=='wire') return;
     const t=e.target.closest('[data-jack],[data-wire]'); if (!t) return;
-    down={x:e.clientX,y:e.clientY,active:false,jack:t.dataset.jack||null,wire:t.dataset.wire?+t.dataset.wire:null,mode:null,end:null};
+    down={x:e.clientX,y:e.clientY,de:svgPt(e),active:false,jack:t.dataset.jack||null,wire:t.dataset.wire?+t.dataset.wire:null,mode:null,end:null};
   });
   window.addEventListener('pointermove',e=>{
     if (!down) return;
@@ -1607,11 +1610,16 @@ var Core = (function(){
       if (Math.hypot(e.clientX-down.x,e.clientY-down.y)<6) return;
       down.active=true;
       if (down.mode==='grip'){ down.off=Object.assign({ox:0,oy:0},GR[down.key]); ui.pending=null; }
-      else if (down.jack){
-        const ws=state.wires.filter(w=>w.a===down.jack||w.b===down.jack);
-        if (ws.length && !ui.pending){ const w=ws[ws.length-1]; down.mode='end'; down.wire=w.id; down.end=w.a===down.jack?'a':'b'; }
-        else { down.mode='new'; ui.pending=down.jack; }
-      } else { down.mode='bend'; ui.pending=null; }
+      /* arrastar de um borne cria sempre um cabo novo; para trocar uma ponta de borne, arrasta-se o cabo perto dela */
+      else if (down.jack){ down.mode='new'; ui.pending=down.jack; }
+      else {
+        /* o quarto do cabo junto de cada ponta move a ponta; o meio só afasta o cabo */
+        const w=state.wires.find(x=>x.id===down.wire), dist=e2=>Math.hypot(J[w[e2]].x-down.de.x, J[w[e2]].y-down.de.y);
+        let onde=0.5;
+        if (w){ const g=wireGeom(w); let bd=Infinity; for (let s=0;s<=1;s+=0.02){ const p=g.at(s), d=Math.hypot(p.x-down.de.x,p.y-down.de.y); if (d<bd){ bd=d; onde=s; } } }
+        if (w && (onde<0.25||onde>0.75)){ down.mode='end'; down.end=dist('a')<dist('b')?'a':'b'; } else down.mode='bend';
+        ui.pending=null;
+      }
     }
     const q=svgPt(e);
     if (down.mode==='grip') ui.grip={key:down.key,pt:{x:q.x+down.off.ox,y:q.y+down.off.oy}};
@@ -1670,7 +1678,7 @@ var Core = (function(){
   document.addEventListener('keydown',e=>{ if (e.key==='Escape' && ui.pending){ ui.pending=null; ui.ptr=null; render(); } });
   const wfirst=()=>{ const q=selW(), i=WL.findIndex(t=>!q[t]); return i<0?0:i; };
   const pick=tool=>{ ui.tool=tool; ui.probe='red'; ui.pending=null; ui.ptr=null; ui.wstep=wfirst(); };
-  document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>{ pick(b.dataset.tool); render(); }));
+  document.querySelectorAll('.tool[data-tool]').forEach(b=>b.addEventListener('click',()=>{ pick(b.dataset.tool); render(); }));
   $('pal').innerHTML=`<span>Cor do cabo</span><button type="button" data-col="" title="Cor conforme o borne">Automática</button>`+PAL.map(([c,n])=>`<button type="button" class="sw" data-col="${c}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('');
   $('pal').addEventListener('click',e=>{ const b=e.target.closest('button'); if (!b) return; const keep=ui.tool==='wire'?ui.pending:null; ui.color=b.dataset.col||null; pick('wire'); ui.pending=keep; render(); });
   $('pnav').addEventListener('click',e=>{ const b=e.target.closest('[data-prac]'); if (b){ ui.prac=b.dataset.prac; const sc=$('pbody').closest('.card'); if (sc) sc.scrollTop=0; render(); const n=$('pnav').querySelector(`[data-prac="${ui.prac}"]`); if (n) n.focus(); } });
@@ -1722,7 +1730,37 @@ var Core = (function(){
     if (!is3()) [1,2].forEach(k=>{ state.src[k].on=false; });
     ELEMS.forEach(e=>state.sw[e.id]=false); ui.pending=null; ui.trip=null; ui.trip1=null; ui.probe='red';
   }
-  $('clear').addEventListener('click',()=>{ blank(); render(); });
+  /* ---------------- desfazer ---------------- */
+  /* cada bancada tem o próprio histórico; um passo é qualquer mudança em cabos, chaves ou medidores */
+  const MAXH=60, hist={ac1:[],ac3:[],dc:[]}, atual={};
+  let antesDeLimpar=null;   /* "Limpar montagem" também desliga fontes e zera os canais */
+  const montagem=()=>JSON.stringify({wires:state.wires,sw:state.sw,volts:state.volts,clamps:state.clamps,watts:state.watts});
+  function registra(){
+    if (down && down.active) return;   /* no meio de um arraste ainda não é um passo */
+    const m=montagem(), k=state.mode;
+    if (atual[k]!==undefined && atual[k]!==m){ hist[k].push({m:atual[k], extra:antesDeLimpar}); if (hist[k].length>MAXH) hist[k].shift(); }
+    atual[k]=m; antesDeLimpar=null;
+    $('undo').setAttribute('aria-disabled',hist[k].length?'false':'true');
+  }
+  function desfazer(){
+    const passo=hist[state.mode].pop(); if (!passo) return;
+    Object.assign(state,JSON.parse(passo.m));
+    const x=passo.extra;
+    if (x){ [1,2].forEach(k=>{ state.src[k].on=x.fontes[k]; }); state.breaker=x.disjuntor; ui.chs=x.canais; }
+    const existe=(lista,id)=>lista.some(m=>m.id===id)?id:lista[0].id;
+    ui.selV=existe(state.volts,ui.selV); ui.selA=existe(state.clamps,ui.selA); ui.selW=existe(state.watts,ui.selW);
+    ui.pending=null; ui.ptr=null; ui.grip=null; ui.dragEnd=null; ui.probe='red'; ui.wstep=wfirst();
+    atual[state.mode]=passo.m;
+    render();
+  }
+  $('undo').addEventListener('click',desfazer);
+  document.addEventListener('keydown',e=>{
+    if ((e.ctrlKey||e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase()==='z' && !e.target.closest('input,select,textarea')){ e.preventDefault(); desfazer(); }
+  });
+  $('clear').addEventListener('click',()=>{
+    antesDeLimpar={fontes:{1:state.src[1].on,2:state.src[2].on}, disjuntor:state.breaker, canais:ui.chs.map(c=>({...c}))};
+    blank(); render();
+  });
   bench.addEventListener('focusin',e=>{
     const t=e.target; if (!t.classList || !t.classList.contains('hit') || !t.matches(':focus-visible')) return;
     $('foco').innerHTML=['f1','f2'].map(c=>{ const k=t.cloneNode(false); ['tabindex','role','style','aria-label','aria-checked','aria-valuenow','aria-valuemin','aria-valuemax','data-jack','data-sw','data-out','data-breaker','data-knob','data-vstep'].forEach(a=>k.removeAttribute(a)); k.setAttribute('class',c); return k.outerHTML; }).join('');
