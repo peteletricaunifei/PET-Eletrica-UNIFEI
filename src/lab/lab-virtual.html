@@ -1008,7 +1008,45 @@ var Core = (function(){
     o.watts.forEach(q=>PONTAS.forEach(t=>{ if (q[t] && !bornes[q[t]]) q[t]=null; }));
     o.clamps.forEach(c=>{ if (c.wire!=null && !o.wires.some(w=>w.id===c.wire)) c.wire=null; });
   }
-  return {P, PH, ELEMS, SRC, F, W, cx, solve, practices, meas, nodeOf, abs, deg, fmt, near, freqOf, escalaOsc, toqueWatt, anguloCurva, girar, noBorne, lerSalvo, limparMontagem};
+  /* Cabeças das pontas de medição: onde desenhar cada uma sem cobrir outra.
+     Cada lugar tem o ponto (x,y) e as caixas [x1,y1,x2,y2] que ocupa. */
+  const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const area=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+  const caixa=(x,y,rx,ry=rx)=>[x-rx,y-ry,x+rx,y+ry];
+  /* voltímetro: o par abre para fora; k afasta o 2º e o 3º medidor; n = letras do rótulo */
+  function opcoesPonta(p,par,lado,k,n){
+    const l=par&&par.x!==p.x?(p.x<par.x?-1:1):lado, dx=18+k*10, dy=24+k*12, larg=n*8+2, out=[];
+    for (const sobe of [dy,dy+22,dy+44,-30,-52]) for (const s of [l,-l]){
+      const x=lim(p.x+s*dx,16,1184), y=lim(p.y-sobe,19,578), dir=x<52?true:x>1148?false:s>0, base=y+(sobe>0?-7:15);
+      out.push({x,y,dir,base,caixas:[caixa(x,y,9),[dir?x+11:x-11-larg, base-11, dir?x+11+larg:x-11, base+3]]});
+    }
+    return out;
+  }
+  /* wattímetro: a cabeça fica no cabo, a caminho do aparelho; gira em volta do borne se preciso */
+  function opcoesCabo(p,corpo){
+    const L=Math.hypot(corpo.x-p.x,corpo.y-p.y)||1, a0=Math.atan2(corpo.y-p.y,corpo.x-p.x), d=Math.min(32,L*0.45), out=[];
+    for (const r of [d,d+22]) for (const g of [0,45,-45,90,-90,135,-135,180]){
+      const a=a0+g*Math.PI/180, x=lim(p.x+r*Math.cos(a),12,1188), y=lim(p.y+r*Math.sin(a),12,578);
+      out.push({x,y,caixas:[caixa(x,y,11)]});
+    }
+    return out;
+  }
+  /* escolhe, na ordem, o primeiro lugar livre de cada ponta (ou o que menos cobre) */
+  function arrumarCabecas(pontas,ocupado){
+    const occ=ocupado.slice(), out={};
+    for (const t of pontas){
+      let melhor=null, menor=Infinity;
+      for (const o of t.opcoes){
+        const c=o.caixas.reduce((s,a)=>s+occ.reduce((u,b)=>u+area(a,b),0),0);
+        if (c<menor){ menor=c; melhor=o; }
+        if (!c) break;
+      }
+      out[t.key]=melhor; occ.push(...melhor.caixas);
+    }
+    return out;
+  }
+
+  return {caixa, opcoesPonta, opcoesCabo, arrumarCabecas, P, PH, ELEMS, SRC, F, W, cx, solve, practices, meas, nodeOf, abs, deg, fmt, near, freqOf, escalaOsc, toqueWatt, anguloCurva, girar, noBorne, lerSalvo, limparMontagem};
 })();
 </script>
 
@@ -1350,6 +1388,8 @@ var Core = (function(){
     bench.dataset.tool=ui.tool; bench.classList.toggle('pendente',!!ui.pending);
     bench.querySelectorAll('[data-jack]').forEach(h=>h.classList.toggle('alvo',h.dataset.jack===alvoBorne));
     const dica=(tool,texto)=>ui.tool===tool||ui.tool==='del'?`<title>${texto}</title>`:'';
+    /* onde as cabeças das pontas não devem cair: furos dos bornes e alicates */
+    const ocupado=Object.keys(J).map(id=>Core.caixa(J[id].x,J[id].y,8));
     state.wires.forEach(x=>{
       const g=wireGeom(x);
       const presos=state.clamps.filter(m=>m.wire===x.id).map(m=>'A'+m.id), nome=`Cabo de ${nomeBorne(x.a)} até ${nomeBorne(x.b)}${presos.length?', com alicate '+presos.join(' e '):''}`;
@@ -1360,6 +1400,7 @@ var Core = (function(){
         const TT=[0.5,0.38,0.62,0.3,0.7,0.45,0.78,0.22,0.85,0.15], ok=isDC()?TT.filter(t=>{ const y=g.at(t).y; return y<298; }):TT.slice(0,6), T2=ok.length?ok:TT;
         const onde=m.t!=null?m.t:T2[n%T2.length], pt=dg||g.at(onde), a=g.ang(onde)+(m.flip?180:0), on=m.id===ui.selA&&ui.tool==='clamp';
         mk+=`<circle cx="${pt.x}" cy="${pt.y}" r="15" fill="#fff" fill-opacity=".85" stroke="#f08a00" stroke-width="${on?8:5.5}"/><polygon points="-8,-6 9,0 -8,6" fill="#1b2430" transform="translate(${pt.x} ${pt.y}) rotate(${a})"/><text x="${pt.x}" y="${pt.y-22}" text-anchor="middle" style="font-size:14px;font-weight:700" fill="#1b2430" stroke="#fff" stroke-width="3" paint-order="stroke">A${m.id}</text>`;
+        if (!dg) ocupado.push(Core.caixa(pt.x,pt.y,16),Core.caixa(pt.x,pt.y-27,12,9));
         gr+=`<circle class="grip" data-grip="a:${m.id}" cx="${pt.x}" cy="${pt.y}" r="18">${dica('clamp','Tirar o alicate A'+m.id)}</circle>`;
       });
     });
@@ -1371,26 +1412,49 @@ var Core = (function(){
     }
     const tip=(key,j)=>(ui.grip&&ui.grip.key===key)?ui.grip.pt:(j?J[j]:null);
     const lab='style="font-size:13px;font-weight:700" stroke="#fff" stroke-width="3" paint-order="stroke"';
-    const probe=(key,label,c,j,dx,dy)=>{
-      const p=tip(key,j); if (!p) return; const hx=Math.max(16,Math.min(1184,p.x+dx)), hy=p.y+dy, dir=hx<52?true:hx>1148?false:dx>0;
-      mk+=`<path d="M${p.x},${p.y}L${hx},${hy}" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="${p.x}" cy="${p.y}" r="6.5" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="${hx}" cy="${hy}" r="7.5" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${hx+(dir?11:-11)}" y="${hy+(dy<0?-7:15)}" text-anchor="${dir?'start':'end'}" ${lab} fill="${c}">${label}</text>`;
-      gr+=`<circle class="grip" data-grip="${key}" cx="${hx}" cy="${hy}" r="14">${dica('volt','Tirar a ponta '+label)}</circle>`; GR[key]={ox:p.x-hx,oy:p.y-hy};
-    };
-    state.volts.forEach((m,n)=>{ const k=n%3, nm=(m.ohm?'Ω':'V')+m.id; probe(`v:${m.id}:red`,`${nm}+`,'#e3281f',m.red,22+k*10,-24-k*12); probe(`v:${m.id}:black`,`${nm}−`,'#15171a',m.black,-22-k*10,-24-k*12); });
+    const arr=ui.grip?ui.grip.key:null;
+    /* a ponta que está sendo arrastada fica no dedo; as outras procuram lugar livre */
+    const nodedo=()=>{ const q=ui.grip.q, x=Math.max(12,Math.min(1188,q.x)), y=Math.max(12,Math.min(578,q.y)); return {x,y,dir:x<1148,base:y-7}; };
+    const aparelhos=[], cabecas=[];
     state.watts.forEach(q=>{
-      const col=wcol(q.id), T={}; WL.forEach(t=>{ T[t]=tip(`w:${q.id}:${t}`,q[t]); });
+      const T={}; WL.forEach(t=>{ T[t]=tip(`w:${q.id}:${t}`,q[t]); });
       const placed=WL.filter(t=>T[t]); if (!placed.length) return;
       const bk=`w:${q.id}:body`; let bx,by;
-      if (ui.grip&&ui.grip.key===bk){ bx=ui.grip.pt.x; by=ui.grip.pt.y; }
+      if (arr===bk){ bx=ui.grip.pt.x; by=ui.grip.pt.y; }
       else if (q.pos){ bx=q.pos.x; by=q.pos.y; }
       else if (T.ip&&T.in){ bx=(T.ip.x+T.in.x)/2; by=(T.ip.y+T.in.y)/2+40; } else { bx=T[placed[0]].x+56; by=T[placed[0]].y+46; }
       bx=Math.max(34,Math.min(1166,bx)); by=Math.max(22,Math.min(566,by));
+      if (arr!==bk) ocupado.push(Core.caixa(bx,by,27,17));
+      aparelhos.push({q,T,placed,bk,bx,by});
+    });
+    aparelhos.forEach(a=>a.placed.forEach(t=>{ const key=`w:${a.q.id}:${t}`; if (key!==arr) cabecas.push({key,opcoes:Core.opcoesCabo(a.T[t],{x:a.bx,y:a.by})}); }));
+    const volts=[];
+    state.volts.forEach((m,n)=>{
+      const nm=(m.ohm?'Ω':'V')+m.id;
+      [['red','black','+','#e3281f',1],['black','red','−','#15171a',-1]].forEach(([eu,outra,sinal,c,lado])=>{
+        const key=`v:${m.id}:${eu}`, p=tip(key,m[eu]); if (!p) return;
+        volts.push({key,p,c,label:nm+sinal});
+        if (key!==arr) cabecas.push({key,opcoes:Core.opcoesPonta(p,tip(`v:${m.id}:${outra}`,m[outra]),lado,n%3,nm.length+1)});
+      });
+    });
+    const lugar=Core.arrumarCabecas(cabecas,ocupado);
+    volts.forEach(({key,p,c,label})=>{
+      const h=key===arr?nodedo():lugar[key];
+      mk+=`<path d="M${p.x},${p.y}L${h.x},${h.y}" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="${p.x}" cy="${p.y}" r="6.5" fill="${c}" stroke="#fff" stroke-width="2"/><circle cx="${h.x}" cy="${h.y}" r="7.5" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${h.x+(h.dir?11:-11)}" y="${h.base}" text-anchor="${h.dir?'start':'end'}" ${lab} fill="${c}">${label}</text>`;
+      gr+=`<circle class="grip" data-grip="${key}" cx="${h.x}" cy="${h.y}" r="14">${dica('volt','Tirar a ponta '+label)}</circle>`; GR[key]={ox:p.x-h.x,oy:p.y-h.y};
+    });
+    aparelhos.forEach(({q,T,placed,bk,bx,by})=>{
+      const col=wcol(q.id);
+      /* os fios primeiro, para nenhum passar por cima de uma cabeça */
       placed.forEach(t=>{
-        const p=T[t], cur=t==='ip'||t==='in', L=Math.hypot(bx-p.x,by-p.y)||1, hd=Math.min(32,L*0.45), hx=p.x+(bx-p.x)/L*hd, hy=p.y+(by-p.y)/L*hd, key=`w:${q.id}:${t}`;
-        mk+=`<path d="M${p.x},${p.y}L${bx},${by}" stroke="#101214" stroke-width="${cur?8:4.5}" stroke-linecap="round" opacity=".85"/><path d="M${p.x},${p.y}L${bx},${by}" stroke="${col}" stroke-width="${cur?5:2.2}" stroke-linecap="round"/>`;
+        const p=T[t], cur=t==='ip'||t==='in', key=`w:${q.id}:${t}`, h=key===arr?nodedo():lugar[key];
+        mk+=`<path d="M${p.x},${p.y}L${h.x},${h.y}L${bx},${by}" fill="none" stroke="#101214" stroke-width="${cur?8:4.5}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><path d="M${p.x},${p.y}L${h.x},${h.y}L${bx},${by}" fill="none" stroke="${col}" stroke-width="${cur?5:2.2}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      });
+      placed.forEach(t=>{
+        const p=T[t], cur=t==='ip'||t==='in', key=`w:${q.id}:${t}`, h=key===arr?nodedo():lugar[key];
         mk+=`<circle cx="${p.x}" cy="${p.y}" r="${cur?7:5.5}" fill="${cur?col:'#fff'}" stroke="${cur?'#101214':col}" stroke-width="${cur?1.5:2.5}"/>`;
-        mk+=`<circle cx="${hx}" cy="${hy}" r="10.5" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="${hx}" y="${hy+3.6}" text-anchor="middle" style="font-size:11.5px;font-weight:700" fill="#1b2430">${WLAB[t]}</text>`;
-        gr+=`<circle class="grip" data-grip="${key}" cx="${hx}" cy="${hy}" r="14">${dica('watt','Tirar este cabo do W'+q.id)}</circle>`; GR[key]={ox:p.x-hx,oy:p.y-hy};
+        mk+=`<circle cx="${h.x}" cy="${h.y}" r="10.5" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="${h.x}" y="${h.y+3.6}" text-anchor="middle" style="font-size:11.5px;font-weight:700" fill="#1b2430">${WLAB[t]}</text>`;
+        gr+=`<circle class="grip" data-grip="${key}" cx="${h.x}" cy="${h.y}" r="14">${dica('watt','Tirar este cabo do W'+q.id)}</circle>`; GR[key]={ox:p.x-h.x,oy:p.y-h.y};
       });
       const on=q.id===ui.selW&&ui.tool==='watt';
       mk+=`<rect x="${bx-25}" y="${by-15}" width="50" height="30" rx="7" fill="${col}" stroke="${on?'#fff':'#101214'}" stroke-width="${on?3:1.5}"/><text x="${bx}" y="${by+5.5}" text-anchor="middle" style="font-size:16px;font-weight:700" fill="#fff">W${q.id}</text>`;

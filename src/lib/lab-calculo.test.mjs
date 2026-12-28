@@ -190,3 +190,44 @@ test('montagem salva: saem cabos e pontas em bornes que não existem', () => {
   assert.deepEqual(o.clamps.map((c) => c.wire), [null, 1]);
   assert.equal(o.watts[0].ip, null);
 });
+
+/* Cabeças das pontas de medição (o que se vê e se arrasta) */
+const cruza = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+const semCobrir = (pos) => {
+  const l = Object.values(pos);
+  for (let i = 0; i < l.length; i++)
+    for (let j = i + 1; j < l.length; j++)
+      for (const a of l[i].caixas)
+        for (const b of l[j].caixas) assert.ok(!cruza(a, b), `cabeça ${i} cobre a ${j}: ${a} e ${b}`);
+};
+const R1 = { x: 300, y: 150 };
+const R2 = { x: 336, y: 150 }; // borne vizinho, como na carga resistiva
+const ponta = (key, p, par, lado, k = 0) => ({ key, opcoes: Core.opcoesPonta(p, par, lado, k, 3) });
+
+test('vermelha em R1 e preta em R2 abrem para fora, sem uma cobrir a outra', () => {
+  const pos = Core.arrumarCabecas([ponta('r', R1, R2, 1), ponta('b', R2, R1, -1)], []);
+  assert.ok(pos.r.x < R1.x && pos.b.x > R2.x, `vermelha em ${pos.r.x}, preta em ${pos.b.x}`);
+  semCobrir(pos);
+});
+
+test('o nome da ponta não sai pelo alto da bancada', () => {
+  const alto = { x: 300, y: 30 };
+  for (const o of Core.opcoesPonta(alto, null, 1, 2, 3)) for (const c of o.caixas) assert.ok(c[1] >= 0, `caixa em y=${c[1]}`);
+});
+
+test('dois voltímetros nos mesmos bornes não cobrem um ao outro', () => {
+  const pos = Core.arrumarCabecas(
+    [ponta('r1', R1, R2, 1, 0), ponta('b1', R2, R1, -1, 0), ponta('r2', R1, R2, 1, 1), ponta('b2', R2, R1, -1, 1)],
+    [],
+  );
+  semCobrir(pos);
+});
+
+test('dois cabos do wattímetro no mesmo borne ficam com cabeças separadas', () => {
+  const corpo = { x: 300, y: 230 };
+  const pos = Core.arrumarCabecas(
+    ['ip', 'vp'].map((key) => ({ key, opcoes: Core.opcoesCabo(R1, corpo) })),
+    [],
+  );
+  semCobrir(pos);
+});
