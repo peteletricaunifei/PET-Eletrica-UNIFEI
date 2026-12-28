@@ -19,6 +19,7 @@
 
   /* Papel, tinta e linhas */
   --paper: #fcfcfe;
+  --surface: #ffffff;
   --paper-2: #f6f6f9;
   --ink: #14122e;
   --ink-2: #4f4e66;
@@ -58,7 +59,7 @@
   /* Tipografia */
   --serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --sans: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --fs-xs: 0.8125rem;
+  --fs-xs: 0.875rem;
   --fs-sm: 0.9375rem;
   --fs-base: 1.0625rem;
   --fs-md: clamp(1.15rem, 1.1rem + 0.25vw, 1.3rem);
@@ -76,12 +77,13 @@
   --sp-6: 2rem;
   --sp-7: 3rem;
   --sp-8: 4.5rem;
-  --section: clamp(4.5rem, 3rem + 5vw, 8.5rem);
+  --section: clamp(4rem, 2.5rem + 3.5vw, 6rem);
 
   --max: 78rem;
   --gutter: clamp(1.25rem, 0.6rem + 3vw, 3rem);
   --rail: 17rem;
   --measure: 66ch;
+  --radius-sm: 8px;
   --radius: 12px;
   --radius-lg: 24px;
   --radius-pill: 999px;
@@ -155,7 +157,7 @@ h4 {
 }
 
 h1 { font-size: var(--fs-3xl); line-height: 1.02; letter-spacing: -0.02em; }
-h2 { font-size: var(--fs-2xl); letter-spacing: -0.018em; }
+h2 { font-size: var(--fs-xl); letter-spacing: -0.018em; }
 h3 { font-size: var(--fs-lg); line-height: 1.18; }
 h4 { font-size: var(--fs-md); line-height: 1.25; }
 
@@ -198,7 +200,7 @@ strong {
   outline: 2px solid var(--navy);
   outline-offset: 3px;
   box-shadow: 0 0 0 5px var(--yellow);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 ::selection {
@@ -294,6 +296,16 @@ table {
   padding-top: 0;
 }
 
+/* Assuntos vizinhos sem faixa de cor no meio ficam mais juntos */
+.section:not(.section--tinta, .section--papel, .section--amarelo):has(+ .section:not(.section--tinta, .section--papel, .section--amarelo)) {
+  padding-bottom: calc(var(--section) * 0.75);
+}
+
+/* Páginas internas: o conteúdo começa logo abaixo da capa */
+.abertura + .section {
+  padding-top: var(--sp-7);
+}
+
 /* Faixas de cor: cada assunto ganha a sua */
 .section--papel {
   background: var(--paper-2);
@@ -345,10 +357,8 @@ table {
   display: block;
   margin: 0 0 var(--sp-3);
   font-family: var(--sans);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--ink-2);
 }
 
@@ -367,10 +377,8 @@ table {
   border-top: 1px solid var(--ink);
 }
 
-
-
 .trilho__titulo {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-xl);
   line-height: 1.15;
   margin: 0;
 }
@@ -403,8 +411,6 @@ table {
   padding-bottom: var(--sp-5);
   border-bottom: 1px solid var(--line-2);
 }
-
-
 
 .cabeca h2 {
   margin: 0;
@@ -475,7 +481,6 @@ table {
    BOTÕES E LINKS
    ===================================================================== */
 .btn {
-  border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -576,7 +581,7 @@ table {
 }
 
 /* =====================================================================
-   FOTOS (cantos retos, sem moldura)
+   FOTOS (cantos arredondados, sem moldura)
    ===================================================================== */
 .foto {
   border-radius: var(--radius-lg);

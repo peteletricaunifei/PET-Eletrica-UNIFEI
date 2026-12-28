@@ -27,7 +27,7 @@ const proporcao = imagem ? (imagem.width / imagem.height).toFixed(3) : '2';
 ---
 
 <section
-  class:list={['abertura', 'escuro', { 'abertura--foto': imagem, 'abertura--inteira': imagem && fotoInteira, 'abertura--lateral': imagem && fotoLateral, 'abertura--direita': imagem && fotoDireita }]}
+  class:list={['abertura', 'escuro', { 'abertura--foto': imagem, 'abertura--inteira': imagem && fotoInteira, 'abertura--lateral': imagem && fotoLateral, 'abertura--direita': imagem && fotoDireita, 'abertura--longa': titulo.length > 32 }]}
   style={imagem && (fotoInteira || fotoLateral || fotoDireita) ? `--proporcao:${proporcao}` : undefined}
 >
   {
@@ -302,6 +302,13 @@ const proporcao = imagem ? (imagem.width / imagem.height).toFixed(3) : '2';
     max-width: 15ch;
     color: var(--on-navy);
     text-wrap: balance;
+  }
+
+  /* título com muitas letras não pode tomar a tela inteira */
+  .abertura--longa h1 {
+    max-width: 20ch;
+    font-size: clamp(2rem, 1.3rem + 2.4vw, 3.25rem);
+    line-height: 1.08;
   }
 
   .lead {

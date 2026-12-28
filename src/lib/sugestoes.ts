@@ -63,7 +63,7 @@ const ESTILO_E_SCRIPT = `
 .sug legend{padding:0;margin-bottom:4px;font-weight:600}
 .sug fieldset label{display:inline-flex;align-items:center;gap:7px;min-height:32px;font-weight:400}
 .sug label{font-weight:600}
-.sug label small{font-size:13px;font-weight:400;color:#4f4e66}
+.sug label small{font-size:14px;font-weight:400;color:#4f4e66}
 .sug textarea,.sug input[type=email]{box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #76758c;border-radius:8px;background:#fff;color:#14122e;font:inherit}
 .sug textarea{resize:vertical;min-height:96px}
 .sug input[type=radio]{width:18px;height:18px;margin:0;accent-color:#181547}
@@ -78,9 +78,10 @@ const ESTILO_E_SCRIPT = `
 .sug-bug{position:fixed;right:16px;bottom:16px;z-index:90;display:grid;place-items:center;width:52px;height:52px;padding:0;border:2px solid #fff;border-radius:50%;background:#181547;color:#ffcb11;box-shadow:0 4px 14px rgb(16 14 51 / .35);cursor:pointer}
 .sug-bug[hidden],html.menu-aberto .sug-bug{display:none}
 .sug-bug.no-topo{visibility:hidden}
-.sug-bug:hover{background:#2a2670}
+.sug-bug:hover{background:#262172}
+@media (max-width:40rem){.sug-bug{right:10px;bottom:10px;width:44px;height:44px}.sug-bug svg{width:22px;height:22px}}
 .sug-bug:focus-visible{outline:3px solid #ffcb11;outline-offset:3px}
-.sug__janela{box-sizing:border-box;width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:26px 22px 14px;overflow:auto;overscroll-behavior:contain;border:0;border-radius:16px;background:#fff;box-shadow:0 18px 50px rgb(16 14 51 / .35)}
+.sug__janela{box-sizing:border-box;width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:26px 22px 14px;overflow:auto;overscroll-behavior:contain;border:0;border-radius:24px;background:#fff;box-shadow:0 18px 50px rgb(16 14 51 / .35)}
 .sug__janela::backdrop{background:rgb(16 14 51 / .6)}
 .sug__janela .sug__in{display:block}
 .sug__janela h2{padding-right:44px}

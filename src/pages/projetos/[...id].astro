@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
+import ConviteSelecao from '../../components/ConviteSelecao.astro';
 import FrenteTag from '../../components/FrenteTag.astro';
 import Seta from '../../components/Seta.astro';
 import { WHATSAPP_APOIO } from '../../config';
@@ -69,6 +70,8 @@ const d = projeto.data;
       </div>
     </div>
   </section>
+
+  {projeto.id === 'grupo-de-estudos' && <ConviteSelecao />}
 </Base>
 
 <style>
@@ -79,14 +82,13 @@ const d = projeto.data;
     margin: var(--sp-4) 0 0;
   }
 
-  /* coluna de leitura centralizada, com os botões no fim do texto */
-  .projeto {
-    max-width: calc(var(--measure) + 2 * var(--gutter));
+  /* coluna de leitura alinhada com o título da capa, com os botões no fim do texto */
+  .projeto > * {
+    max-width: var(--measure);
   }
 
   .prose {
     font-size: var(--fs-md);
-    max-width: none;
   }
 
   .projeto__fim {

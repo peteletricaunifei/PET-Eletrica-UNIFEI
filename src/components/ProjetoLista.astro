@@ -2,8 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import FrenteTag from './FrenteTag.astro';
-import Seta from './Seta.astro';
-import { url } from '../lib/url';
+import { formatarData, url } from '../lib/url';
 
 interface Props {
   projetos: CollectionEntry<'projetos'>[];
@@ -11,13 +10,14 @@ interface Props {
 }
 
 const { projetos, compacto = false } = Astro.props;
+const mes = (d: Date) => formatarData(d, { month: 'long' });
 ---
 
 <ol class:list={['lista', { 'lista--compacta': compacto }]}>
   {
     projetos.map((p) => (
       <li class="item" data-frentes={p.data.frentes.join(' ')}>
-        <a href={url(`/projetos/${p.id}`)} class="item__link">
+        <div class="item__link">
           {!compacto && (
             <div class:list={['item__foto', 'foto', { 'item__foto--vazia': !p.data.imagem }]}>
               {p.data.imagem ? (
@@ -36,15 +36,15 @@ const { projetos, compacto = false } = Astro.props;
                 <FrenteTag frente={f} />
               ))}
               {p.data.cargaHoraria && <span class="item__horas">{p.data.cargaHoraria} h</span>}
+              {p.data.situacao === 'andamento' && p.data.inicio && p.data.fim && (
+                <span class="item__horas">{mes(p.data.inicio)} a {mes(p.data.fim)}</span>
+              )}
               {p.data.situacao === 'anterior' && <span class="item__horas">{p.data.ano}</span>}
             </p>
-            <h3 class="item__titulo">{p.data.titulo}</h3>
+            <h3 class="item__titulo"><a href={url(`/projetos/${p.id}`)}>{p.data.titulo}</a></h3>
             <p class="item__resumo">{p.data.resumo}</p>
           </div>
-          <span class="item__seta" aria-hidden="true">
-            <Seta />
-          </span>
-        </a>
+        </div>
       </li>
     ))
   }
@@ -64,16 +64,35 @@ const { projetos, compacto = false } = Astro.props;
 
   .item__link {
     display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr) 2rem;
+    position: relative;
+    grid-template-columns: 11rem minmax(0, 1fr);
     gap: clamp(1.25rem, 3vw, 2.5rem);
     align-items: start;
     padding-block: var(--sp-6);
+  }
+
+  .item__titulo a {
     text-decoration: none;
-    color: inherit;
+  }
+
+  .item__titulo a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .item__link:has(a:focus-visible) {
+    outline: 3px solid var(--navy);
+    outline-offset: 2px;
+  }
+
+  .item__titulo a:focus-visible {
+    outline: none;
+    box-shadow: none;
   }
 
   .lista--compacta .item__link {
-    grid-template-columns: minmax(0, 1fr) 2rem;
+    grid-template-columns: minmax(0, 1fr);
     padding-block: var(--sp-5);
   }
 
@@ -146,22 +165,6 @@ const { projetos, compacto = false } = Astro.props;
     font-size: var(--fs-sm);
   }
 
-  .item__seta {
-    align-self: center;
-    color: var(--ink-3);
-    transition: transform 0.35s var(--ease), color 0.2s;
-  }
-
-  .item__seta :global(svg) {
-    width: 1.35rem;
-    height: 1.35rem;
-  }
-
-  .item__link:hover .item__seta {
-    color: var(--ink);
-    transform: translateX(5px);
-  }
-
   @media (max-width: 44rem) {
     .item__link {
       grid-template-columns: minmax(0, 1fr);
@@ -170,8 +173,7 @@ const { projetos, compacto = false } = Astro.props;
     .item__foto {
       max-width: 22rem;
     }
-    .item__foto--vazia,
-    .item__seta {
+    .item__foto--vazia {
       display: none;
     }
   }

@@ -5,8 +5,6 @@ import Footer from '../components/Footer.astro';
 import { SITE, CONTATO } from '../config';
 import { url } from '../lib/url';
 import { botaoSugestoes } from '../lib/sugestoes';
-import logo from '../assets/logo.webp';
-import { getImage } from 'astro:assets';
 
 interface Props {
   titulo?: string;
@@ -16,7 +14,8 @@ interface Props {
 const { titulo, descricao = SITE.descricao } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} | ${SITE.nome}` : `${SITE.nome}: o primeiro PET da UNIFEI`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImagem = await getImage({ src: logo, width: 1200, format: 'png' });
+// imagem que aparece quando alguém compartilha um link do site (public/compartilhar.jpg, 1200×630)
+const ogImagem = new URL(url('/compartilhar.jpg'), Astro.site);
 ---
 
 <!doctype html>
@@ -38,7 +37,10 @@ const ogImagem = await getImage({ src: logo, width: 1200, format: 'png' });
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descricao} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(ogImagem.src, Astro.site)} />
+    <meta property="og:image" content={ogImagem} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logo do PET Elétrica ao lado de uma foto do grupo com a bandeira" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <script

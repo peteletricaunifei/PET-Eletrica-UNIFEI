@@ -53,7 +53,7 @@ const textoFrente: Record<Frente, string> = {
     </div>
     <div class="wrap hero__conteudo">
       <div class="hero__texto" data-enter>
-        <p class="sobretitulo">Programa de Educação Tutorial · UNIFEI · desde {SITE.anoFundacao}</p>
+        <p class="sobretitulo">Programa de Educação Tutorial da UNIFEI, desde {SITE.anoFundacao}</p>
         <h1 class="hero__nome">PET Elétrica</h1>
         <p class="hero__frase">Ensino, pesquisa e extensão na Engenharia Elétrica da UNIFEI.</p>
         <p class="lead hero__lead">
@@ -83,7 +83,6 @@ const textoFrente: Record<Frente, string> = {
         <p class="trilho__nota">O PET também trabalha para quem não é do grupo.</p>
       </div>
       <div class="alunos">
-      <LabVirtual titulo="h3" />
       <ul class="atalhos">
         {
           atalhos.map((a) => (
@@ -103,6 +102,7 @@ const textoFrente: Record<Frente, string> = {
           ))
         }
       </ul>
+      <LabVirtual titulo="h3" />
       </div>
     </div>
   </section>
@@ -155,10 +155,7 @@ const textoFrente: Record<Frente, string> = {
   <section class="section" aria-labelledby="projetos-titulo">
     <div class="wrap">
       <div class="cabeca">
-        <div>
-          <p class="sobretitulo">O que fazemos</p>
-          <h2 id="projetos-titulo">Atividades de {anoAtual}</h2>
-        </div>
+        <h2 id="projetos-titulo">Atividades de {anoAtual}</h2>
         <a href={url('/projetos')} class="link-seta">
           Ver as {projetos.length} atividades
           <Seta />
@@ -491,7 +488,7 @@ const textoFrente: Record<Frente, string> = {
     align-items: center;
     gap: 0.6rem;
     font-family: var(--serif);
-    font-size: var(--fs-lg);
+    font-size: var(--fs-md);
     font-weight: 600;
     line-height: 1.2;
   }
@@ -545,7 +542,7 @@ const textoFrente: Record<Frente, string> = {
     align-items: center;
     gap: 0.65rem;
     margin: 0;
-    font-size: var(--fs-xl);
+    font-size: var(--fs-lg);
   }
 
   .frentes__item h3::before {
@@ -558,6 +555,7 @@ const textoFrente: Record<Frente, string> = {
   }
 
   .frentes__item--ensino { --cor: var(--ensino); }
+  .frentes__item--ensino h3::before { box-shadow: inset 0 0 0 1px var(--sombra); }
   .frentes__item--pesquisa { --cor: var(--pesquisa); }
   .frentes__item--extensao { --cor: var(--extensao); }
 
@@ -730,5 +728,22 @@ const textoFrente: Record<Frente, string> = {
   .eventos__publico {
     margin-top: auto;
     padding-top: var(--sp-2);
+  }
+
+  /* no celular ficam o nome e o público; a descrição está na página de Eventos */
+  @media (max-width: 40rem) {
+    .eventos a {
+      gap: 0.15rem;
+      padding-block: var(--sp-4);
+    }
+
+    .eventos__completo,
+    .eventos__desc {
+      display: none;
+    }
+
+    .eventos__publico {
+      padding-top: 0;
+    }
   }
 </style>

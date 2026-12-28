@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Cabecalho from '../components/Cabecalho.astro';
+import ConviteSelecao from '../components/ConviteSelecao.astro';
 import { CONTATO } from '../config';
 import { url } from '../lib/url';
 
@@ -102,12 +103,14 @@ const curso = (c: string) => c.replace('Engenharia ', 'Eng. ');
       </ul>
     </div>
   </section>
+
+  <ConviteSelecao />
 </Base>
 
 <style>
   .tutor__nome {
     font-family: var(--serif);
-    font-size: var(--fs-2xl);
+    font-size: var(--fs-lg);
     font-weight: 600;
     line-height: 1.05;
     letter-spacing: -0.015em;

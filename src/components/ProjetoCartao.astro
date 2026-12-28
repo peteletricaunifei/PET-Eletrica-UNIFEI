@@ -15,7 +15,7 @@ const d = projeto.data;
 ---
 
 <article class:list={['cartao', { 'cartao--grande': grande, 'cartao--lateral': lateral }]}>
-  <a href={url(`/projetos/${projeto.id}`)} class="cartao__link">
+  <div class="cartao__link">
     {
       d.imagem && (
         <div class="cartao__foto foto">
@@ -32,20 +32,19 @@ const d = projeto.data;
       <p class="cartao__frentes">
         {d.frentes.map((f) => <FrenteTag frente={f} />)}
       </p>
-      <h3 class="cartao__titulo">{d.titulo}</h3>
+      <h3 class="cartao__titulo"><a href={url(`/projetos/${projeto.id}`)}>{d.titulo}</a></h3>
       <p class="cartao__resumo">{d.resumo}</p>
     </div>
-  </a>
+  </div>
 </article>
 
 <style>
   .cartao__link {
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
-    text-decoration: none;
-    color: inherit;
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     overflow: hidden;
@@ -55,6 +54,26 @@ const d = projeto.data;
   .cartao__link:hover {
     border-color: var(--line-2);
     transform: translateY(-3px);
+  }
+
+  .cartao__titulo a {
+    text-decoration: none;
+  }
+
+  .cartao__titulo a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .cartao__link:has(a:focus-visible) {
+    outline: 3px solid var(--navy);
+    outline-offset: 3px;
+  }
+
+  .cartao__titulo a:focus-visible {
+    outline: none;
+    box-shadow: none;
   }
 
   .cartao__corpo {
@@ -97,10 +116,6 @@ const d = projeto.data;
 
   .cartao__link:hover .cartao__titulo {
     background-size: 100% 2px;
-  }
-
-  .cartao--grande .cartao__titulo {
-    font-size: var(--fs-xl);
   }
 
   .cartao__resumo {

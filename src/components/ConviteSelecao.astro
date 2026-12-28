@@ -1,0 +1,26 @@
+---
+// Convite no fim de algumas páginas: leva ao processo seletivo, que não está no menu do topo.
+import Seta from './Seta.astro';
+import { PROCESSO_SELETIVO as PS } from '../config';
+import { url } from '../lib/url';
+---
+
+<section class="section section--amarelo" aria-labelledby="convite-titulo">
+  <div class="wrap trilho">
+    <h2 class="trilho__titulo" id="convite-titulo">Quer entrar no PET?</h2>
+    <div>
+      <p class="lead">
+        {
+          PS.aberto
+            ? `Inscrições abertas: ${PS.inscricoes}.`
+            : 'A seleção abre quando há vagas, por edital da Pró-Reitoria de Graduação.'
+        }{' '}
+        Podem participar alunos de Engenharia Elétrica e Engenharia Eletrônica do campus Itajubá.
+      </p>
+      <a class="btn btn--primary" href={url('/processo-seletivo')}>
+        Como entrar no PET
+        <Seta />
+      </a>
+    </div>
+  </div>
+</section>

@@ -71,18 +71,20 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
       <section class="section">
         <div class="wrap trilho">
           <h2 class="trilho__titulo">Próximo edital</h2>
-          <p class="lead aviso">
-            Os editais saem no site da UNIFEI, no menu "Oportunidades"
-            {instagram && (
-              <>
-                , e são divulgados no{' '}
-                <a href={instagram.url} rel="noopener">
-                  Instagram do PET
+          <div>
+            <p class="lead">
+              Os editais saem no site da UNIFEI, no menu "Oportunidades"{instagram && ', e são divulgados no Instagram do PET'}.
+              As regras abaixo são as do último edital, {PS.edital}.
+            </p>
+            {
+              instagram && (
+                <a class="btn btn--primary" href={instagram.url} rel="noopener">
+                  Acompanhar pelo Instagram
+                  <Seta />
                 </a>
-              </>
-            )}
-            . As regras abaixo são as do último edital, {PS.edital}.
-          </p>
+              )
+            }
+          </div>
         </div>
       </section>
     )
@@ -145,7 +147,7 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
             etapas.map((e) => (
               <li>
                 <p class="etapas__peso">
-                  Etapa {e.n} <span>·</span> peso {e.peso}%
+                  Etapa {e.n}, peso {e.peso}%
                 </p>
                 <h3>{e.nome}</h3>
                 <p class="etapas__tipo">{e.tipo}</p>
@@ -166,20 +168,18 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
       <h2 class="trilho__titulo" id="oferece">O que o PET oferece</h2>
       <dl class="beneficios">
         <div>
-          <dt>Bolsa</dt>
-          <dd>R$ 700 por mês para os 12 bolsistas.</dd>
+          <dt>Bolsistas e não bolsistas</dt>
+          <dd>
+            São 12 bolsas. Quem entra sem bolsa tem os mesmos requisitos e deveres e assume as que surgirem, na ordem de
+            classificação.
+          </dd>
         </div>
         <div>
-          <dt>Vagas de não bolsista</dt>
-          <dd>Mesmos requisitos e deveres; os não bolsistas assumem as vagas de bolsista que surgirem, na ordem de classificação.</dd>
-        </div>
-        <div>
-          <dt>Certificado</dt>
-          <dd>Depois de dois anos no grupo, igual para bolsistas e não bolsistas; vale como horas complementares ou de extensão.</dd>
-        </div>
-        <div>
-          <dt>Declaração</dt>
-          <dd>Para quem ficar menos tempo; vale como horas complementares ou de extensão.</dd>
+          <dt>Comprovação</dt>
+          <dd>
+            O certificado é igual para os dois; quem ficar menos de dois anos recebe uma declaração. Ambos valem como
+            horas complementares ou de extensão.
+          </dd>
         </div>
       </dl>
     </div>
@@ -191,7 +191,6 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
       <div class="prose">
         <ul>
           <li>Participar das atividades de ensino, pesquisa e extensão do grupo.</li>
-          <li>Dedicar pelo menos 20 horas por semana ao PET.</li>
           <li>Manter um bom rendimento no curso.</li>
           <li>Publicar ou apresentar pelo menos um trabalho acadêmico por ano, sozinho ou em grupo.</li>
           <li>Ajudar na formação dos colegas, especialmente dos calouros.</li>
@@ -256,11 +255,6 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     text-align: right;
   }
 
-  .section[id],
-  #etapas {
-    scroll-margin-top: 7rem;
-  }
-
   .status {
     display: inline-flex;
     align-items: center;
@@ -285,10 +279,6 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
   .status--aberto .status__ponto {
     background: var(--extensao);
     box-shadow: 0 0 0 4px var(--halo-extensao);
-  }
-
-  .aviso {
-    margin: 0;
   }
 
   .requisitos {
@@ -351,10 +341,6 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     font-size: var(--fs-xs);
     font-weight: 650;
     color: var(--ink-3);
-  }
-
-  .etapas__peso span {
-    margin-inline: 0.2rem;
   }
 
   .etapas h3 {

@@ -5,7 +5,7 @@ import Cabecalho from '../../components/Cabecalho.astro';
 import ProjetoLista from '../../components/ProjetoLista.astro';
 import { FRENTES, type Frente } from '../../config';
 import capa from '../../assets/fotos/bobina-tesla.jpg';
-import { formatarData, url } from '../../lib/url';
+import { url } from '../../lib/url';
 
 const todos = await getCollection('projetos');
 const atuais = todos.filter((p) => p.data.situacao === 'andamento').sort((a, b) => a.data.ordem - b.data.ordem);
@@ -15,7 +15,6 @@ const anteriores = todos
 const anoAtual = Math.max(...atuais.map((p) => p.data.ano));
 const horas = atuais.reduce((s, p) => s + (p.data.cargaHoraria ?? 0), 0);
 const frentes = Object.keys(FRENTES) as Frente[];
-const mes = (d: Date) => formatarData(d, { month: 'long' });
 ---
 
 <Base
@@ -55,44 +54,6 @@ const mes = (d: Date) => formatarData(d, { month: 'long' });
     </div>
   </section>
 
-  <section class="section" id="planejamento" aria-labelledby="planejamento-titulo">
-    <div class="wrap trilho">
-      <div class="trilho__lado">
-        <h2 class="trilho__titulo" id="planejamento-titulo">Planejamento {anoAtual}</h2>
-        <p class="trilho__nota">Carga horária e período de cada atividade.</p>
-      </div>
-      <table class="plano">
-        <thead>
-          <tr>
-            <th scope="col">Atividade</th>
-            <th scope="col">Carga horária</th>
-            <th scope="col">Período</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            atuais.map((p) => (
-              <tr>
-                <th scope="row">
-                  <a href={url(`/projetos/${p.id}`)}>{p.data.titulo}</a>
-                </th>
-                <td>{p.data.cargaHoraria ? `${p.data.cargaHoraria} h` : 'não definida'}</td>
-                <td>{p.data.inicio && p.data.fim ? `${mes(p.data.inicio)} a ${mes(p.data.fim)}` : 'não definido'}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">Total</th>
-            <td>{horas.toLocaleString('pt-BR')} h</td>
-            <td></td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-  </section>
-
   <section class="section section--papel" aria-labelledby="anteriores-titulo">
     <div class="wrap trilho">
       <div class="trilho__lado">
@@ -126,60 +87,6 @@ const mes = (d: Date) => formatarData(d, { month: 'long' });
 </script>
 
 <style>
-  .plano {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--fs-sm);
-    text-align: left;
-  }
-
-  .plano th,
-  .plano td {
-    padding: var(--sp-3) var(--sp-4) var(--sp-3) 0;
-    border-bottom: 1px solid var(--line);
-    vertical-align: top;
-    text-align: left;
-  }
-
-  .plano th:last-child,
-  .plano td:last-child {
-    padding-right: 0;
-  }
-
-  .plano thead th {
-    padding-top: 0;
-    font-size: var(--fs-xs);
-    color: var(--ink-3);
-  }
-
-  .plano tbody th {
-    font-weight: 600;
-  }
-
-  .plano tbody a {
-    text-decoration-color: var(--yellow);
-    text-underline-offset: 0.18em;
-  }
-
-  .plano td {
-    color: var(--ink-2);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .plano tfoot th,
-  .plano tfoot td {
-    border-bottom: 0;
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  @media (max-width: 30rem) {
-    .plano th,
-    .plano td {
-      padding-right: var(--sp-3);
-    }
-  }
-
   .barra {
     display: flex;
     flex-wrap: wrap;
