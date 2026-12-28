@@ -16,14 +16,7 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
   <Cabecalho
     titulo="Materiais de estudo"
     intro="Videoaulas e listas do Grupo de Estudos do PET, organizadas por disciplina. Tudo gratuito."
-  >
-    <div class="btn-row">
-      <a class="btn btn--accent" href={DRIVE_MATERIAIS} rel="noopener">
-        Abrir o Drive de materiais
-        <Seta />
-      </a>
-    </div>
-  </Cabecalho>
+  />
 
   <section class="section" id="lab-virtual">
     <div class="wrap">
@@ -54,6 +47,21 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
       </section>
     ))
   }
+
+  <section class="section" id="drive">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo">Listas e materiais</h2>
+      <div class="drive">
+        <p class="lead ajuda">As listas e os materiais ficam no Drive do PET, separados por disciplina.</p>
+        <div class="btn-row">
+          <a class="btn btn--accent" href={DRIVE_MATERIAIS} rel="noopener">
+            Abrir o Drive de materiais
+            <Seta />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section class="section section--papel">
     <div class="wrap trilho">
@@ -124,5 +132,11 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
 
   .ajuda {
     margin: 0;
+  }
+
+  .drive {
+    display: grid;
+    gap: var(--sp-5);
+    justify-items: start;
   }
 </style>
