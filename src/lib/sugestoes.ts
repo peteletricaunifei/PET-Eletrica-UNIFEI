@@ -54,7 +54,7 @@ function conteudo(onde: keyof typeof TEXTOS): string {
 const ESTILO_E_SCRIPT = `
 <style>
 .sug{color:#14122e;font-family:'Archivo Variable',system-ui,'Segoe UI',sans-serif;font-size:15px;line-height:1.55;text-align:left}
-.sug__caixa{background:#f1f1f6;border-top:1px solid #cfd0da;padding:40px 20px}
+.sug__caixa{background:#f1f1f6;border-top:3px solid #ffcb11;margin-top:64px;padding:48px 20px}
 .sug__in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 56px;max-width:1120px;margin:0 auto}
 .sug h2{margin:0 0 10px;font-family:'Source Serif 4 Variable',Georgia,serif;font-size:26px;font-weight:600;line-height:1.2;letter-spacing:normal;text-transform:none;color:#181547}
 .sug p{margin:0 0 10px;max-width:46ch}
@@ -73,7 +73,7 @@ const ESTILO_E_SCRIPT = `
 .sug__aviso{min-height:1.55em;margin:0;font-weight:600}
 .sug__aviso a{color:#181547}
 .sug .sug__mel{position:absolute;left:-9999px;width:1px;height:1px}
-@media (max-width:760px){.sug__caixa{padding:32px 16px}.sug__in{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.sug__caixa{margin-top:40px;padding:32px 16px}.sug__in{grid-template-columns:minmax(0,1fr)}}
 
 .sug-bug{position:fixed;right:16px;bottom:16px;z-index:90;display:grid;place-items:center;width:52px;height:52px;padding:0;border:2px solid #fff;border-radius:50%;background:#181547;color:#ffcb11;box-shadow:0 4px 14px rgb(16 14 51 / .35);cursor:pointer}
 .sug-bug[hidden],html.menu-aberto .sug-bug{display:none}
