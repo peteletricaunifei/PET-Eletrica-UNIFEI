@@ -22,6 +22,9 @@ export const CONTATO = {
   ],
 };
 
+// Pasta do Google Drive com listas e materiais (aparece na aba Materiais).
+export const DRIVE_MATERIAIS = 'https://drive.google.com/drive/folders/1a9-_vPIEj488BPxFP_ZTxInWv3K5egez?usp=sharing';
+
 // ---------------------------------------------------------------------
 // PROCESSO SELETIVO
 // Quando abrir um edital: mude "aberto" para true e preencha os campos.

@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Cabecalho from '../components/Cabecalho.astro';
 import Seta from '../components/Seta.astro';
 import LabVirtual from '../components/LabVirtual.astro';
-import { CONTATO } from '../config';
+import { CONTATO, DRIVE_MATERIAIS } from '../config';
 import { url } from '../lib/url';
 
 const materiais = (await getCollection('materiais')).sort((a, b) => a.data.disciplina.localeCompare(b.data.disciplina));
@@ -12,11 +12,18 @@ const youtube = CONTATO.redes.find((r) => r.nome === 'YouTube');
 const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios', outro: 'Link' } as const;
 ---
 
-<Base titulo="Materiais de estudo" descricao="Videoaulas do Grupo de Estudos do PET Elétrica UNIFEI, organizadas por disciplina.">
+<Base titulo="Materiais de estudo" descricao="Videoaulas e listas do Grupo de Estudos do PET Elétrica UNIFEI, organizadas por disciplina.">
   <Cabecalho
     titulo="Materiais de estudo"
-    intro="Videoaulas do Grupo de Estudos do PET, organizadas por disciplina. Tudo gratuito."
-  />
+    intro="Videoaulas e listas do Grupo de Estudos do PET, organizadas por disciplina. Tudo gratuito."
+  >
+    <div class="btn-row">
+      <a class="btn btn--accent" href={DRIVE_MATERIAIS} rel="noopener">
+        Abrir o Drive de materiais
+        <Seta />
+      </a>
+    </div>
+  </Cabecalho>
 
   <section class="section" id="lab-virtual">
     <div class="wrap">
