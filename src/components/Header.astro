@@ -59,6 +59,7 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
           MENU.map((item, i) =>
             item.filhos ? (
               <li class="sub">
+                <span class="sub__rotulo">{item.titulo}</span>
                 <button
                   type="button"
                   class="sub__botao"
@@ -162,7 +163,10 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
   const botao = document.querySelector<HTMLButtonElement>('.menu-botao');
   const menu = document.getElementById('menu-principal');
   if (botao && menu) {
+    // O que fica coberto pelo menu não pode receber foco nem ser lido
+    const cobertos = document.querySelectorAll<HTMLElement>('main, footer, .skip-link');
     const definir = (aberto: boolean) => {
+      cobertos.forEach((el) => (el.inert = aberto));
       botao.setAttribute('aria-expanded', String(aberto));
       menu.classList.toggle('aberto', aberto);
       document.documentElement.classList.toggle('menu-aberto', aberto);
@@ -183,9 +187,24 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
   const subs = [...document.querySelectorAll<HTMLButtonElement>('.sub__botao')];
   const fecharSubs = (exceto?: HTMLButtonElement) =>
     subs.forEach((b) => b !== exceto && b.setAttribute('aria-expanded', 'false'));
+  const comMouse = window.matchMedia('(hover: hover) and (min-width: 74.01rem)');
   subs.forEach((b) => {
-    b.addEventListener('click', () => {
-      const abrir = b.getAttribute('aria-expanded') !== 'true';
+    const item = b.parentElement;
+    item?.addEventListener('pointerenter', (e) => {
+      if (!comMouse.matches || e.pointerType !== 'mouse') return;
+      fecharSubs(b);
+      b.setAttribute('aria-expanded', 'true');
+    });
+    item?.addEventListener('pointerleave', (e) => {
+      if (comMouse.matches && e.pointerType === 'mouse') b.setAttribute('aria-expanded', 'false');
+    });
+    item?.addEventListener('focusout', (e) => {
+      const destino = e.relatedTarget as Node | null;
+      if (destino && !item.contains(destino)) b.setAttribute('aria-expanded', 'false');
+    });
+    b.addEventListener('click', (e) => {
+      // Com o mouse o submenu já abriu ao passar por cima: o clique não o fecha
+      const abrir = (comMouse.matches && e.detail > 0) || b.getAttribute('aria-expanded') !== 'true';
       fecharSubs(b);
       b.setAttribute('aria-expanded', String(abrir));
     });
@@ -200,6 +219,7 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
   document.addEventListener('click', (e) => {
     if (!(e.target as Element).closest('.sub')) fecharSubs();
   });
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && fecharSubs());
 </script>
 
 <style>
@@ -426,8 +446,14 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     display: block;
   }
 
-  @media (hover: hover) and (min-width: 74.01rem) {
-    .sub:hover .sub__lista {
+  .sub__rotulo {
+    display: none;
+  }
+
+  /* Sem JavaScript, o submenu abre pelo mouse ou pelo teclado só com CSS */
+  @media (min-width: 74.01rem) {
+    :global(html:not(.js)) .sub:hover .sub__lista,
+    :global(html:not(.js)) .sub:focus-within .sub__lista {
       display: block;
     }
   }
@@ -559,11 +585,18 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
       display: none;
     }
 
-    /* No celular, o submenu fica sempre aberto, como um grupo */
-    .sub__botao {
-      cursor: default;
-      color: var(--ink-3);
+    /* No celular, o submenu fica sempre aberto, sob o título do grupo */
+    .menu .sub__botao {
+      display: none;
+    }
+
+    .sub__rotulo {
+      display: block;
+      padding: 0.9rem 0;
+      font-family: var(--serif);
       font-size: var(--fs-md);
+      font-weight: 500;
+      color: var(--ink-3);
       border-bottom: 1px solid var(--line);
     }
 
@@ -609,6 +642,62 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
       text-decoration-color: var(--yellow);
       text-decoration-thickness: 3px;
       text-underline-offset: 0.2em;
+    }
+  }
+
+  /* Sem JavaScript no celular: os links ficam à vista, logo abaixo da logo */
+  @media (max-width: 74rem) {
+    :global(html:not(.js)) .topo {
+      position: static;
+    }
+
+    :global(html:not(.js)) .topo__inner {
+      flex-wrap: wrap;
+      gap: 0;
+    }
+
+    :global(html:not(.js)) .menu-botao,
+    :global(html:not(.js)) .sub__rotulo {
+      display: none;
+    }
+
+    :global(html:not(.js)) .menu {
+      display: block;
+      position: static;
+      width: 100%;
+      height: auto;
+    }
+
+    :global(html:not(.js)) .menu ul {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: var(--sp-4);
+      width: 100%;
+      margin: 0;
+      padding: 0 0 var(--sp-3);
+    }
+
+    :global(html:not(.js)) .sub,
+    :global(html:not(.js)) .menu .sub__lista {
+      display: contents;
+    }
+
+    :global(html:not(.js)) .menu a {
+      width: auto;
+      padding: 0.6rem 0;
+      font-family: var(--sans);
+      font-size: var(--fs-sm);
+      border: 0;
+    }
+
+    :global(html:not(.js)) .menu .menu__destaque {
+      margin: 0;
+    }
+
+    :global(html:not(.js)) .menu .menu__destaque a {
+      min-height: 44px;
+      padding: 0.55rem 1.1rem;
     }
   }
 

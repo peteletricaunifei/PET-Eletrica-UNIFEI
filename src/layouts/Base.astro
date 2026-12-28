@@ -22,6 +22,7 @@ const ogImagem = await getImage({ src: logo, width: 1200, format: 'png' });
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descricao} />
