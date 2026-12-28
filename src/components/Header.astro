@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.webp';
-import { CONTATO, MENU, MENU_DESTAQUE, PROCESSO_SELETIVO } from '../config';
+import { CONTATO, MENU, PROCESSO_SELETIVO } from '../config';
 import { url } from '../lib/url';
 import Seta from './Seta.astro';
 
@@ -91,16 +91,6 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
         }
         <li class="menu__so-celular">
           <a href={url('/contato')} aria-current={ativo('/contato') ? 'page' : undefined}>Contato</a>
-        </li>
-        <li class="menu__destaque">
-          <a
-            class="btn btn--accent"
-            href={url(MENU_DESTAQUE.href)}
-            aria-current={ativo(MENU_DESTAQUE.href) ? 'page' : undefined}
-          >
-            {MENU_DESTAQUE.titulo}
-            <Seta />
-          </a>
         </li>
       </ul>
     </nav>
@@ -475,29 +465,6 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     background: var(--paper-2);
   }
 
-  /* ---------- Botão de destaque ---------- */
-  .menu__destaque {
-    flex-shrink: 0;
-    margin-left: var(--sp-4);
-  }
-
-  .menu__destaque a {
-    white-space: nowrap;
-  }
-
-  .menu .menu__destaque a {
-    border-radius: var(--radius-pill);
-    display: inline-flex;
-    min-height: 44px;
-    padding: 0.55rem 1.1rem;
-    color: var(--on-yellow);
-    font-weight: 650;
-  }
-
-  .menu .menu__destaque a::after {
-    display: none;
-  }
-
   .menu-botao {
     display: none;
   }
@@ -631,22 +598,6 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
       background: none;
     }
 
-    .menu__destaque {
-      margin: var(--sp-6) 0 0;
-    }
-
-    .menu .menu__destaque a {
-      display: flex;
-      width: 100%;
-      justify-content: space-between;
-      min-height: 56px;
-      padding: 0.9rem 1.2rem;
-      font-family: var(--sans);
-      font-size: var(--fs-md);
-      border-bottom: 0;
-      text-decoration: none;
-    }
-
     .menu a[aria-current='page'] {
       font-weight: 600;
       text-decoration: underline;
@@ -702,14 +653,6 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
       border: 0;
     }
 
-    :global(html:not(.js)) .menu .menu__destaque {
-      margin: 0;
-    }
-
-    :global(html:not(.js)) .menu .menu__destaque a {
-      min-height: 44px;
-      padding: 0.55rem 1.1rem;
-    }
   }
 
   :global(html.menu-aberto) {

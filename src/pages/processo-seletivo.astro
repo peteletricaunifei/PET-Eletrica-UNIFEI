@@ -88,6 +88,39 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     )
   }
 
+  <section class="section section--tinta" aria-labelledby="selecao-titulo">
+    <div class="wrap selecao__grid">
+      <div class="selecao">
+        <h2 id="selecao-titulo">Quer fazer parte do PET?</h2>
+        <p class="lead">O que o grupo pede e o que oferece, em resumo.</p>
+        <div class="btn-row">
+          <a class="btn btn--accent" href="#etapas">
+            Ver as três etapas
+            <Seta />
+          </a>
+        </div>
+      </div>
+      <dl class="selecao__fatos">
+        <div>
+          <dt>Bolsa mensal</dt>
+          <dd>R$ 700</dd>
+        </div>
+        <div>
+          <dt>Dedicação</dt>
+          <dd>20 horas por semana</dd>
+        </div>
+        <div>
+          <dt>Certificado</dt>
+          <dd>após dois anos</dd>
+        </div>
+        <div>
+          <dt>Requisito acadêmico</dt>
+          <dd>média de conclusão a partir de 6</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="quem">
     <div class="wrap trilho">
       <h2 class="trilho__titulo" id="quem">Quem pode participar</h2>
@@ -173,6 +206,61 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
 </Base>
 
 <style>
+  .selecao__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: var(--sp-7) clamp(2rem, 6vw, 6rem);
+    align-items: center;
+  }
+
+  @media (max-width: 56rem) {
+    .selecao__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .selecao h2 {
+    max-width: 14ch;
+  }
+
+  .selecao .lead {
+    margin-bottom: var(--sp-6);
+  }
+
+  .selecao__fatos {
+    margin: 0;
+  }
+
+  .selecao__fatos div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--sp-4);
+    padding-block: var(--sp-4);
+    border-bottom: 1px solid var(--linha-clara-2);
+  }
+
+  .selecao__fatos div:first-child {
+    border-top: 1px solid var(--linha-clara-2);
+  }
+
+  .selecao__fatos dt {
+    font-size: var(--fs-sm);
+    color: var(--on-navy-2);
+  }
+
+  .selecao__fatos dd {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: var(--fs-md);
+    text-align: right;
+  }
+
+  .section[id],
+  #etapas {
+    scroll-margin-top: 7rem;
+  }
+
   .status {
     display: inline-flex;
     align-items: center;

@@ -8,7 +8,7 @@ import LabVirtual from '../components/LabVirtual.astro';
 import Raio from '../components/Raio.astro';
 import UltimaNoticia from '../components/UltimaNoticia.astro';
 import { FRENTES, PROCESSO_SELETIVO, SITE, WHATSAPP_APOIO, type Frente } from '../config';
-import { formatarData, url } from '../lib/url';
+import { url } from '../lib/url';
 import fotoHero from '../assets/fotos/grupo-hall.jpg';
 
 const projetos = (await getCollection('projetos', (p) => p.data.situacao === 'andamento')).sort(
@@ -18,11 +18,8 @@ const destaques = projetos.filter((p) => p.data.destaque && p.data.imagem).slice
 const [principal, ...laterais] = destaques;
 const membros = await getCollection('membros');
 const eventos = (await getCollection('eventos')).sort((a, b) => a.data.ordem - b.data.ordem);
-const noticias = (await getCollection('noticias', (n) => !n.data.rascunho))
-  .sort((a, b) => b.data.data.valueOf() - a.data.data.valueOf())
-  .slice(0, 3);
-
-const ultima = noticias[0];
+const [ultima] = (await getCollection('noticias', (n) => !n.data.rascunho))
+  .sort((a, b) => b.data.data.valueOf() - a.data.data.valueOf());
 
 const anoAtual = Math.max(...projetos.map((p) => p.data.ano));
 const anos = new Date().getFullYear() - SITE.anoFundacao;
@@ -50,9 +47,7 @@ const marcos = [
 ---
 
 <Base>
-  {ultima && <UltimaNoticia noticia={ultima} lugar="celular" />}
-
-  <section class:list={['hero', 'escuro', { 'hero--com-faixa': ultima }]}>
+  <section class="hero escuro">
     <div class="hero__foto">
       <Image
         src={fotoHero}
@@ -88,7 +83,7 @@ const marcos = [
     </div>
   </section>
 
-  {ultima && <UltimaNoticia noticia={ultima} lugar="computador" />}
+  {ultima && <UltimaNoticia noticia={ultima} />}
 
   <section class="section" aria-labelledby="atalhos-titulo">
     <div class="wrap trilho">
@@ -196,86 +191,26 @@ const marcos = [
     </div>
   </section>
 
-  <section class="section section--tinta selecao" aria-labelledby="selecao-titulo">
-    <div class="wrap selecao__grid">
-      <div>
-        <p class="sobretitulo">Processo seletivo</p>
-        <h2 id="selecao-titulo">
-          {PROCESSO_SELETIVO.aberto ? 'As inscrições para o PET estão abertas.' : 'Quer fazer parte do PET?'}
-        </h2>
-        <p class="lead">
-          {
-            PROCESSO_SELETIVO.aberto
-              ? `${PROCESSO_SELETIVO.edital}. Inscrições de ${PROCESSO_SELETIVO.inscricoes}. ${PROCESSO_SELETIVO.vagas}.`
-              : 'A seleção abre quando surgem vagas, por edital da Pró-Reitoria de Graduação, para alunos de Engenharia Elétrica e Eletrônica do campus Itajubá.'
-          }
-        </p>
-        <div class="btn-row">
-          <a class="btn btn--accent" href={url('/processo-seletivo')}>
-            Ver como funciona a seleção
-            <Seta />
-          </a>
-        </div>
-      </div>
-      <dl class="selecao__fatos">
-        <div>
-          <dt>Bolsa mensal</dt>
-          <dd>R$ 700</dd>
-        </div>
-        <div>
-          <dt>Dedicação</dt>
-          <dd>20 horas por semana</dd>
-        </div>
-        <div>
-          <dt>Certificado</dt>
-          <dd>após dois anos</dd>
-        </div>
-        <div>
-          <dt>Requisito acadêmico</dt>
-          <dd>média de conclusão a partir de 6</dd>
-        </div>
-      </dl>
-    </div>
-  </section>
-
   <section class="section" aria-labelledby="agenda-titulo">
-    <div class="wrap agenda">
-      <div>
-        <div class="agenda__cabeca">
-          <h2 id="agenda-titulo">Notícias</h2>
-          <a href={url('/eventos')} class="link-seta">Todas <Seta /></a>
-        </div>
-        <ul class="noticias">
-          {
-            noticias.map((n) => (
-              <li>
-                <a href={url(`/eventos/${n.id}`)}>
-                  <time datetime={n.data.data.toISOString()}>{formatarData(n.data.data)}</time>
-                  <span class="noticias__titulo">{n.data.titulo}</span>
-                  <span class="noticias__resumo">{n.data.resumo}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+    <div class="wrap">
+      <div class="agenda__cabeca">
+        <h2 id="agenda-titulo">Eventos do ano</h2>
+        <a href={url('/eventos')} class="link-seta">Eventos e notícias <Seta /></a>
       </div>
-      <div>
-        <div class="agenda__cabeca">
-          <h2>Eventos do ano</h2>
-        </div>
-        <ul class="eventos">
-          {
-            eventos.map((e) => (
-              <li>
-                <a href={url(`/eventos#${e.id}`)}>
-                  <span class="eventos__nome">{e.data.nome}</span>
-                  <span class="eventos__desc">{e.data.nomeCompleto ?? e.data.publico}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+      <ul class="eventos">
+        {
+          eventos.map((e) => (
+            <li>
+              <a href={url(`/eventos#${e.id}`)}>
+                <span class="eventos__nome">{e.data.nome}</span>
+                {e.data.nomeCompleto && <span class="eventos__completo">{e.data.nomeCompleto}</span>}
+                <span class="eventos__desc">{e.data.descricao}</span>
+                {e.data.publico && <span class="eventos__publico">Para: {e.data.publico}</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 
@@ -526,28 +461,6 @@ const marcos = [
     }
   }
 
-  /* ---------- Capa com a faixa da última notícia ----------
-     A capa encolhe o bastante para a faixa amarela aparecer sem rolar. */
-  .hero--com-faixa {
-    min-height: calc(100svh - var(--topo-h, 9.5rem) - 5.5rem);
-  }
-
-  @media (max-width: 56rem) {
-    .hero--com-faixa {
-      min-height: calc(100svh - var(--topo-h, 9.5rem) - 3.25rem);
-    }
-
-    .hero--com-faixa .hero__foto {
-      min-height: 7rem;
-    }
-  }
-
-  @media (max-width: 40rem) and (max-height: 44rem) {
-    .hero--com-faixa .hero__foto {
-      min-height: 3.5rem;
-    }
-  }
-
   /* ---------- O que é o PET ---------- */
   .oque {
     max-width: 46rem;
@@ -762,121 +675,68 @@ const marcos = [
     background: var(--yellow);
   }
 
-  /* ---------- Seleção ---------- */
-  .selecao__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: var(--sp-7) clamp(2rem, 6vw, 6rem);
-    align-items: center;
-  }
-
-  @media (max-width: 56rem) {
-    .selecao__grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .selecao h2 {
-    max-width: 14ch;
-  }
-
-  .selecao .lead {
-    margin-bottom: var(--sp-6);
-  }
-
-  .selecao__fatos {
-    margin: 0;
-  }
-
-  .selecao__fatos div {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--sp-4);
-    padding-block: var(--sp-4);
-    border-bottom: 1px solid var(--linha-clara-2);
-  }
-
-  .selecao__fatos div:first-child {
-    border-top: 1px solid var(--linha-clara-2);
-  }
-
-  .selecao__fatos dt {
-    font-size: var(--fs-sm);
-    color: var(--on-navy-2);
-  }
-
-  .selecao__fatos dd {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: var(--fs-md);
-    text-align: right;
-  }
-
-  /* ---------- Agenda ---------- */
-  .agenda {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: clamp(2.5rem, 6vw, 6rem);
-  }
-
-  @media (max-width: 56rem) {
-    .agenda {
-      grid-template-columns: 1fr;
-    }
-  }
-
+  /* ---------- Eventos ---------- */
   .agenda__cabeca {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
-    position: relative;
+    gap: var(--sp-2) var(--sp-5);
     padding-bottom: var(--sp-4);
     border-bottom: 1px solid var(--ink);
   }
-
 
   .agenda__cabeca h2 {
     font-size: var(--fs-xl);
     margin: 0;
   }
 
-  .noticias,
   .eventos {
     list-style: none;
     margin: 0;
     padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--sp-6);
   }
 
-  .noticias a,
+  @media (min-width: 40rem) {
+    .eventos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .eventos li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 68rem) {
+    .eventos {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .eventos li:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+
   .eventos a {
     display: flex;
+    height: 100%;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.4rem;
     padding-block: var(--sp-5);
     border-bottom: 1px solid var(--line);
     text-decoration: none;
   }
 
-  .noticias time {
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    color: var(--ink-3);
-  }
-
-  .noticias__titulo,
   .eventos__nome {
     font-family: var(--serif);
-    font-size: var(--fs-lg);
+    font-size: var(--fs-md);
     font-weight: 600;
     line-height: 1.2;
   }
 
-  .eventos__nome {
-    font-size: var(--fs-md);
-  }
-
-  .noticias a:hover .noticias__titulo,
   .eventos a:hover .eventos__nome {
     text-decoration: underline;
     text-decoration-color: var(--yellow);
@@ -884,14 +744,21 @@ const marcos = [
     text-underline-offset: 0.18em;
   }
 
-  .noticias__resumo,
+  .eventos__completo,
+  .eventos__publico {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
   .eventos__desc {
     font-size: var(--fs-sm);
     color: var(--ink-2);
   }
 
-  .eventos a {
-    padding-block: var(--sp-4);
+  .eventos__publico {
+    margin-top: auto;
+    padding-top: var(--sp-2);
   }
 
   /* ---------- Marcos ---------- */

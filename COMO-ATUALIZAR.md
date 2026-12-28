@@ -32,7 +32,7 @@ Este guia é para quem cuida do site e **não precisa saber programar**. Quase t
 | Eventos anuais (SEMEEL, InterPET…) | `src/data/eventos.yaml` |
 | Materiais de estudo | `src/data/materiais.yaml` |
 | Projetos | `src/content/projetos/` (um arquivo por projeto) |
-| Notícias | `src/content/noticias/` (um arquivo por notícia) |
+| Notícias | `src/content/noticias/` (um arquivo por notícia; a mais recente vira a faixa amarela da página inicial) |
 | Textos fixos das páginas (Sobre, Processo seletivo…) | `src/pages/` (peça ajuda na primeira vez) |
 
 ---
@@ -120,7 +120,7 @@ Nas páginas do site, o botão com um bug no canto da tela abre o formulário; n
 - **Trocar o destino:** altere `ENVIO_SUGESTOES` em `src/config.ts`. Na ativação o FormSubmit também informa um código que pode substituir o endereço de e-mail ali.
 
 ### Menu do site
-Os itens do menu (nome e endereço) ficam em `src/config.ts`, na parte `MENU`. Um item com `filhos` vira submenu (como "Sobre ▾"). O botão amarelo da direita é o `MENU_DESTAQUE`. O rodapé lista essas mesmas páginas sozinho.
+Os itens do menu (nome e endereço) ficam em `src/config.ts`, na parte `MENU`. Um item com `filhos` vira submenu (como "Sobre ▾"). O rodapé lista essas mesmas páginas sozinho.
 
 ### Regras visuais
 O arquivo `DESIGN.md` descreve cores, fontes e componentes do site. Consulte antes de mudar o visual.

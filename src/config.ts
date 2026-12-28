@@ -66,14 +66,11 @@ export const MENU: ItemMenu[] = [
   { titulo: 'Materiais', href: '/materiais' },
 ];
 
-// Botão amarelo de destaque, à direita do menu
-export const MENU_DESTAQUE = { titulo: 'Processo seletivo', href: '/processo-seletivo' };
-
 // Todas as páginas numa lista só (usada no rodapé). Contato aparece no menu só no celular
 // (no computador, o e-mail já está na faixa do topo).
 export const PAGINAS = [
   ...MENU.flatMap((i) => i.filhos ?? [i]),
-  MENU_DESTAQUE,
+  { titulo: 'Processo seletivo', href: '/processo-seletivo' },
   { titulo: 'Contato', href: '/contato' },
   { titulo: 'Glossário', href: '/glossario' },
 ];
