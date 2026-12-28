@@ -1,12 +1,14 @@
-// Caixa de sugestões e avisos de problema, no fim de todas as páginas.
-// É HTML puro (com estilo e script juntos) para servir tanto às páginas do site quanto ao Lab Virtual,
-// que é um arquivo à parte e não usa os componentes do site.
+// Sugestões e avisos de problema.
+// Nas páginas do site: um botão com um bug no canto, que abre o formulário numa janela (botaoSugestoes).
+// No Lab Virtual: o formulário aberto no fim da página (caixaSugestoes).
+// É HTML puro (com estilo e script juntos) porque o Lab é um arquivo à parte e não usa os componentes do site.
 import { CONTATO, ENVIO_SUGESTOES } from '../config';
 
-export function caixaSugestoes(): string {
+const BUG = `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7.6V7a3 3 0 0 1 6 0v.6"/><rect x="7" y="7.6" width="10" height="12.4" rx="5"/><path d="M12 11.5V20M9.8 4.6 8.4 3M14.2 4.6 15.6 3M7 13.5H3.5M17 13.5h3.5M7.6 10 4.8 7.8M16.4 10l2.8-2.2M7.6 17.2 4.8 19.6M16.4 17.2l2.8 2.4"/></svg>`;
+
+function conteudo(): string {
   const ajax = ENVIO_SUGESTOES.replace('formsubmit.co/', 'formsubmit.co/ajax/');
   return `
-<section class="sug" aria-labelledby="sug-titulo">
   <div class="sug__in">
     <div>
       <h2 id="sug-titulo">Sugestões e problemas no site</h2>
@@ -28,10 +30,13 @@ export function caixaSugestoes(): string {
       <button type="submit">Enviar mensagem</button>
       <p class="sug__aviso" role="status"></p>
     </form>
-  </div>
-</section>
+  </div>`;
+}
+
+const ESTILO_E_SCRIPT = `
 <style>
-.sug{background:#f1f1f6;color:#14122e;border-top:1px solid #cfd0da;padding:40px 20px;font-family:'Archivo Variable',system-ui,'Segoe UI',sans-serif;font-size:15px;line-height:1.55;text-align:left}
+.sug{color:#14122e;font-family:'Archivo Variable',system-ui,'Segoe UI',sans-serif;font-size:15px;line-height:1.55;text-align:left}
+.sug__caixa{background:#f1f1f6;border-top:1px solid #cfd0da;padding:40px 20px}
 .sug__in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 56px;max-width:1120px;margin:0 auto}
 .sug h2{margin:0 0 10px;font-family:'Source Serif 4 Variable',Georgia,serif;font-size:26px;font-weight:600;line-height:1.2;letter-spacing:normal;text-transform:none;color:#181547}
 .sug p{margin:0 0 10px;max-width:46ch}
@@ -50,10 +55,35 @@ export function caixaSugestoes(): string {
 .sug__aviso{min-height:1.55em;margin:0;font-weight:600}
 .sug__aviso a{color:#181547}
 .sug .sug__mel{position:absolute;left:-9999px;width:1px;height:1px}
-@media (max-width:760px){.sug{padding:32px 16px}.sug__in{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.sug__caixa{padding:32px 16px}.sug__in{grid-template-columns:minmax(0,1fr)}}
+
+.sug-bug{position:fixed;right:16px;bottom:16px;z-index:90;display:grid;place-items:center;width:52px;height:52px;padding:0;border:2px solid #fff;border-radius:50%;background:#181547;color:#ffcb11;box-shadow:0 4px 14px rgb(16 14 51 / .35);cursor:pointer}
+.sug-bug[hidden],html.menu-aberto .sug-bug{display:none}
+.sug-bug:hover{background:#2a2670}
+.sug-bug:focus-visible{outline:3px solid #ffcb11;outline-offset:3px}
+.sug__janela{box-sizing:border-box;width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:26px 22px 14px;overflow:auto;overscroll-behavior:contain;border:0;border-radius:16px;background:#fff;box-shadow:0 18px 50px rgb(16 14 51 / .35)}
+.sug__janela::backdrop{background:rgb(16 14 51 / .6)}
+.sug__janela .sug__in{display:block}
+.sug__janela h2{padding-right:44px}
+.sug__janela .sug__form{margin-top:16px}
+.sug .sug__fechar{position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:0;margin:0;padding:0;background:transparent;color:#181547;font-size:28px;font-weight:400;line-height:1}
+.sug .sug__fechar:hover{background:#f1f1f6}
+html:has(.sug__janela[open]){overflow:hidden}
+@media print{.sug-bug{display:none}}
 </style>
 <script>
 (function(){
+  var janela=document.querySelector('.sug__janela'), bug=document.querySelector('.sug-bug');
+  if (janela && bug && janela.showModal){
+    bug.hidden=false;
+    bug.addEventListener('click',function(){ janela.showModal(); });
+    janela.querySelector('.sug__fechar').addEventListener('click',function(){ janela.close(); });
+    janela.addEventListener('click',function(e){   /* clique no fundo escuro fecha */
+      if (e.target!==janela) return;
+      var r=janela.getBoundingClientRect();
+      if (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) janela.close();
+    });
+  }
   var f=document.querySelector('.sug__form'); if (!f) return;
   var aviso=f.querySelector('.sug__aviso'), botao=f.querySelector('button'), campo=f.querySelector('textarea');
   f.addEventListener('submit',function(e){
@@ -81,4 +111,19 @@ export function caixaSugestoes(): string {
   });
 })();
 </script>`;
+
+/** Lab Virtual: formulário aberto no fim da página. */
+export function caixaSugestoes(): string {
+  return `
+<section class="sug sug__caixa" aria-labelledby="sug-titulo">${conteudo()}
+</section>${ESTILO_E_SCRIPT}`;
+}
+
+/** Páginas do site: botão com um bug, que abre o formulário numa janela. */
+export function botaoSugestoes(): string {
+  return `
+<button type="button" class="sug-bug" aria-haspopup="dialog" aria-label="Relatar um problema ou enviar uma sugestão" title="Relatar um problema ou enviar uma sugestão" hidden>${BUG}</button>
+<dialog class="sug sug__janela" aria-labelledby="sug-titulo">
+  <button type="button" class="sug__fechar" aria-label="Fechar">&times;</button>${conteudo()}
+</dialog>${ESTILO_E_SCRIPT}`;
 }

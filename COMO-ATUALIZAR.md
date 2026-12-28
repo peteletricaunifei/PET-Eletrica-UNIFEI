@@ -114,9 +114,9 @@ As fotos atuais vêm do Wikimedia Commons (licença livre) e estão listadas em 
 A foto do topo da página inicial é `grupo-pet-2026.jpg` (no computador ela ocupa o lado direito, com o texto à esquerda; prefira fotos horizontais com o grupo no centro); a da página Sobre é `semana-profissao-tutor.jpg`; a de Eventos é `semana-profissao-petianos.jpg`. Essas fotos ficam por trás de uma camada azul, então funcionam melhor fotos horizontais, com o assunto à direita.
 
 ### Sugestões e problemas enviados pelo site
-No fim de cada página há um formulário. As mensagens chegam no e-mail do PET pelo serviço gratuito FormSubmit.
+Nas páginas do site, o botão com um bug no canto da tela abre o formulário; no Lab Virtual ele fica no fim da página. As mensagens chegam no e-mail do PET pelo serviço gratuito FormSubmit.
 
-- **Ativação (uma única vez):** depois de publicar, envie uma mensagem de teste pelo próprio site. O FormSubmit manda um e-mail de ativação para o PET; alguém precisa abrir e confirmar. Olhe também a caixa de spam. Antes disso, nenhuma mensagem é entregue.
+- **Ativação (uma vez para cada endereço do site):** depois de publicar, ou de mudar o endereço, envie uma mensagem de teste pelo próprio site. O FormSubmit manda um e-mail de ativação para o PET; alguém precisa abrir o mais recente e confirmar. Olhe também a caixa de spam. Antes disso, nenhuma mensagem é entregue.
 - **Trocar o destino:** altere `ENVIO_SUGESTOES` em `src/config.ts`. Na ativação o FormSubmit também informa um código que pode substituir o endereço de e-mail ali.
 
 ### Menu do site

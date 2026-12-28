@@ -63,7 +63,8 @@ const ano = new Date().getFullYear();
   .rodape {
     background: var(--navy-deep);
     border-top: 3px solid var(--yellow);
-    padding-block: var(--sp-8) var(--sp-5);
+    /* o espaço de baixo deixa o botão do bug (fixo no canto) sem cobrir o link de créditos */
+    padding-block: var(--sp-8) 5.5rem;
     font-size: var(--fs-sm);
     color: var(--ink-2);
   }

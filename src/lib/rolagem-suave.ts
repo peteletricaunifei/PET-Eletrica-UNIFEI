@@ -42,7 +42,7 @@ window.addEventListener(
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (!semPreferenciaDeMovimento.matches || !temMouse.matches) return;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    if (document.documentElement.classList.contains('menu-aberto') || rolaPorDentro(e.target)) return;
+    if (document.documentElement.classList.contains('menu-aberto') || document.querySelector('dialog[open]') || rolaPorDentro(e.target)) return;
 
     const unidade = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1;
     const delta = e.deltaY * unidade;
