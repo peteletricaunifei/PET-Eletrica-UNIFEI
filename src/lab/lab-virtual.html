@@ -127,9 +127,9 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .nopick{pointer-events:none}
 .rub{fill:none;stroke:#101214;stroke-width:3;stroke-dasharray:7 6}
 
-.screens{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:12px}
+.screens{display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,1fr);gap:12px}
 .screens>.analisador{grid-column:1/-1}
-#phasor{max-width:340px;margin-inline:auto}   /* diagrama fasorial quadrado */
+#phasor{max-width:400px;margin-inline:auto}   /* diagrama fasorial quadrado */
 .screens #scope{aspect-ratio:3/1}   /* osciloscópio retangular */
 @media (max-width:900px){.screens{grid-template-columns:minmax(0,1fr)}.screens #scope{aspect-ratio:16/9}}
 .tblwrap{overflow-x:auto}
