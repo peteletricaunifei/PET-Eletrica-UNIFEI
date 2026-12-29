@@ -3,6 +3,7 @@
 // No Lab Virtual: o formulário aberto no fim da página, só sobre o Lab (caixaSugestoes).
 // É HTML puro (com estilo e script juntos) porque o Lab é um arquivo à parte e não usa os componentes do site.
 import { CONTATO, ENVIO_SUGESTOES } from '../config';
+import { url } from './url';
 
 const BUG = `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7.6V7a3 3 0 0 1 6 0v.6"/><rect x="7" y="7.6" width="10" height="12.4" rx="5"/><path d="M12 11.5V20M9.8 4.6 8.4 3M14.2 4.6 15.6 3M7 13.5H3.5M17 13.5h3.5M7.6 10 4.8 7.8M16.4 10l2.8-2.2M7.6 17.2 4.8 19.6M16.4 17.2l2.8 2.4"/></svg>`;
 
@@ -41,7 +42,8 @@ function conteudo(onde: keyof typeof TEXTOS): string {
       <label for="sug-msg">Mensagem</label>
       <textarea id="sug-msg" name="mensagem" rows="4" maxlength="2000" required></textarea>
       <label for="sug-email">Seu e-mail <small>(opcional, se quiser resposta)</small></label>
-      <input id="sug-email" type="email" name="email" autocomplete="email">
+      <input id="sug-email" type="email" name="email" autocomplete="email" aria-describedby="sug-priv">
+      <p id="sug-priv" class="sug__priv">O e-mail serve só para responder você. Veja a <a href="${url('/privacidade')}">política de privacidade</a>.</p>
       <input class="sug__mel" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input type="hidden" name="_subject" value="${t.assunto}">
       <input type="hidden" name="_template" value="table">
@@ -72,6 +74,8 @@ const ESTILO_E_SCRIPT = `
 .sug :focus-visible{outline:3px solid #181547;outline-offset:2px}
 .sug__aviso{min-height:1.55em;margin:0;font-weight:600}
 .sug__aviso a{color:#181547}
+.sug p.sug__priv{margin:0;font-size:14px;color:#4f4e66}
+.sug__priv a{color:#181547;text-decoration:underline}
 .sug .sug__mel{position:absolute;left:-9999px;width:1px;height:1px}
 @media (max-width:760px){.sug__caixa{margin-top:40px;padding:32px 16px}.sug__in{grid-template-columns:minmax(0,1fr)}}
 

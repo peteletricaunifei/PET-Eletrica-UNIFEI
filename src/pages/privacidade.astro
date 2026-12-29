@@ -1,0 +1,103 @@
+---
+// Política de privacidade do site. Se o site passar a coletar outra coisa (um formulário novo,
+// uma ferramenta de estatística), esta página precisa mudar junto.
+import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import { CONTATO } from '../config';
+
+const UNIFEI = {
+  politica: 'https://drive.unifei.edu.br/index.php/s/rOkQ2m2yGDrs7g1',
+  termo: 'https://drive.unifei.edu.br/index.php/s/2rILTIldgGwR6sx',
+  lgpd: 'https://lgpd.unifei.edu.br/',
+  email: 'lgpd@unifei.edu.br',
+  falabr: 'https://falabr.cgu.gov.br/',
+};
+---
+
+<Base titulo="Privacidade" descricao="Quais dados o site do PET Elétrica UNIFEI recebe, para que servem e como pedir correção ou retirada.">
+  <Cabecalho titulo="Privacidade" intro="O que este site recebe de quem o visita, para que serve e com quem falar." />
+
+  <section class="section" aria-labelledby="pr-quem">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="pr-quem">Quem cuida dos dados</h2>
+      <div class="texto">
+        <p>
+          Este site é mantido pelo PET Elétrica, programa da Universidade Federal de Itajubá (UNIFEI). Os dados pessoais
+          seguem a <a href={UNIFEI.politica} rel="noopener">Política Geral de Proteção de Dados Pessoais da UNIFEI</a>, e a
+          universidade é a controladora deles, como prevê a Lei Geral de Proteção de Dados (Lei 13.709/2018).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--papel" aria-labelledby="pr-dados">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="pr-dados">O que o site recebe</h2>
+      <div class="texto">
+        <h3>Formulário de sugestões e problemas</h3>
+        <p>
+          Recebemos o tipo de mensagem, o texto, o seu e-mail (só se você quiser resposta), o endereço da página e a largura
+          da sua tela. Isso serve para responder e para corrigir o site. O envio passa pelo FormSubmit, um serviço de fora da
+          UNIFEI, e chega ao e-mail do PET. Guardamos pelo tempo necessário para responder e resolver o assunto. Não escreva
+          na mensagem dados sensíveis, como saúde ou documentos.
+        </p>
+
+        <h3>Lab Virtual</h3>
+        <p>
+          A sua montagem e as suas preferências ficam guardadas só no seu navegador. Elas não são enviadas para o PET nem
+          para mais ninguém. Para apagar, limpe os dados do site no navegador.
+        </p>
+
+        <h3>Cookies e estatísticas</h3>
+        <p>Este site não usa cookies, não mede a sua navegação com ferramentas de estatística e não tem publicidade.</p>
+
+        <h3>Serviços de fora</h3>
+        <ul>
+          <li>
+            O site fica hospedado no GitHub Pages. O GitHub
+            <a href="https://docs.github.com/pt/pages/getting-started-with-github-pages/what-is-github-pages" rel="noopener">registra o endereço IP de quem visita</a>, por segurança.
+          </li>
+          <li>A página Materiais mostra imagens carregadas do YouTube, então o seu navegador se conecta ao Google ao abri-la.</li>
+          <li>
+            Os links para YouTube, WhatsApp, Google Drive, Instagram e LinkedIn levam a sites com regras de privacidade
+            próprias.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="pr-fotos">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="pr-fotos">Nomes e fotos</h2>
+      <div class="texto">
+        <p>
+          O site mostra nomes e fotos de pessoas ligadas ao PET. Se você aparece e quer corrigir ou retirar um nome ou uma
+          foto, escreva para <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--papel" aria-labelledby="pr-direitos">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="pr-direitos">Seus direitos</h2>
+      <div class="texto">
+        <p>
+          Você pode pedir para saber se tratamos dados seus, ver esses dados, corrigi-los ou pedir que sejam apagados, entre
+          outros direitos previstos na lei.
+        </p>
+        <ul>
+          <li>Sobre este site: <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a></li>
+          <li>Encarregada de dados da UNIFEI: <a href={`mailto:${UNIFEI.email}`}>{UNIFEI.email}</a></li>
+          <li>Pedidos formais: <a href={UNIFEI.falabr} rel="noopener">Fala.BR</a></li>
+        </ul>
+        <p>
+          Mais informações no <a href={UNIFEI.lgpd} rel="noopener">site de proteção de dados da UNIFEI</a> e no
+          <a href={UNIFEI.termo} rel="noopener">Termo de Uso e Política de Privacidade da universidade</a>.
+        </p>
+        <p class="texto__data">Atualizada em dezembro de 2026.</p>
+      </div>
+    </div>
+  </section>
+</Base>

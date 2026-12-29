@@ -691,3 +691,41 @@ table {
     scroll-behavior: auto !important;
   }
 }
+
+/* Páginas de texto corrido (Privacidade e Acessibilidade) */
+.texto {
+  max-width: 65ch;
+}
+
+.texto > :first-child {
+  margin-top: 0;
+}
+
+.texto h3 {
+  margin: var(--sp-5) 0 var(--sp-2);
+  font-size: var(--fs-md);
+}
+
+.texto p,
+.texto ul {
+  margin: 0 0 var(--sp-4);
+}
+
+.texto ul {
+  padding-left: 1.2em;
+}
+
+.texto li {
+  margin-bottom: var(--sp-2);
+}
+
+.texto a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.texto__data {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
