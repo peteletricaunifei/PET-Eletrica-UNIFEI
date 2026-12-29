@@ -9,6 +9,7 @@ import archivo from '@fontsource-variable/archivo/standard.css?url';
 import sourceSerif from '@fontsource-variable/source-serif-4/opsz.css?url';
 import { url } from '../lib/url';
 import { caixaSugestoes } from '../lib/sugestoes';
+import { SIMBOLO_ACESSIBILIDADE } from '../lib/simbolo-acessibilidade';
 
 export const partial = true;
 
@@ -43,6 +44,10 @@ const estilo = `
 .pet-menu{display:flex;align-items:center;gap:8px 26px;font-size:15px;font-weight:500}
 .pet-menu a{display:inline-flex;align-items:center;min-height:44px}
 .pet-menu a:not(.pet-voltar):hover{color:var(--pet-amarelo)}
+.pet-topo .pet-acess{justify-content:center;min-width:44px;color:var(--pet-amarelo)}
+.pet-acess svg{width:24px;height:24px}
+.pet-pular{position:absolute;left:12px;top:-100px;z-index:300;padding:10px 16px;background:var(--pet-amarelo);color:var(--pet-azul);font:700 15px var(--pet-sans)}
+.pet-pular:focus{top:12px}
 .pet-topo .pet-voltar{padding:0 22px;border-radius:999px;background:var(--pet-amarelo);color:var(--pet-azul);font-weight:700}
 .pet-topo .pet-voltar:hover{background:#ffd84a}
 @media (prefers-reduced-motion:no-preference){
@@ -54,7 +59,7 @@ const estilo = `
 }
 @media (max-width:46rem){
   .pet-topo{padding:10px 14px;gap:8px}
-  .pet-menu a:not(.pet-voltar){display:none}
+  .pet-menu a:not(.pet-voltar,.pet-acess){display:none}
   .pet-marca{gap:10px}
   .pet-marca img{width:72px}
   .pet-marca span{padding-left:10px}
@@ -66,6 +71,7 @@ const estilo = `
 `;
 
 const topo = `
+<a class="pet-pular" href="#conteudo">Pular para o conteúdo</a>
 <div class="pet-topo">
   <a class="pet-marca" href="${url('/')}" aria-label="Lab Virtual PET Elétrica UNIFEI, página inicial">
     <img src="${marca.src}" alt="" width="480" height="295">
@@ -75,9 +81,11 @@ const topo = `
     <a href="${url('/projetos')}">Projetos</a>
     <a href="${url('/eventos')}">Eventos</a>
     <a href="${url('/materiais')}">Materiais</a>
+    <a class="pet-acess" href="${url('/acessibilidade')}" aria-label="Acessibilidade" title="Acessibilidade">${SIMBOLO_ACESSIBILIDADE}</a>
     <a class="pet-voltar" href="${url('/')}">Voltar ao site</a>
   </nav>
 </div>
+<span id="conteudo" tabindex="-1"></span>
 <script>
 // "Voltar ao site": quem veio de uma página do site volta pelo histórico, e o navegador devolve o ponto de rolagem.
 // Quem abriu o lab direto (link, nova aba) segue o link normal para a página inicial.

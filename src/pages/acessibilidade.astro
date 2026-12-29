@@ -1,0 +1,68 @@
+---
+// Recursos de acessibilidade do site. Só escreva aqui o que o site faz de fato
+// (a Lei 13.146/2015, art. 63, pede o símbolo em destaque, que fica no topo de todas as páginas).
+import Base from '../layouts/Base.astro';
+import Cabecalho from '../components/Cabecalho.astro';
+import { CONTATO } from '../config';
+---
+
+<Base titulo="Acessibilidade" descricao="Recursos de acessibilidade do site do PET Elétrica UNIFEI, limites conhecidos e como relatar uma barreira.">
+  <Cabecalho titulo="Acessibilidade" intro="O que o site faz para que mais pessoas consigam usar, e onde ainda falta." />
+
+  <section class="section" aria-labelledby="ac-recursos">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="ac-recursos">O que o site oferece</h2>
+      <div class="texto">
+        <ul>
+          <li>
+            <strong>Pular para o conteúdo:</strong> aperte Tab ao abrir uma página e use Enter no atalho que aparece.
+          </li>
+          <li>
+            <strong>Teclado:</strong> Tab avança, Shift+Tab volta, Enter abre e Esc fecha menus e janelas. O item em uso
+            fica contornado.
+          </li>
+          <li>
+            <strong>Tamanho do texto:</strong> use o zoom do navegador (Ctrl e +, Ctrl e −; no Mac, Cmd e +).
+          </li>
+          <li><strong>Movimento:</strong> se o seu aparelho pede menos animação, o site atende.</li>
+          <li><strong>Imagens:</strong> as que informam algo têm descrição para leitores de tela.</li>
+          <li><strong>Cores:</strong> os textos foram escolhidos para contrastar bem com o fundo.</li>
+          <li>
+            <strong>Lab Virtual:</strong> dá para montar pelo teclado, com Tab, Enter ou Espaço nas peças, setas nos botões
+            giratórios e Ctrl+Z para desfazer.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--papel" aria-labelledby="ac-limites">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="ac-limites">O que ainda falta</h2>
+      <div class="texto">
+        <ul>
+          <li>O site ainda não foi testado por pessoas que usam leitor de tela.</li>
+          <li>O Lab Virtual é uma bancada visual; com leitor de tela, o uso dele é limitado.</li>
+          <li>Os arquivos PDF da página Documentos não foram verificados.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ac-contato">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="ac-contato">Encontrou uma barreira?</h2>
+      <div class="texto">
+        <p>
+          Conte para a gente pelo botão com um inseto, no canto da tela, ou escreva para
+          <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>.
+        </p>
+        <p>
+          Usamos como referência as recomendações internacionais WCAG 2.2, nível AA, e o
+          <a href="https://emag.governoeletronico.gov.br/" rel="noopener">e-MAG</a>, o modelo de acessibilidade do governo
+          federal.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

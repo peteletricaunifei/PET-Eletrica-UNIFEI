@@ -59,7 +59,11 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
     <p>
       © {ano} {SITE.nome}. Programa de Educação Tutorial, Ministério da Educação. Universidade Federal de Itajubá.
     </p>
-    <p class="rodape__creditos"><a href={url('/creditos')}>Créditos das fotos</a></p>
+    <ul class="rodape__legais">
+      <li><a href={url('/privacidade')}>Privacidade</a></li>
+      <li><a href={url('/acessibilidade')}>Acessibilidade</a></li>
+      <li><a href={url('/creditos')}>Créditos das fotos</a></li>
+    </ul>
   </div>
 </footer>
 
@@ -250,7 +254,11 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
   }
 
   /* canto direito, também quando quebra para a linha de baixo */
-  .rodape__base .rodape__creditos {
+  .rodape__base .rodape__legais {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    column-gap: var(--sp-4);
     margin-left: auto;
   }
 

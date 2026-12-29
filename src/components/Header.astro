@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import logo from '../assets/logo.webp';
 import { CONTATO, MENU, PROCESSO_SELETIVO } from '../config';
 import { url } from '../lib/url';
+import { SIMBOLO_ACESSIBILIDADE } from '../lib/simbolo-acessibilidade';
 import Seta from './Seta.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -13,10 +14,19 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
 
 <div class="instituicao">
   <div class="wrap instituicao__inner">
-    <a href="https://unifei.edu.br/" rel="noopener">Universidade Federal de Itajubá</a>
+    <a href="https://unifei.edu.br/" rel="noopener">
+      <span class="instituicao__longo">Universidade Federal de Itajubá</span>
+      <span class="instituicao__curto">UNIFEI</span>
+    </a>
     <span class="instituicao__dir">
-      {instagram && <a href={instagram.url} rel="noopener">Instagram</a>}
-      <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>
+      <span class="instituicao__contato">
+        {instagram && <a href={instagram.url} rel="noopener">Instagram</a>}
+        <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>
+      </span>
+      <a class="instituicao__acess" href={url('/acessibilidade')} aria-current={ativo('/acessibilidade') ? 'page' : undefined}>
+        <Fragment set:html={SIMBOLO_ACESSIBILIDADE} />
+        Acessibilidade
+      </a>
     </span>
   </div>
 </div>
@@ -229,9 +239,25 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     min-height: 2.4rem;
   }
 
-  .instituicao__dir {
+  .instituicao__dir,
+  .instituicao__contato {
     display: flex;
+    align-items: center;
     gap: var(--sp-5);
+  }
+
+  /* símbolo pedido pela Lei 13.146, art. 63: em destaque e em todas as larguras */
+  .instituicao .instituicao__acess {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .instituicao__acess :global(svg) {
+    color: var(--yellow);
+    flex: none;
   }
 
   .instituicao a {
@@ -244,8 +270,19 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     text-decoration: underline;
   }
 
+  .instituicao__curto {
+    display: none;
+  }
+
+  /* no celular o nome vira a sigla, para caber na mesma linha do símbolo */
   @media (max-width: 40rem) {
-    .instituicao__dir {
+    .instituicao__longo {
+      display: none;
+    }
+    .instituicao__curto {
+      display: inline;
+    }
+    .instituicao__contato {
       display: none;
     }
   }
