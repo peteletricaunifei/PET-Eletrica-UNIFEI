@@ -1,6 +1,6 @@
 ---
-// Notícias na página inicial, entre "Para alunos" e "O que é o PET":
-// a mais recente em destaque e, se houver, as duas anteriores em lista.
+// Notícias e eventos lado a lado na página inicial, entre "Para alunos" e os três pilares:
+// à esquerda a notícia mais recente (e as duas anteriores), à direita os eventos do ano.
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Seta from './Seta.astro';
@@ -8,84 +8,117 @@ import { formatarData, url } from '../lib/url';
 
 interface Props {
   noticias: CollectionEntry<'noticias'>[];
+  eventos: CollectionEntry<'eventos'>[];
 }
-const [ultima, ...anteriores] = Astro.props.noticias;
-const { data, titulo, resumo, imagem, imagemAlt } = ultima.data;
-const mes = formatarData(data, { month: 'long' });
+const { noticias, eventos } = Astro.props;
+const [ultima, ...anteriores] = noticias;
+const mes = ultima && formatarData(ultima.data.data, { month: 'long' });
+const iso = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
 <section class="section" aria-labelledby="noticias-inicio-titulo">
-  <div class="wrap trilho">
-    <div class="trilho__lado">
-      <h2 class="trilho__titulo" id="noticias-inicio-titulo">Notícias</h2>
-      <p class="trilho__nota">
-        <a href={url('/eventos#noticias-titulo')} class="link-seta">Todas as notícias <Seta /></a>
-      </p>
+  <div class="wrap">
+    <div class="cabeca">
+      <h2 id="noticias-inicio-titulo">{ultima ? 'Notícias e eventos' : 'Eventos do ano'}</h2>
+      <a href={url('/eventos')} class="link-seta">Ver tudo <span class="visually-hidden">sobre eventos e notícias </span><Seta /></a>
     </div>
 
-    <div class="noticias-inicio">
-      <article class:list={['destaque', { 'destaque--foto': imagem }]}>
-        {
-          imagem ? (
-            <div class="destaque__painel">
-              {/* a foto entra inteira, sem recorte */}
-              <Image src={imagem} alt={imagemAlt ?? ''} widths={[400, 640, 960]} sizes="(max-width: 48rem) 100vw, 24rem" />
-            </div>
-          ) : (
-            <time class="destaque__painel destaque__data" datetime={data.toISOString().slice(0, 10)}>
-              <span class="destaque__dia">{formatarData(data, { day: 'numeric' })}</span>
-              <span class="destaque__mes">de {mes}</span>
-              <span class="destaque__ano">{formatarData(data, { year: 'numeric' })}</span>
-            </time>
-          )
-        }
-        <div class="destaque__corpo">
-          <p class="destaque__selo">
-            Última notícia
-            {imagem && <time datetime={data.toISOString().slice(0, 10)}>{formatarData(data)}</time>}
-          </p>
-          <h3>
-            <a href={url(`/eventos/${ultima.id}`)}>{titulo}</a>
-          </h3>
-          <p class="destaque__resumo">{resumo}</p>
-          <span class="destaque__ler" aria-hidden="true">Ler notícia <Seta /></span>
-        </div>
-      </article>
-
+    <div class:list={['acontece', { 'acontece--sem-noticia': !ultima }]}>
       {
-        anteriores.length > 0 && (
-          <ul class="anteriores" aria-label="Notícias anteriores">
-            {anteriores.map((n) => (
-              <li>
-                <a href={url(`/eventos/${n.id}`)}>
-                  <time datetime={n.data.data.toISOString().slice(0, 10)}>{formatarData(n.data.data)}</time>
-                  <span>{n.data.titulo}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+        ultima && (
+          <div class="acontece__noticias">
+            <article class:list={['destaque', { 'destaque--foto': ultima.data.imagem }]}>
+              {ultima.data.imagem ? (
+                <div class="destaque__painel">
+                  {/* a foto entra inteira, sem recorte */}
+                  <Image src={ultima.data.imagem} alt={ultima.data.imagemAlt ?? ''} widths={[400, 640, 960]} sizes="(max-width: 56rem) 100vw, 36rem" />
+                </div>
+              ) : (
+                <time class="destaque__painel destaque__data" datetime={iso(ultima.data.data)}>
+                  <span class="destaque__dia">{formatarData(ultima.data.data, { day: 'numeric' })}</span>
+                  <span>de {mes}</span>
+                  <span>{formatarData(ultima.data.data, { year: 'numeric' })}</span>
+                </time>
+              )}
+              <div class="destaque__corpo">
+                <p class="destaque__selo">
+                  Última notícia
+                  {ultima.data.imagem && <time datetime={iso(ultima.data.data)}>{formatarData(ultima.data.data)}</time>}
+                </p>
+                <h3>
+                  <a href={url(`/eventos/${ultima.id}`)}>{ultima.data.titulo}</a>
+                </h3>
+                <p class="destaque__resumo">{ultima.data.resumo}</p>
+                <span class="destaque__ler" aria-hidden="true">Ler notícia <Seta /></span>
+              </div>
+            </article>
+
+            {anteriores.length > 0 && (
+              <ul class="anteriores" aria-label="Notícias anteriores">
+                {anteriores.map((n) => (
+                  <li>
+                    <a href={url(`/eventos/${n.id}`)}>
+                      <time datetime={iso(n.data.data)}>{formatarData(n.data.data)}</time>
+                      <span>{n.data.titulo}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )
       }
+
+      <div class="agenda">
+        {ultima && <h3 class="agenda__rotulo">Eventos do ano</h3>}
+        <ul>
+          {
+            eventos.map((e) => (
+              <li>
+                <a href={url(`/eventos#${e.id}`)}>
+                  <span class="agenda__nome">{e.data.nome}</span>
+                  {e.data.publico && <span class="agenda__publico">Para: {e.data.publico}</span>}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .noticias-inicio {
+  .acontece {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .acontece--sem-noticia {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .acontece__noticias {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
   }
 
+  /* ---------- Última notícia ---------- */
   .destaque {
     position: relative;
     display: grid;
-    grid-template-columns: 12rem minmax(0, 1fr);
+    flex: 1;
+    grid-template-columns: 9rem minmax(0, 1fr);
     overflow: hidden;
     border: 1px solid var(--line-2);
     border-radius: var(--radius-lg);
   }
 
   .destaque--foto {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
 
   .destaque__painel {
@@ -104,10 +137,11 @@ const mes = formatarData(data, { month: 'long' });
   }
 
   .destaque__data {
-    padding: var(--sp-5);
+    padding: var(--sp-4);
     line-height: 1.35;
     font-size: var(--fs-sm);
     font-weight: 700;
+    text-align: center;
   }
 
   .destaque__dia {
@@ -190,6 +224,7 @@ const mes = formatarData(data, { month: 'long' });
     }
   }
 
+  /* ---------- Notícias anteriores ---------- */
   .anteriores {
     list-style: none;
     margin: var(--sp-4) 0 0;
@@ -198,7 +233,7 @@ const mes = formatarData(data, { month: 'long' });
 
   .anteriores a {
     display: grid;
-    grid-template-columns: 12rem minmax(0, 1fr);
+    grid-template-columns: 9rem minmax(0, 1fr);
     align-items: baseline;
     gap: var(--sp-2) var(--sp-5);
     padding-block: var(--sp-4);
@@ -206,7 +241,8 @@ const mes = formatarData(data, { month: 'long' });
     text-decoration: none;
   }
 
-  .anteriores a:hover span {
+  .anteriores a:hover span,
+  .agenda a:hover .agenda__nome {
     text-decoration: underline;
     text-decoration-color: var(--yellow);
     text-decoration-thickness: 2px;
@@ -219,16 +255,60 @@ const mes = formatarData(data, { month: 'long' });
     color: var(--ink-3);
   }
 
-  .anteriores span {
+  .anteriores span,
+  .agenda__nome {
     font-family: var(--serif);
     font-size: var(--fs-md);
     font-weight: 600;
     line-height: 1.25;
   }
 
+  /* ---------- Eventos ---------- */
+  .agenda {
+    min-width: 0;
+  }
+
+  .agenda__rotulo {
+    margin: 0;
+    padding-bottom: var(--sp-2);
+    border-bottom: 1px solid var(--line);
+    font-family: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+
+  .agenda ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .agenda a {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.1rem var(--sp-4);
+    padding-block: var(--sp-4);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .agenda__publico {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 56rem) {
+    .acontece {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   @media (max-width: 40rem) {
     .destaque,
-    .destaque--foto,
     .anteriores a {
       grid-template-columns: minmax(0, 1fr);
     }

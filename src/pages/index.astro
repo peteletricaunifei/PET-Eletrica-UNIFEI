@@ -31,12 +31,12 @@ const atalhos = [
   { titulo: 'Grupo de apoio no WhatsApp', texto: 'Entre no grupo e tire dúvidas com os PETianos pelo celular.', href: WHATSAPP_APOIO },
 ];
 
-const textoFrente: Record<Frente, string> = {
-  ensino: 'Monitorias, o Grupo de Estudos, o curso de Python e o apoio a metodologias ativas nas disciplinas do curso.',
-  pesquisa: 'Qualidade da energia, energia solar e iniciação científica, com ensaios em laboratório e artigos.',
-  extensao: 'Aulas de Arduino para escolas públicas de Itajubá, divulgação científica e a rede de egressos.',
+// O que cada frente significa para o grupo; as atividades de cada uma aparecem no filtro logo abaixo
+const pilares: Record<Frente, string> = {
+  ensino: 'Os PETianos estudam para ensinar e apoiam a formação dos colegas de graduação, ajudando a melhorar os cursos da UNIFEI.',
+  pesquisa: 'Investigar um tema da Engenharia Elétrica a fundo, com método e orientação, e compartilhar o que se descobre.',
+  extensao: 'Levar o que se aprende na universidade para a comunidade, com cidadania e consciência social.',
 };
-
 ---
 
 <Base>
@@ -107,42 +107,31 @@ const textoFrente: Record<Frente, string> = {
     </div>
   </section>
 
-  {noticias.length > 0 && <NoticiasInicio noticias={noticias} />}
+  <NoticiasInicio noticias={noticias} eventos={eventos} />
 
-  <section class="section section--papel" aria-labelledby="oque-titulo">
-    <div class="wrap trilho">
-      <div class="trilho__lado">
-        <h2 class="trilho__titulo" id="oque-titulo">O que é o PET</h2>
-        <p class="trilho__nota">Todo PETiano participa das três frentes ao longo do tempo no grupo, com 20 horas por semana.</p>
-      </div>
-      <div>
-        <div class="oque">
+  <section class="section section--tinta" aria-labelledby="pilares-titulo">
+    <div class="wrap">
+      <div class="pilares__cabeca">
+        <h2 id="pilares-titulo">Ensino, pesquisa e extensão</h2>
+        <div>
           <p class="lead">
             O PET (Programa de Educação Tutorial) é um programa do Ministério da Educação: um grupo de alunos,
-            orientado por um professor tutor, que ensina, pesquisa e leva conhecimento para fora da universidade.
-          </p>
-          <p>
-            O PET Elétrica reúne alunos de Engenharia Elétrica e Eletrônica da UNIFEI, em atividades que vão de
-            grupos de estudos a aulas de Arduino para escolas públicas de Itajubá.
+            orientado por um professor tutor, guiado pela união inseparável dessas três frentes.
           </p>
           <a href={url('/sobre')} class="link-seta">Conhecer o PET Elétrica <Seta /></a>
         </div>
-        <ol class="frentes">
-          {
-            (Object.keys(FRENTES) as Frente[]).map((f) => (
-              <li class={`frentes__item frentes__item--${f}`}>
-                <h3>{FRENTES[f].nome}</h3>
-                <p>{textoFrente[f]}</p>
-                <a href={url(`/projetos#${f}`)} class="link-seta">
-                  {contar(f)} {contar(f) === 1 ? 'atividade' : 'atividades'} em {anoAtual}
-                  <span class="visually-hidden"> de {FRENTES[f].nome.toLowerCase()}</span>
-                  <Seta />
-                </a>
-              </li>
-            ))
-          }
-        </ol>
       </div>
+      <ul class="pilares">
+        {
+          (Object.keys(FRENTES) as Frente[]).map((f) => (
+            <li class={`pilar pilar--${f}`}>
+              <h3>{FRENTES[f].nome}</h3>
+              <p>{pilares[f]}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="pilares__nota">Todo PETiano participa das três ao longo do tempo no grupo, com 20 horas por semana.</p>
     </div>
   </section>
 
@@ -155,38 +144,69 @@ const textoFrente: Record<Frente, string> = {
           <Seta />
         </a>
       </div>
-      <div class="destaques">
-        {principal && <ProjetoCartao projeto={principal} grande />}
-        <div class="destaques__lado">
-          {laterais.map((p) => <ProjetoCartao projeto={p} lateral />)}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="agenda-titulo">
-    <div class="wrap">
-      <div class="agenda__cabeca">
-        <h2 id="agenda-titulo">Eventos do ano</h2>
-        <a href={url('/eventos')} class="link-seta">Eventos e notícias <Seta /></a>
-      </div>
-      <ul class="eventos">
+      {/* sem JavaScript o filtro não aparece: ficam os destaques e o link para todas */}
+      <div class="filtros filtros--inicio" role="group" aria-label="Filtrar atividades por frente" hidden>
+        <button type="button" aria-pressed="true" data-filtro="destaques">Destaques</button>
         {
-          eventos.map((e) => (
-            <li>
-              <a href={url(`/eventos#${e.id}`)}>
-                <span class="eventos__nome">{e.data.nome}</span>
-                {e.data.nomeCompleto && <span class="eventos__completo">{e.data.nomeCompleto}</span>}
-                <span class="eventos__desc">{e.data.descricao}</span>
-                {e.data.publico && <span class="eventos__publico">Para: {e.data.publico}</span>}
-              </a>
-            </li>
+          (Object.keys(FRENTES) as Frente[]).map((f) => (
+            <button type="button" aria-pressed="false" data-filtro={f}>
+              {FRENTES[f].nome} <span>{contar(f)}</span>
+            </button>
           ))
         }
-      </ul>
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-contagem></p>
+      <div data-atividades>
+        <div class="destaques">
+          {principal && <ProjetoCartao projeto={principal} grande />}
+          <div class="destaques__lado">
+            {laterais.map((p) => <ProjetoCartao projeto={p} lateral />)}
+          </div>
+        </div>
+        <ul class="por-frente" hidden>
+          {
+            projetos.map((p) => (
+              <li data-frentes={p.data.frentes.join(' ')}>
+                <ProjetoCartao projeto={p} />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </div>
   </section>
 </Base>
+
+<script>
+  const barra = document.querySelector<HTMLElement>('.filtros--inicio');
+  const area = document.querySelector<HTMLElement>('[data-atividades]');
+  const destaques = area?.querySelector<HTMLElement>('.destaques');
+  const grade = area?.querySelector<HTMLElement>('.por-frente');
+  const contagem = document.querySelector('[data-contagem]');
+
+  if (barra && area && destaques && grade) {
+    const botoes = barra.querySelectorAll<HTMLButtonElement>('button');
+    const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
+    barra.hidden = false;
+    botoes.forEach((botao) =>
+      botao.addEventListener('click', () => {
+        const filtro = botao.dataset.filtro ?? 'destaques';
+        const todos = filtro === 'destaques';
+        let n = 0;
+        grade.querySelectorAll<HTMLLIElement>('li[data-frentes]').forEach((item) => {
+          const mostrar = (item.dataset.frentes ?? '').split(' ').includes(filtro);
+          item.hidden = !mostrar;
+          if (mostrar) n++;
+        });
+        destaques.hidden = !todos;
+        grade.hidden = todos;
+        botoes.forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
+        if (contagem) contagem.textContent = todos ? 'Destaques' : `${n} ${n === 1 ? 'atividade' : 'atividades'}`;
+        if (!semMovimento.matches) area.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+      }),
+    );
+  }
+</script>
 
 <style>
   /* ---------- Hero ----------
@@ -412,12 +432,6 @@ const textoFrente: Record<Frente, string> = {
     }
   }
 
-  /* ---------- O que é o PET ---------- */
-  .oque {
-    max-width: 46rem;
-    margin-bottom: var(--sp-7);
-  }
-
   /* ---------- Atalhos ---------- */
   /* Respiro entre o destaque do Lab Virtual e os atalhos */
   .alunos {
@@ -497,59 +511,65 @@ const textoFrente: Record<Frente, string> = {
     max-width: 40ch;
   }
 
-  /* ---------- Frentes ---------- */
-  .frentes {
+  /* ---------- Pilares ---------- */
+  .pilares__cabeca {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: var(--sp-5) clamp(2rem, 5vw, 5rem);
+    align-items: start;
+    margin-bottom: var(--sp-7);
+  }
+
+  .pilares__cabeca h2 {
+    margin: 0;
+    font-size: var(--fs-xl);
+    text-wrap: balance;
+  }
+
+  .pilares__cabeca .lead {
+    margin-top: 0;
+  }
+
+  .pilares {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .frentes__item {
     display: grid;
-    grid-template-columns: minmax(10rem, 0.8fr) minmax(0, 1.6fr) auto;
-    gap: var(--sp-3) var(--sp-6);
-    align-items: baseline;
-    padding-block: var(--sp-5);
-    border-bottom: 1px solid var(--line);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 3.5rem);
   }
 
-  @media (max-width: 48rem) {
-    .frentes__item {
-      grid-template-columns: 1fr;
-    }
+  .pilar {
+    padding-top: var(--sp-5);
+    border-top: 3px solid var(--cor);
   }
 
-  .frentes__item h3 {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    margin: 0;
+  .pilar--ensino { --cor: var(--ensino); }
+  .pilar--pesquisa { --cor: var(--pesquisa); }
+  .pilar--extensao { --cor: var(--extensao); }
+
+  .pilar h3 {
+    margin: 0 0 var(--sp-3);
     font-size: var(--fs-lg);
   }
 
-  .frentes__item h3::before {
-    content: '';
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 50%;
-    background: var(--cor);
-    flex-shrink: 0;
-  }
-
-  .frentes__item--ensino { --cor: var(--ensino); }
-  .frentes__item--ensino h3::before { box-shadow: inset 0 0 0 1px var(--sombra); }
-  .frentes__item--pesquisa { --cor: var(--pesquisa); }
-  .frentes__item--extensao { --cor: var(--extensao); }
-
-  .frentes__item p {
+  .pilar p {
     margin: 0;
     color: var(--ink-2);
-    max-width: 46ch;
+    max-width: 40ch;
   }
 
-  .frentes__item .link-seta {
-    white-space: nowrap;
+  .pilares__nota {
+    margin: var(--sp-6) 0 0;
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 48rem) {
+    .pilares__cabeca,
+    .pilares {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   /* ---------- Destaques ---------- */
@@ -579,106 +599,28 @@ const textoFrente: Record<Frente, string> = {
     padding-top: 0;
   }
 
-  /* ---------- Eventos ---------- */
-  .agenda__cabeca {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--sp-2) var(--sp-5);
-    padding-bottom: var(--sp-4);
-    border-bottom: 1px solid var(--ink);
+  /* ---------- Filtro das atividades ---------- */
+  .filtros--inicio {
+    margin-bottom: var(--sp-5);
   }
 
-  .agenda__cabeca h2 {
-    font-size: var(--fs-xl);
-    margin: 0;
-  }
-
-  .eventos {
+  .por-frente {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    column-gap: var(--sp-6);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--sp-5);
   }
 
-  @media (min-width: 40rem) {
-    .eventos {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .eventos li:last-child:nth-child(odd) {
-      grid-column: 1 / -1;
-    }
+  /* cartões sem foto ficam da mesma altura dos vizinhos */
+  .por-frente li {
+    display: grid;
   }
 
-  @media (min-width: 68rem) {
-    .eventos {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-    }
-
-    .eventos li:last-child:nth-child(odd) {
-      grid-column: auto;
-    }
-  }
-
-  .eventos a {
-    display: flex;
-    height: 100%;
-    flex-direction: column;
-    gap: 0.4rem;
-    padding-block: var(--sp-5);
-    border-bottom: 1px solid var(--line);
-    text-decoration: none;
-  }
-
-  .eventos__nome {
-    font-family: var(--serif);
-    font-size: var(--fs-md);
-    font-weight: 600;
-    line-height: 1.2;
-  }
-
-  .eventos a:hover .eventos__nome {
-    text-decoration: underline;
-    text-decoration-color: var(--yellow);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.18em;
-  }
-
-  .eventos__completo,
-  .eventos__publico {
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    color: var(--ink-3);
-  }
-
-  .eventos__desc {
-    font-size: var(--fs-sm);
-    color: var(--ink-2);
-  }
-
-  .eventos__publico {
-    margin-top: auto;
-    padding-top: var(--sp-2);
-  }
-
-  /* no celular ficam o nome e o público; a descrição está na página de Eventos */
-  @media (max-width: 40rem) {
-    .eventos a {
-      gap: 0.15rem;
-      padding-block: var(--sp-4);
-    }
-
-    .eventos__completo,
-    .eventos__desc {
-      display: none;
-    }
-
-    .eventos__publico {
-      padding-top: 0;
-    }
+  .destaques[hidden],
+  .por-frente[hidden],
+  .por-frente li[hidden] {
+    display: none;
   }
 </style>
