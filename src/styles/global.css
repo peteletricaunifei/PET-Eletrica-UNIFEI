@@ -13,7 +13,6 @@
   --navy-hover: #262172;
   --navy-deep: #100e33;
   --yellow: #ffcb11;
-  --yellow-soft: #fff6d1;
   /* contorno de quem navega pelo teclado: um azul que aparece em fundo claro, marinho e amarelo */
   --foco: #3f6fd6;
   /* Texto sobre amarelo: sempre escuro, nunca branco (não muda nas áreas escuras) */
@@ -261,8 +260,8 @@ table {
   position: static;
   display: block;
   padding: 0.45rem 1rem;
-  background: var(--yellow-soft);
-  color: var(--on-yellow);
+  background: var(--paper-2);
+  color: var(--ink);
   font-size: var(--fs-sm);
   font-weight: 600;
   text-align: center;
@@ -304,12 +303,12 @@ table {
 }
 
 /* duas seções brancas seguidas não somam espaço */
-.section:not(.section--tinta, .section--papel, .section--amarelo) + .section:not(.section--tinta, .section--papel, .section--amarelo) {
+.section:not(.section--tinta, .section--papel) + .section:not(.section--tinta, .section--papel) {
   padding-top: 0;
 }
 
 /* Assuntos vizinhos sem faixa de cor no meio ficam mais juntos */
-.section:not(.section--tinta, .section--papel, .section--amarelo):has(+ .section:not(.section--tinta, .section--papel, .section--amarelo)) {
+.section:not(.section--tinta, .section--papel):has(+ .section:not(.section--tinta, .section--papel)) {
   padding-bottom: calc(var(--section) * 0.75);
 }
 
@@ -321,10 +320,6 @@ table {
 /* Faixas de cor: cada assunto ganha a sua */
 .section--papel {
   background: var(--paper-2);
-}
-
-.section--amarelo {
-  background: var(--yellow-soft);
 }
 
 .section--tinta {

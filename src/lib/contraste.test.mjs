@@ -26,7 +26,7 @@ test('o cinza de texto pequeno passa de 4,5:1 sobre os fundos claros', () => {
 });
 
 test('o contorno do teclado aparece (3:1) sobre fundos claros, azul-marinho e amarelo', () => {
-  for (const fundo of ['paper', 'paper-2', 'yellow-soft', 'navy', 'navy-deep', 'yellow']) {
+  for (const fundo of ['paper', 'paper-2', 'navy', 'navy-deep', 'yellow']) {
     const c = contraste(cor('foco'), cor(fundo));
     assert.ok(c >= 3, `--foco sobre --${fundo}: ${c.toFixed(2)}:1`);
   }
