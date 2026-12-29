@@ -96,8 +96,8 @@ export const MENU: ItemMenu[] = [
   },
 ];
 
-// Todas as páginas numa lista só (usada no rodapé). Contato aparece no menu só no celular
-// (no computador, o e-mail já está na faixa do topo).
+// Todas as páginas numa lista só (usada no rodapé). Contato fica no menu "Outros";
+// o e-mail também está no rodapé.
 export const PAGINAS = MENU.flatMap((i) => i.filhos ?? [i]);
 
 // Nomes das três frentes

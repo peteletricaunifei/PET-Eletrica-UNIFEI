@@ -35,7 +35,8 @@ const estilo = `
 .scr [fill="#7fa89b"]{fill:var(--pet-claro-2)}
 .pet-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:12px 20px;background:var(--pet-azul);color:var(--pet-claro);border-bottom:4px solid var(--pet-amarelo);font-family:var(--pet-sans)}
 .pet-topo a{color:inherit;text-decoration:none}
-.pet-topo a:focus-visible{outline:3px solid var(--pet-amarelo);outline-offset:3px}
+.pet-topo a:focus-visible,.pet-pular:focus-visible,.pular a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #3f6fd6!important;outline-offset:2px}
+.pet-topo a:focus-visible{border-radius:999px}
 .pet-marca{display:flex;align-items:center;gap:16px;min-width:0}
 .pet-marca img{display:block;width:96px;height:auto}
 .pet-marca span{display:flex;flex-direction:column;padding-left:16px;border-left:1px solid rgb(251 251 254 / .28);line-height:1.25}
@@ -46,8 +47,9 @@ const estilo = `
 .pet-menu a:not(.pet-voltar):hover{color:var(--pet-amarelo)}
 .pet-topo .pet-acess{justify-content:center;min-width:44px;color:var(--pet-amarelo)}
 .pet-acess svg{width:24px;height:24px}
-.pet-pular{position:absolute;left:12px;top:-100px;z-index:300;padding:10px 16px;background:var(--pet-amarelo);color:var(--pet-azul);font:700 15px var(--pet-sans)}
-.pet-pular:focus{top:12px}
+.pet-pular{position:absolute;left:-9999px}
+.pet-pular:focus{position:static;display:block;padding:7px 16px;background:#fff6d1;color:var(--pet-azul);font:600 15px var(--pet-sans);text-align:center}
+.pet-pular.pet-pular:focus-visible{outline-offset:-3px}
 .pet-topo .pet-voltar{padding:0 22px;border-radius:999px;background:var(--pet-amarelo);color:var(--pet-azul);font-weight:700}
 .pet-topo .pet-voltar:hover{background:#ffd84a}
 @media (prefers-reduced-motion:no-preference){

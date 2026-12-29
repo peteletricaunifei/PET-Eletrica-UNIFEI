@@ -71,7 +71,7 @@ const ESTILO_E_SCRIPT = `
 .sug input[type=radio]{width:18px;height:18px;margin:0;accent-color:#181547}
 .sug button{min-height:44px;margin-top:6px;padding:0 24px;border:0;border-radius:999px;background:#181547;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .sug button:disabled{opacity:.6;cursor:default}
-.sug :focus-visible{outline:3px solid #181547;outline-offset:2px}
+.sug :focus-visible{outline:2px solid #3f6fd6;outline-offset:2px}
 .sug__aviso{min-height:1.55em;margin:0;font-weight:600}
 .sug__aviso a{color:#181547}
 .sug p.sug__priv{margin:0;font-size:14px;color:#4f4e66}
@@ -84,7 +84,7 @@ const ESTILO_E_SCRIPT = `
 .sug-bug.no-topo{visibility:hidden}
 .sug-bug:hover{background:#262172}
 @media (max-width:40rem){.sug-bug{right:10px;bottom:10px;width:44px;height:44px}.sug-bug svg{width:22px;height:22px}}
-.sug-bug:focus-visible{outline:3px solid #ffcb11;outline-offset:3px}
+.sug-bug:focus-visible{outline:2px solid #3f6fd6;outline-offset:3px}
 .sug__janela{box-sizing:border-box;width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:26px 22px 14px;overflow:auto;overscroll-behavior:contain;border:0;border-radius:24px;background:#fff;box-shadow:0 18px 50px rgb(16 14 51 / .35)}
 .sug__janela::backdrop{background:rgb(16 14 51 / .6)}
 .sug__janela .sug__in{display:block}

@@ -257,7 +257,8 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
 /* atalhos para quem usa o teclado: só aparecem quando recebem o foco */
 .pular{position:relative;height:0;margin-top:-10px}
 .pular a{position:absolute;left:-9999px;top:0;z-index:5;padding:10px 14px;border:2px solid var(--accent);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:600;white-space:nowrap}
-.pular a:focus{left:0}
+.pular:focus-within{height:auto;margin:0 0 8px}
+.pular a:focus{position:static;display:inline-block}
 /* celular e tablet: a bancada só "segura" o dedo depois de um toque nela */
 .toque{display:none}
 @media (pointer:coarse){

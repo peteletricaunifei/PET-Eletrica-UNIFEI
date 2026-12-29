@@ -14,6 +14,8 @@
   --navy-deep: #100e33;
   --yellow: #ffcb11;
   --yellow-soft: #fff6d1;
+  /* contorno de quem navega pelo teclado: um azul que aparece em fundo claro, marinho e amarelo */
+  --foco: #3f6fd6;
   /* Texto sobre amarelo: sempre escuro, nunca branco (não muda nas áreas escuras) */
   --on-yellow: #14122e;
 
@@ -197,10 +199,13 @@ strong {
 }
 
 :focus-visible {
-  outline: 2px solid var(--navy);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 5px var(--yellow);
-  border-radius: var(--radius-sm);
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* só arredonda o que não tem forma própria; botões continuam com a deles */
+:where(a, summary):focus-visible {
+  border-radius: 4px;
 }
 
 ::selection {
@@ -245,20 +250,27 @@ table {
   border: 0;
 }
 
+/* atalho do teclado: fica fora da tela e, ao receber o foco, abre uma faixa fina própria no alto,
+   empurrando a página em vez de cobrir o nome ou a logo */
 .skip-link {
   position: absolute;
-  left: var(--sp-4);
-  top: -100px;
-  z-index: 300;
-  padding: 0.7rem 1rem;
-  background: var(--yellow);
-  color: var(--on-yellow);
-  font-weight: 700;
-  text-decoration: none;
+  left: -9999px;
 }
 
 .skip-link:focus {
-  top: var(--sp-4);
+  position: static;
+  display: block;
+  padding: 0.45rem 1rem;
+  background: var(--yellow-soft);
+  color: var(--on-yellow);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: center;
+}
+
+.skip-link:focus-visible {
+  outline-offset: -3px;
+  border-radius: 0;
 }
 
 /* =====================================================================
