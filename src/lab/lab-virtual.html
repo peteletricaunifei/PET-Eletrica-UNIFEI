@@ -48,7 +48,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .ctl label{font-size:13px;color:var(--muted)}
 
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"bench side" "meters side" "screens screens";gap:18px 16px;padding:16px 20px 28px;max-width:1640px;margin:0 auto}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"bench side" "meters side" "screens side";gap:18px 16px;padding:16px 20px 28px;max-width:1640px;margin:0 auto}
 
 .benchcol{grid-area:bench;display:flex;flex-direction:column;gap:10px;min-width:0}
 .side{grid-area:side;align-self:start;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow-y:auto;min-width:0}   /* o roteiro acompanha a rolagem */
@@ -70,7 +70,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
   .side .rot{display:none}
   .side .pnav{margin-top:0}
   #abrir{display:inline-block}
-  .guia-topo{display:none}
+  .guia-topo,#mguia{display:none}
   .side .fim{display:block;width:100%;margin-top:18px}
 }
 @media (max-width:900px){.meters{grid-template-columns:minmax(0,1fr)}}
@@ -246,13 +246,13 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cfgact select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
 .cfgnote{border-left:4px solid var(--warn);padding:6px 10px;background:color-mix(in srgb,var(--warn) 9%,var(--surface));border-radius:0 8px 8px 0;font-size:13px}
 @media (min-width:1271px){
-  /* guia oculto: sobra só uma aba estreita no mesmo lugar, que acompanha a rolagem */
-  .layout.noguide{grid-template-columns:minmax(0,1fr) 44px}
-  .layout.noguide .side{overflow:visible}
-  .layout.noguide .side>.card{padding:0;border:0;background:none}
-  .layout.noguide .guia-topo{position:static;margin:0;padding:0;border:0;background:none}
-  .layout.noguide .side .rot,.layout.noguide .side .pnav,.layout.noguide #pbody{display:none}
-  .layout.noguide #tguide{writing-mode:vertical-rl;width:44px;min-height:150px;padding:14px 0}
+  .layout.noguide{grid-template-columns:minmax(0,1fr);grid-template-areas:"bench" "meters" "screens"}
+  .layout.noguide .side{display:none}
+  /* a barra do Lab fica presa no alto: modos, Limpar e Mostrar guia à mão em qualquer ponto */
+  .top{position:sticky;top:0;z-index:20;padding-block:10px}
+  html{scroll-padding-top:var(--barra,0px)}
+  /* rolar o guia nunca arrasta a página junto */
+  .side{top:calc(var(--barra,0px) + 10px);overscroll-behavior:contain}
 }
 .fixo{position:sticky;bottom:0;z-index:4;display:flex;flex-direction:column;gap:6px;padding:6px 0;background:var(--bg)}
 .leituras{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
@@ -326,6 +326,7 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
       <button type="button" id="modeac1" aria-pressed="true">Circuitos II (CA)</button>
       <button type="button" id="modeac3" aria-pressed="false">Trifásica</button>
     </div>
+    <button type="button" class="btn" id="mguia" hidden>Mostrar guia</button>
     <button type="button" class="btn" id="clear">Limpar montagem</button>
   </div>
 </header>
@@ -336,7 +337,7 @@ body[data-mode="dc"] .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
     <div class="card">
       <div class="guia-topo">
         <h2 class="rot">Práticas</h2>
-        <button type="button" class="btn" id="tguide" aria-expanded="true">Ocultar guia</button>
+        <button type="button" class="btn" id="tguide">Ocultar guia</button>
       </div>
       <div class="pnav" id="pnav" role="group" aria-label="Escolher prática"></div>
       <div id="pbody"></div>
@@ -2009,8 +2010,22 @@ var Core = (function(){
     try{ navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false)); }catch(e){ done(false); }
   });
   const lay=document.querySelector('.layout');
-  function setGuide(on){ lay.classList.toggle('noguide',!on); const b=$('tguide'); b.textContent=on?'Ocultar guia':'Mostrar guia'; b.setAttribute('aria-expanded',on?'true':'false'); try{ localStorage.setItem('bancada-guia',on?'1':'0'); }catch(e){} }
-  $('tguide').addEventListener('click',()=>setGuide(lay.classList.contains('noguide')));
+  /* no computador, o guia ocupa só o que aparece na tela, para rolar por dentro sem mexer a página */
+  const guia=$('praticas'), barra=document.querySelector('.top'), largo=matchMedia('(min-width:1271px)');
+  function ajustaGuia(){
+    if (!largo.matches){ guia.style.maxHeight=''; return; }
+    const alto=barra.offsetHeight;
+    document.documentElement.style.setProperty('--barra',alto+'px');
+    const topo=Math.max(guia.getBoundingClientRect().top,alto+10);
+    const fim=Math.min(innerHeight-10,lay.getBoundingClientRect().bottom-28);   /* no fim da página, o guia encurta em vez de sumir sob a barra */
+    guia.style.maxHeight=Math.max(240,fim-topo)+'px';
+  }
+  addEventListener('scroll',ajustaGuia,{passive:true});
+  addEventListener('resize',ajustaGuia);
+  new ResizeObserver(ajustaGuia).observe(barra);
+  function setGuide(on){ lay.classList.toggle('noguide',!on); $('mguia').hidden=on; try{ localStorage.setItem('bancada-guia',on?'1':'0'); }catch(e){} ajustaGuia(); }
+  $('tguide').addEventListener('click',()=>{ setGuide(false); $('mguia').focus({preventScroll:true}); });
+  $('mguia').addEventListener('click',()=>{ setGuide(true); $('tguide').focus({preventScroll:true}); });
   try{ if (localStorage.getItem('bancada-guia')==='0') setGuide(false); }catch(e){}
 
   let kdrag=null;
