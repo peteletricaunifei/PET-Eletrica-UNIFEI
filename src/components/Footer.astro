@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/logo-branca.webp';
+// marca oficial da Secom/UNIFEI (assinatura horizontal para fundo escuro): não recortar, recolorir nem distorcer
+import logoUnifei from '../assets/logo-unifei.png';
 import { CONTATO, MENU, PAGINAS, SITE } from '../config';
 import { url } from '../lib/url';
 const ano = new Date().getFullYear();
@@ -12,9 +14,14 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
 <footer class="rodape escuro">
   <div class="wrap rodape__grid">
     <div class="rodape__marca">
-      <a href={url('/')} aria-label="PET Elétrica UNIFEI, página inicial">
-        <Image src={logo} alt="" width={480} height={295} class="rodape__logo" />
-      </a>
+      <div class="rodape__marcas">
+        <a href={url('/')} aria-label="PET Elétrica UNIFEI, página inicial">
+          <Image src={logo} alt="" width={480} height={295} class="rodape__logo" />
+        </a>
+        <a href="https://unifei.edu.br/" rel="noopener">
+          <Image src={logoUnifei} alt="UNIFEI, Universidade Federal de Itajubá" width={480} class="rodape__unifei" />
+        </a>
+      </div>
       <p class="rodape__frase">O primeiro grupo PET da UNIFEI. Ensino, pesquisa e extensão desde {SITE.anoFundacao}.</p>
       <a class="rodape__email" href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>
     </div>
@@ -105,11 +112,25 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
     }
   }
 
+  /* o vão entre as marcas respeita a reserva de integridade do manual da UNIFEI (a altura do "U") */
+  .rodape__marcas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-4) 2rem;
+    margin-bottom: var(--sp-4);
+  }
+
   .rodape__logo {
     display: block;
     width: 120px;
     height: auto;
-    margin-bottom: var(--sp-4);
+  }
+
+  .rodape__unifei {
+    display: block;
+    width: 160px;
+    height: auto;
   }
 
   .rodape__frase {
