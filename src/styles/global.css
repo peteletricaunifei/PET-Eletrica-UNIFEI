@@ -570,17 +570,26 @@ table {
   font-family: var(--sans);
   font-size: var(--fs-sm);
   font-weight: 650;
+  position: relative;
   text-decoration: none;
-  background-image: linear-gradient(currentColor, currentColor);
-  background-size: 0% 1px;
-  background-position: 0 100%;
-  background-repeat: no-repeat;
   padding-bottom: 4px;
-  transition: background-size var(--dur-lenta) var(--ease);
 }
 
-.link-seta:hover {
-  background-size: 100% 1px;
+/* Traço que cresce com o mouse. Sem linear-gradient: o cursor parado acende o efeito durante a rolagem,
+   e preparar o degradê travava a página na primeira visita */
+.link-seta::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--dur-lenta) var(--ease);
+}
+
+.link-seta:hover::after {
+  transform: scaleX(1);
 }
 
 .link-seta svg {
@@ -642,7 +651,8 @@ table {
 }
 
 .frente--ensino { --cor: var(--ensino); }
-.frente--ensino::before { box-shadow: inset 0 0 0 1px var(--sombra); }
+/* contorno com border, e não box-shadow: a sombra interna travava a primeira rolagem */
+.frente--ensino::before { border: 1px solid var(--sombra); }
 .frente--pesquisa { --cor: var(--pesquisa); }
 .frente--extensao { --cor: var(--extensao); }
 
