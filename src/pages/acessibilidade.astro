@@ -22,14 +22,15 @@ import { CONTATO } from '../config';
             fica contornado.
           </li>
           <li>
-            <strong>Tamanho do texto:</strong> use o zoom do navegador (Ctrl e +, Ctrl e −; no Mac, Cmd e +).
+            <strong>Tamanho do texto:</strong> no computador, use Ctrl e + ou Ctrl e − (no Mac, Cmd e + ou Cmd e −). No
+            celular, afaste dois dedos na tela para aproximar.
           </li>
           <li><strong>Movimento:</strong> se o seu aparelho pede menos animação, o site atende.</li>
           <li><strong>Imagens:</strong> as que informam algo têm descrição para leitores de tela.</li>
           <li><strong>Cores:</strong> os textos foram escolhidos para contrastar bem com o fundo.</li>
           <li>
             <strong>Lab Virtual:</strong> dá para montar pelo teclado, com Tab, Enter ou Espaço nas peças, setas nos botões
-            giratórios e Ctrl+Z para desfazer.
+            giratórios e Ctrl+Z para desfazer. O atalho “Ir às fontes” evita passar por todos os bornes.
           </li>
         </ul>
       </div>
@@ -54,11 +55,14 @@ import { CONTATO } from '../config';
       <h2 class="trilho__titulo" id="ac-contato">Encontrou uma barreira?</h2>
       <div class="texto">
         <p>
-          Conte para a gente pelo botão com um inseto, no canto da tela, ou escreva para
+          Conte o que você tentou fazer e o que aconteceu. Dá para enviar pelo site ou escrever para{' '}
           <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>.
         </p>
         <p>
-          Usamos como referência as recomendações internacionais WCAG 2.2, nível AA, e o
+          <button type="button" class="btn btn--primary" data-abrir-sugestoes="Problema no site" hidden>Relatar uma barreira</button>
+        </p>
+        <p>
+          Usamos como referência as recomendações internacionais WCAG 2.2, nível AA, e o{' '}
           <a href="https://emag.governoeletronico.gov.br/" rel="noopener">e-MAG</a>, o modelo de acessibilidade do governo
           federal.
         </p>

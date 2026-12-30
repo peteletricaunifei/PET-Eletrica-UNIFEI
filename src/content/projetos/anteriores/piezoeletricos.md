@@ -1,8 +1,10 @@
 ---
 titulo: Geração de energia com cerâmicas piezoelétricas
+nomeCurto: Cerâmicas piezoelétricas
 resumo: Estudo da tensão gerada por cerâmicas piezoelétricas submetidas a vibrações, em busca de aplicações para geração de energia.
 frentes: [pesquisa]
 situacao: anterior
+vejaTambem: rastreador-solar
 ano: 2020
 cargaHoraria: 120
 ---

@@ -176,6 +176,23 @@ test('montagem salva no navegador: texto estragado é ignorado', () => {
   assert.equal(Core.lerSalvo(JSON.stringify(boa)).mode, 'dc');
 });
 
+test('itens feitos das práticas voltam iguais depois de salvos', () => {
+  const ui = {
+    sticky: { 'ac1:rc': new Set([0, 2, 5]) },
+    mem: { 'ac1:rc': { s: new Set([60, 120]) } },
+    done: new Set(['dc:ohm']),
+  };
+  const salvo = JSON.parse(JSON.stringify(Core.guardarFeitos(ui)));
+  assert.deepEqual(Core.lerFeitos(salvo), ui);
+});
+
+test('itens feitos: registro antigo ou estragado vira progresso vazio', () => {
+  const vazio = { sticky: {}, mem: {}, done: new Set() };
+  assert.deepEqual(Core.lerFeitos(undefined), vazio);
+  assert.deepEqual(Core.lerFeitos({ itens: 3, medidos: ['x'], prontas: 'y' }), vazio);
+  assert.deepEqual(Core.lerFeitos({ itens: { a: null }, medidos: { b: null } }), { sticky: { a: new Set() }, mem: { b: {} }, done: new Set() });
+});
+
 test('montagem salva: saem cabos e pontas em bornes que não existem', () => {
   const o = {
     wires: [{ id: 1, a: 'bus.A.1', b: 'res1.a' }, { id: 2, a: 'sumiu.a', b: 'res1.b' }],

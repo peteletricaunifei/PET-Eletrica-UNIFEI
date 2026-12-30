@@ -1,15 +1,14 @@
 ---
-titulo: Equipamentos industriais frente a variações rápidas de tensão (VTCDs)
+titulo: Sensibilidade de equipamentos industriais a VTCDs
+nomeCurto: Pesquisa em VTCDs
 resumo: Como soft starters e inversores reagem a quedas rápidas de tensão.
 frentes: [pesquisa]
 imagem: ../../assets/fotos/vtcd-quadro.jpg
 imagemAlt: Quadro elétrico com disjuntores e relés de proteção contra variações de tensão
 situacao: andamento
-ano: 2026
+ano: 2027
 cargaHoraria: 300
-inicio: 2026-01-05
-fim: 2026-12-18
-ordem: 4
+ordem: 6
 destaque: true
 ---
 
@@ -19,9 +18,9 @@ As **Variações de Tensão de Curta Duração (VTCDs)**, como os afundamentos (
 
 ## Onde a pesquisa está
 
-Esta é a continuação de uma pesquisa iniciada em **2024**. Nas etapas anteriores, o grupo estudou distorções harmônicas e ensaiou **contatores industriais e controladores lógicos programáveis (CLPs)** sob afundamentos de tensão.
+Em 2021, o grupo pesquisou o efeito desses distúrbios em [aparelhos domésticos](/projetos/anteriores/qualidade-energia-residencial). Em **2024**, levou o tema para a indústria. Desde então, estudou distorções harmônicas e ensaiou **contatores industriais e controladores lógicos programáveis (CLPs)** sob afundamentos de tensão.
 
-Em 2026, os ensaios se estendem a **soft starters** (partida suave de motores) e **inversores de frequência** (controle de velocidade).
+A partir de 2026, os ensaios se estendem a **soft starters** (partida suave de motores) e **inversores de frequência** (controle de velocidade).
 
 ## Como é feito
 

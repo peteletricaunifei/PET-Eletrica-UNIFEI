@@ -1,8 +1,10 @@
 ---
 titulo: Automação residencial com Arduino
+nomeCurto: Automação residencial
 resumo: Maquete de uma casa automatizada com Arduino Uno, controlada pelo celular por Bluetooth e pela internet.
 frentes: [pesquisa]
 situacao: anterior
+vejaTambem: ardueasy
 ano: 2021
 cargaHoraria: 250
 ---

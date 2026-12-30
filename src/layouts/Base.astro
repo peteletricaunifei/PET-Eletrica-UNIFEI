@@ -2,32 +2,54 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE, CONTATO } from '../config';
+import { SITE, CONTATO, PROCESSO_SELETIVO } from '../config';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { url } from '../lib/url';
 import { botaoSugestoes } from '../lib/sugestoes';
+import { estadoSelecao, prazo } from '../lib/selecao';
 
 interface Props {
   titulo?: string;
   descricao?: string;
+  /** Foto mostrada quando alguém compartilha o link desta página (padrão: public/compartilhar.jpg) */
+  imagem?: ImageMetadata;
+  imagemAlt?: string;
+  /** Esconde a faixa amarela da seleção (a página do processo seletivo já diz tudo) */
+  semAviso?: boolean;
 }
 
-const { titulo, descricao = SITE.descricao } = Astro.props;
+const { titulo, descricao = SITE.descricao, imagem, imagemAlt, semAviso = false } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} | ${SITE.nome}` : `${SITE.nome}: o primeiro PET da UNIFEI`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-// imagem que aparece quando alguém compartilha um link do site (public/compartilhar.jpg, 1200×630)
-const ogImagem = new URL(url('/compartilhar.jpg'), Astro.site);
+// imagem que aparece quando alguém compartilha um link do site (1200×630)
+const propria = imagem && (await getImage({ src: imagem, width: 1200, height: 630, fit: 'cover', format: 'jpg' }));
+const ogImagem = new URL(propria ? propria.src : url('/compartilhar.jpg'), Astro.site);
+const ogAlt = propria ? (imagemAlt ?? '') : 'Logo do PET Elétrica ao lado de uma foto do grupo com a bandeira';
+// a fase da seleção é recalculada no navegador, para a página mudar sozinha quando o prazo vence
+const selecao = estadoSelecao(PROCESSO_SELETIVO);
+const [abre, fecha] = prazo(PROCESSO_SELETIVO.inicio, PROCESSO_SELETIVO.fim);
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-selecao={selecao}>
   <head>
     <meta charset="utf-8" />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    {
+      selecao !== 'fechado' && (
+        <script is:inline define:vars={{ abre, fecha }}>
+          document.documentElement.dataset.selecao =
+            Date.now() < abre ? 'breve' : Date.now() <= fecha ? 'inscricoes' : 'andamento';
+        </script>
+      )
+    }
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descricao} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
     <link rel="sitemap" href={url('/sitemap-index.xml')} />
     <meta name="theme-color" content="#181547" />
 
@@ -40,7 +62,7 @@ const ogImagem = new URL(url('/compartilhar.jpg'), Astro.site);
     <meta property="og:image" content={ogImagem} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Logo do PET Elétrica ao lado de uma foto do grupo com a bandeira" />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
 
     <script
@@ -59,7 +81,7 @@ const ogImagem = new URL(url('/compartilhar.jpg'), Astro.site);
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-    <Header />
+    <Header semAviso={semAviso} />
     <main id="conteudo" tabindex="-1">
       <slot />
     </main>
@@ -67,6 +89,7 @@ const ogImagem = new URL(url('/compartilhar.jpg'), Astro.site);
     <Fragment set:html={botaoSugestoes()} />
     <script>
       import '../lib/rolagem-suave';
+      import '../lib/links-de-fora';
     </script>
   </body>
 </html>

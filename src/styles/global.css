@@ -32,6 +32,7 @@
   --on-navy-3: #a3a2c7;
 
   /* Véus azuis sobre fotos e linhas claras sobre o azul */
+  --veu-15: color-mix(in srgb, var(--navy-deep) 15%, transparent);
   --veu-38: color-mix(in srgb, var(--navy-deep) 38%, transparent);
   --veu-50: color-mix(in srgb, var(--navy-deep) 50%, transparent);
   --veu-55: color-mix(in srgb, var(--navy-deep) 55%, transparent);
@@ -476,6 +477,10 @@ table {
   padding-left: 1.2rem;
 }
 
+.prose img {
+  border-radius: var(--radius);
+}
+
 .prose li + li {
   margin-top: 0.45em;
 }
@@ -641,6 +646,23 @@ table {
 .frente--pesquisa { --cor: var(--pesquisa); }
 .frente--extensao { --cor: var(--extensao); }
 
+/* "hidden" vale mesmo em botões e listas que têm outro display */
+[hidden] {
+  display: none !important;
+}
+
+/* Quem de fora do grupo pode participar (cartões e lista de projetos): contorno fino, sem cor de fundo */
+.aberto-a {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border: 1.5px solid currentColor;
+  border-radius: 0.8rem;
+  line-height: 1.3;
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+}
+
 /* =====================================================================
    ENTRADA (uma vez, no carregamento)
    ===================================================================== */
@@ -735,6 +757,37 @@ table {
 .texto__data {
   font-size: var(--fs-xs);
   color: var(--ink-3);
+}
+
+/* Fases do processo seletivo: a página traz os textos de todas, e a data de hoje mostra só o da fase atual
+   (o atributo data-selecao, no <html>, é preenchido em Base.astro) */
+html[data-selecao='fechado'] [data-quando]:not([data-quando~='fechado']),
+html[data-selecao='breve'] [data-quando]:not([data-quando~='breve']),
+html[data-selecao='inscricoes'] [data-quando]:not([data-quando~='inscricoes']),
+html[data-selecao='andamento'] [data-quando]:not([data-quando~='andamento']) {
+  display: none !important;
+}
+
+/* Aviso sobre foto de banco de imagens (cartões e capas de projeto) */
+.foto-aviso {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--navy-deep);
+  color: var(--on-navy);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.foto--com-aviso {
+  position: relative;
+}
+
+.foto--com-aviso .foto-aviso {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
 }
 
 /* Filtro por frente (página inicial e Projetos) */

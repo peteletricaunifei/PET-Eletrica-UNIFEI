@@ -1,20 +1,23 @@
 ---
 titulo: Grupo de Pesquisas em Iniciação Científica
+nomeCurto: Iniciação Científica
 resumo: PETianos pesquisam temas da Engenharia Elétrica com um professor orientador.
 frentes: [pesquisa]
 imagem: ../../assets/fotos/pesquisa-osciloscopio.jpg
 imagemAlt: Osciloscópio exibindo formas de onda ao lado de um multímetro e uma fonte de alimentação
 situacao: andamento
-ano: 2026
+ano: 2027
 cargaHoraria: 300
-inicio: 2026-02-02
-fim: 2026-12-19
 ordem: 7
 ---
 
 ## A proposta
 
 A ideia é levar os PETianos além da sala de aula, em grupos de **2 a 6 integrantes**. A orientação de um **professor especialista** aproxima o grupo dos professores da universidade e cria um ambiente seguro para aprender a pesquisar.
+
+## Para quem é
+
+Só para integrantes do PET. Quer pesquisar com o grupo? Veja [como entrar no PET](/processo-seletivo).
 
 ## Como funciona
 

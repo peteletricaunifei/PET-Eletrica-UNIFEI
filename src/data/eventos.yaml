@@ -1,22 +1,29 @@
 # EVENTOS QUE O PET ORGANIZA OU DE QUE PARTICIPA TODO ANO
-# Campos: id, ordem (posição na lista), nome, nomeCompleto (opcional), descricao, quando (opcional), publico (opcional)
+# Campos: id, ordem (posição na lista), nome, nomeCompleto (opcional), curta (o que é, em poucas palavras, na página inicial), descricao, quando (opcional), publico (opcional)
+# "quando" (só na página Eventos): a época do ano ou a data da última edição, com o ano (ex.: Em 2026, de 3 a 5 de novembro)
+# interno: true põe o evento na parte "Só para PETianos" da página Eventos
 
 - id: semeel
   ordem: 1
   nome: SEMEEL
   nomeCompleto: Semana da Engenharia Elétrica
+  curta: Semana da Engenharia Elétrica, para alunos de qualquer curso da UNIFEI
   descricao: Semana dedicada à Engenharia Elétrica na UNIFEI, organizada com a participação do PET.
-  publico: Comunidade acadêmica
+  quando: Em 2026, de 3 a 5 de novembro
+  publico: Alunos da UNIFEI de qualquer curso
 
 - id: eureka
   ordem: 2
   nome: Eureka
+  curta: Recepção dos calouros de Elétrica e Eletrônica
   descricao: Recepção dos ingressantes dos cursos de Engenharia Elétrica e Eletrônica.
+  quando: No início do ano
   publico: Calouros
 
 - id: workshop
   ordem: 3
   nome: Workshop do PET Elétrica
+  curta: Apresentação do grupo e da seleção, aberta ao público
   descricao: Apresentação do grupo, das atividades do ano e de como funciona o processo seletivo, com depoimentos de PETianos e egressos.
   quando: Ao longo do ano
   publico: Público em geral
@@ -24,11 +31,17 @@
 - id: interpet
   ordem: 4
   nome: InterPET
+  curta: Encontro dos grupos PET da UNIFEI
   descricao: Encontro dos grupos PET da UNIFEI para trocar experiências, assistir a palestras e criar parcerias entre os grupos.
+  quando: Várias vezes ao ano
   publico: PETianos da UNIFEI
+  interno: true
 
 - id: arraia
   ordem: 5
   nome: Arraiá do PET
+  curta: Festa junina dos membros do grupo
   descricao: Festa junina de integração entre os membros do grupo.
+  quando: Em junho
   publico: Membros do PET
+  interno: true

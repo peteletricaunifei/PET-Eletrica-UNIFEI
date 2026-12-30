@@ -2,14 +2,21 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
+import Seta from '../../components/Seta.astro';
 import foto from '../../assets/fotos/arraia-2025.jpg';
 import { CONTATO } from '../../config';
 import { formatarData, url } from '../../lib/url';
 
 const eventos = (await getCollection('eventos')).sort((a, b) => a.data.ordem - b.data.ordem);
+const partes = [
+  { titulo: 'Abertos a alunos e ao público', eventos: eventos.filter((e) => !e.data.interno) },
+  { titulo: 'Só para PETianos', eventos: eventos.filter((e) => e.data.interno) },
+].filter((p) => p.eventos.length);
 const noticias = (await getCollection('noticias', (n) => !n.data.rascunho)).sort(
   (a, b) => b.data.data.valueOf() - a.data.data.valueOf(),
 );
+// as mais novas ficam à vista; as outras, recolhidas, para os eventos não irem parar no fim da página
+const RECENTES = 4;
 const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
 ---
 
@@ -38,17 +45,31 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
         noticias.length === 0 ? (
           <p>Nenhuma notícia publicada ainda.</p>
         ) : (
-          <ol class="noticias">
-            {noticias.map((n) => (
-              <li>
-                <a href={url(`/eventos/${n.id}`)}>
+          <div>
+            <ol class="noticias">
+              {noticias.slice(0, RECENTES).map((n) => (
+                <li>
                   <time datetime={n.data.data.toISOString()}>{formatarData(n.data.data)}</time>
-                  <span class="noticias__titulo">{n.data.titulo}</span>
-                  <span class="noticias__resumo">{n.data.resumo}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
+                  <h3><a href={url(`/eventos/${n.id}`)}>{n.data.titulo}</a></h3>
+                  <p>{n.data.resumo}</p>
+                  <span class="noticias__ler" aria-hidden="true">Ler notícia <Seta /></span>
+                </li>
+              ))}
+            </ol>
+            {noticias.length > RECENTES && (
+              <details class="antigas">
+                <summary>Notícias anteriores ({noticias.length - RECENTES})</summary>
+                <ul>
+                  {noticias.slice(RECENTES).map((n) => (
+                    <li>
+                      <time datetime={n.data.data.toISOString()}>{formatarData(n.data.data)}</time>
+                      <a href={url(`/eventos/${n.id}`)}>{n.data.titulo}</a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
         )
       }
     </div>
@@ -59,13 +80,24 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
       <div class="trilho__lado">
         <h2 class="trilho__titulo" id="eventos-titulo">Eventos do ano</h2>
         <p class="trilho__nota">Organizados pelo PET ou com a participação do grupo, todos os anos.</p>
-      </div>
-      <ol class="eventos">
         {
-          eventos.map((e) => (
+          instagram && (
+            <p class="trilho__nota">
+              Datas e inscrições saem no <a href={instagram.url} rel="noopener">Instagram do PET</a>.
+            </p>
+          )
+        }
+      </div>
+      <div class="partes">
+      {partes.map((parte) => (
+      <div>
+      <h3 class="partes__titulo">{parte.titulo}</h3>
+      <ul class="eventos">
+        {
+          parte.eventos.map((e) => (
             <li id={e.id}>
               <div class="eventos__nome">
-                <h3>{e.data.nome}</h3>
+                <h4>{e.data.nome}</h4>
                 {e.data.nomeCompleto && <p>{e.data.nomeCompleto}</p>}
               </div>
               <p class="eventos__desc">{e.data.descricao}</p>
@@ -86,7 +118,10 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
             </li>
           ))
         }
-      </ol>
+      </ul>
+      </div>
+      ))}
+      </div>
     </div>
   </section>
 </Base>
@@ -100,42 +135,109 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     padding: 0;
   }
 
-  .noticias a {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
+  .noticias li {
+    position: relative;
     padding-bottom: var(--sp-5);
     border-bottom: 1px solid var(--line);
-    text-decoration: none;
   }
 
-  .noticias li + li a {
+  .noticias li + li {
     padding-top: var(--sp-5);
   }
 
-  .noticias time {
+  .noticias time,
+  .antigas time {
     font-size: var(--fs-xs);
     font-weight: 600;
     color: var(--ink-3);
   }
 
-  .noticias__titulo {
-    font-family: var(--serif);
-    font-size: var(--fs-xl);
-    font-weight: 600;
-    line-height: 1.15;
+  .noticias h3 {
+    margin: 0.3rem 0;
+    font-size: var(--fs-lg);
   }
 
-  .noticias a:hover .noticias__titulo {
+  .noticias h3 a {
+    text-decoration: none;
+  }
+
+  /* o bloco inteiro é clicável, mas o leitor de tela anuncia só o título */
+  .noticias h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .noticias li:has(a:focus-visible) {
+    outline: 2px solid var(--foco);
+    outline-offset: 4px;
+    border-radius: var(--radius-sm);
+  }
+
+  .noticias h3 a:focus-visible {
+    outline: none;
+  }
+
+  .noticias li:hover h3 a {
     text-decoration: underline;
     text-decoration-color: var(--yellow);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.16em;
   }
 
-  .noticias__resumo {
-    color: var(--ink-2);
+  .noticias p {
+    margin: 0 0 var(--sp-3);
     max-width: 60ch;
+    color: var(--ink-2);
+  }
+
+  .noticias__ler {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+
+  .noticias__ler :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .antigas {
+    margin-top: var(--sp-4);
+  }
+
+  .antigas summary {
+    min-height: 44px;
+    padding-block: 0.6rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .antigas ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .antigas li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem var(--sp-5);
+    padding-block: var(--sp-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .partes {
+    display: grid;
+    gap: var(--sp-7);
+  }
+
+  .partes__titulo {
+    margin: 0 0 var(--sp-4);
+    font-size: var(--fs-lg);
   }
 
   .eventos li {
@@ -150,18 +252,22 @@ const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
     padding-top: 0;
   }
 
+  /* evento escolhido num link: ganha fundo, com folga em volta do texto */
   .eventos li:target {
-    background: linear-gradient(90deg, var(--line), transparent 70%);
+    margin-inline: calc(var(--sp-4) * -1);
+    padding: var(--sp-5) var(--sp-4);
+    border-radius: var(--radius);
+    background: var(--paper-2);
   }
 
-  @media (max-width: 52rem) {
+  @media (max-width: 68rem) {
     .eventos li {
       grid-template-columns: 1fr;
     }
   }
 
-  .eventos__nome h3 {
-    font-size: var(--fs-lg);
+  .eventos__nome h4 {
+    font-size: var(--fs-md);
     margin: 0;
   }
 

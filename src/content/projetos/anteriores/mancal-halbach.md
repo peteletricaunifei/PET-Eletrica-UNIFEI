@@ -1,8 +1,10 @@
 ---
 titulo: Motor de indução com mancal magnético Halbach
+nomeCurto: Mancal Halbach
 resumo: Simulações em MATLAB de um mancal magnético sem contato, na configuração Halbach, para motores de indução de alta velocidade.
 frentes: [pesquisa]
 situacao: anterior
+vejaTambem: iniciacao-cientifica
 ano: 2021
 cargaHoraria: 200
 ---

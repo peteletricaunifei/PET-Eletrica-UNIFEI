@@ -4,11 +4,24 @@ import Base from '../layouts/Base.astro';
 import Cabecalho from '../components/Cabecalho.astro';
 import Seta from '../components/Seta.astro';
 import LabVirtual from '../components/LabVirtual.astro';
-import { CONTATO, DRIVE_MATERIAIS, WHATSAPP_APOIO, YOUTUBE_FOTO } from '../config';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { ANO_ATIVIDADES, CONTATO, DRIVE_MATERIAIS, WHATSAPP_APOIO } from '../config';
+import fotoCanal from '../assets/videos/canal.jpg';
 import { url } from '../lib/url';
-import { capaDoVideo } from '../lib/video';
+import { codigoDoVideo } from '../lib/video';
 
-const materiais = (await getCollection('materiais')).sort((a, b) => a.data.disciplina.localeCompare(b.data.disciplina));
+// as miniaturas ficam no site, para aparecerem também onde o YouTube é bloqueado
+const miniaturas = import.meta.glob<{ default: ImageMetadata }>('../assets/videos/*.jpg', { eager: true });
+const miniatura = (codigo: string) => miniaturas[`../assets/videos/${codigo}.jpg`]?.default;
+
+const materiais = (await getCollection('materiais')).sort(
+  (a, b) => a.data.ordem - b.data.ordem || a.data.disciplina.localeCompare(b.data.disciplina),
+);
+const ehVideo = (l: { url: string; capa?: string }) => codigoDoVideo(l.url, l.capa) !== null;
+// o canal aparece uma vez só, no primeiro bloco com vídeos
+const primeiroComVideo = materiais.find((m) => m.data.links.some(ehVideo))?.id;
+const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram')!;
 const youtube = CONTATO.redes.find((r) => r.nome === 'YouTube');
 const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios', outro: 'Link' } as const;
 ---
@@ -19,20 +32,16 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
     intro="Videoaulas e listas do PET, de graça."
   />
 
-  <section class="section" id="lab-virtual">
-    <div class="wrap">
-      <LabVirtual />
-    </div>
-  </section>
-
-  <section class="section" id="drive">
+  <section class="section" id="drive" aria-labelledby="drive-titulo">
     <div class="wrap trilho">
-      <h2 class="trilho__titulo">Listas e materiais</h2>
+      <div class="trilho__lado">
+        <h2 class="trilho__titulo" id="drive-titulo">Listas e provas</h2>
+        <p class="trilho__nota">No Drive do PET, em uma pasta por disciplina. Também há resumos e notas de aula.</p>
+      </div>
       <div class="bloco">
-        <p class="lead ajuda">As listas e os materiais ficam no Drive do PET, separados por disciplina.</p>
         <div class="btn-row">
-          <a class="btn btn--accent" href={DRIVE_MATERIAIS} rel="noopener">
-            Abrir o Drive de materiais
+          <a class="btn btn--primary" href={DRIVE_MATERIAIS} rel="noopener">
+            Abrir os materiais no Drive
             <Seta />
           </a>
         </div>
@@ -40,10 +49,16 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
     </div>
   </section>
 
+  <section class="section" id="lab-virtual">
+    <div class="wrap">
+      <LabVirtual />
+    </div>
+  </section>
+
   {
     materiais.map((m) => {
-      const videos = m.data.links.filter((l) => capaDoVideo(l.url, l.capa));
-      const outros = m.data.links.filter((l) => !capaDoVideo(l.url, l.capa));
+      const videos = m.data.links.filter(ehVideo).sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR'));
+      const outros = m.data.links.filter((l) => !ehVideo(l));
       return (
       <section class="section">
         <div class="wrap trilho">
@@ -52,9 +67,9 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
             {m.data.descricao && <p class="trilho__nota">{m.data.descricao}</p>}
           </div>
           <div class="bloco">
-          {videos.length > 0 && youtube && (
+          {m.id === primeiroComVideo && youtube && (
             <a class="canal" href={youtube.url} rel="noopener">
-              <img src={YOUTUBE_FOTO} alt="" width="72" height="72" loading="lazy" referrerpolicy="no-referrer" />
+              <Image src={fotoCanal} alt="" width={144} height={144} />
               <span>
                 <strong>{youtube.usuario}</strong>
                 <span class="canal__texto">Ver o canal no YouTube</span>
@@ -64,17 +79,21 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
           )}
           {videos.length > 0 && (
             <ul class="videos">
-              {videos.map((l) => (
-                <li>
-                  <div class="videos__capa">
-                    <img src={capaDoVideo(l.url, l.capa)} alt="" width="480" height="270" loading="lazy" referrerpolicy="no-referrer" />
-                    <span class="videos__play" aria-hidden="true" />
-                  </div>
-                  <h3>
-                    <a href={l.url} rel="noopener">{l.titulo}</a>
-                  </h3>
-                </li>
-              ))}
+              {videos.map((l) => {
+                const capa = miniatura(codigoDoVideo(l.url, l.capa)!);
+                return (
+                  <li>
+                    <div class="videos__capa">
+                      {capa && <Image src={capa} alt="" widths={[360, 640, 960]} sizes="(max-width: 40rem) 100vw, 26rem" />}
+                      <span class="videos__play" aria-hidden="true" />
+                    </div>
+                    <h3>
+                      <a href={l.url} rel="noopener">{l.titulo}</a>
+                    </h3>
+                    <p class="videos__tipo">{l.url.includes('/playlist') ? 'Playlist no YouTube' : 'Vídeo no YouTube'}</p>
+                  </li>
+                );
+              })}
             </ul>
           )}
           {outros.length > 0 && (
@@ -104,12 +123,30 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
         <p class="lead ajuda">
           O <a href={url('/projetos/grupo-de-estudos')}>Grupo de Estudos</a> atende alunos de todos os cursos, nas matérias
           do ciclo básico e em Circuitos Elétricos, na sala do PET, nos laboratórios e pelo WhatsApp.
+          {
+            !WHATSAPP_APOIO && (
+              <>
+                {' '}
+                O grupo de apoio de {ANO_ATIVIDADES} ainda não abriu; o convite sai no{' '}
+                <a href={instagram.url} rel="noopener">Instagram do PET</a>.
+              </>
+            )
+          }
         </p>
         <div class="btn-row">
-          <a class="btn btn--accent" href={WHATSAPP_APOIO} rel="noopener">
-            Entrar no grupo de apoio no WhatsApp
-            <Seta />
-          </a>
+          {
+            WHATSAPP_APOIO ? (
+              <a class="btn btn--primary" href={WHATSAPP_APOIO} rel="noopener">
+                Entrar no grupo de apoio no WhatsApp
+                <Seta />
+              </a>
+            ) : (
+              <a class="btn btn--primary" href={`mailto:${CONTATO.email}?subject=${encodeURIComponent('Grupo de Estudos')}`}>
+                Perguntar ao PET
+                <Seta />
+              </a>
+            )
+          }
         </div>
       </div>
     </div>
@@ -224,15 +261,13 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border-radius: var(--radius);
-    background: var(--paper-2);
+    background: var(--navy);
   }
 
   .videos__capa img {
     width: 100%;
     height: 100%;
-    /* corta as tarjas pretas da miniatura do YouTube */
     object-fit: cover;
-    scale: 1.02;
   }
 
   .videos__play {
@@ -264,12 +299,18 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
     }
 
     .videos li:hover .videos__capa img {
-      scale: 1.05;
+      scale: 1.03;
     }
 
     .videos li:hover .videos__play {
       scale: 1.12;
     }
+  }
+
+  .videos__tipo {
+    margin: 0.2rem 0 0;
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
   }
 
   .videos h3 {
@@ -312,6 +353,7 @@ const rotuloTipo = { video: 'Vídeo', pdf: 'PDF', lista: 'Lista de exercícios',
   .bloco {
     display: grid;
     gap: var(--sp-5);
+    align-content: start;
     justify-items: start;
   }
 </style>

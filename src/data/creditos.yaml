@@ -1,7 +1,49 @@
 # CRÉDITOS DAS FOTOS
-# Fotos provisórias (licenças livres, Wikimedia Commons) usadas até o PET enviar fotos próprias.
-# Ao trocar uma foto por uma do grupo: substitua o arquivo em src/assets/fotos/ com o MESMO nome
-# e apague o bloco correspondente abaixo.
+# Duas partes: fotos do PET (doPet: true) e fotos de banco de imagens, com autor, licença e fonte.
+# As de banco são provisórias: enquanto estiverem aqui, o projeto mostra o aviso "Foto ilustrativa".
+# Ao trocar uma delas por uma foto do grupo: substitua o arquivo em src/assets/fotos/ com o MESMO nome
+# e troque o bloco por um da primeira parte (id, arquivo, doPet e descricao).
+# "usadaEm" é só para páginas; nos projetos, a página de créditos descobre sozinha onde a foto aparece.
+# Fotos que não estão em uso não aparecem na página.
+
+# ---------- Fotos do PET ----------
+
+- id: grupo-hall
+  arquivo: grupo-hall.jpg
+  doPet: true
+  descricao: O grupo com a bandeira do PET e estudantes do ensino médio
+  usadaEm:
+    - { titulo: Início, href: / }
+
+- id: pet-auditorio
+  arquivo: pet-auditorio.jpg
+  doPet: true
+  descricao: O grupo no auditório, com as bandeiras do PET
+  usadaEm:
+    - { titulo: Sobre, href: /sobre }
+    - { titulo: Membros, href: /membros }
+
+- id: bobina-tesla
+  arquivo: bobina-tesla.jpg
+  doPet: true
+  descricao: Demonstração com a bobina de Tesla
+  usadaEm:
+    - { titulo: Projetos, href: /projetos }
+
+- id: arraia-2025
+  arquivo: arraia-2025.jpg
+  doPet: true
+  descricao: Arraiá do PET de 2025
+  usadaEm:
+    - { titulo: Eventos e notícias, href: /eventos }
+    - { titulo: História, href: /historia }
+
+- id: oficina-arduino-bancada
+  arquivo: oficina-arduino-bancada.jpg
+  doPet: true
+  descricao: Montagem de circuitos com Arduino na bancada
+
+# ---------- Fotos de banco de imagens (Wikimedia Commons) ----------
 
 - id: rastreador-solar
   arquivo: rastreador-solar.jpg

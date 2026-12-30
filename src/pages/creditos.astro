@@ -2,30 +2,70 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Cabecalho from '../components/Cabecalho.astro';
+import { nomeDaFoto } from '../lib/foto';
+import { url } from '../lib/url';
 
-const creditos = await getCollection('creditos');
+// Onde cada foto aparece: projetos e notícias são descobertos pelos arquivos; páginas, pelo campo "usadaEm".
+const paginas = [
+  ...(await getCollection('projetos')).map((p) => ({ foto: p.data.imagem, titulo: p.data.nomeCurto ?? p.data.titulo, href: `/projetos/${p.id}` })),
+  ...(await getCollection('noticias', (n) => !n.data.rascunho)).map((n) => ({ foto: n.data.imagem, titulo: n.data.titulo, href: `/eventos/${n.id}` })),
+];
+const creditos = (await getCollection('creditos'))
+  .map((c) => {
+    const nome = c.data.arquivo.replace(/\.[^.]+$/, '');
+    return { ...c.data, usos: [...(c.data.usadaEm ?? []), ...paginas.filter((p) => p.foto && nomeDaFoto(p.foto) === nome)] };
+  })
+  // foto que não está em uso não precisa aparecer
+  .filter((c) => c.usos.length);
+const doPet = creditos.filter((c) => c.doPet);
+const deBanco = creditos.filter((c) => !c.doPet);
 ---
 
 <Base titulo="Créditos das fotos" descricao="Autoria e licença das fotografias usadas no site do PET Elétrica UNIFEI.">
-  <Cabecalho
-    titulo="Créditos das fotos"
-    intro="Fotos do acervo do PET e imagens livres do Wikimedia Commons."
-  />
+  <Cabecalho titulo="Créditos das fotos" intro="De onde vem cada foto do site e onde ela aparece." />
 
-  <section class="section">
+  <section class="section" aria-labelledby="cr-pet" hidden={!doPet.length}>
     <div class="wrap trilho">
-      <h2 class="trilho__titulo">Fotografias</h2>
+      <div class="trilho__lado">
+        <h2 class="trilho__titulo" id="cr-pet">Fotos do PET</h2>
+        <p class="trilho__nota">Do acervo do grupo.</p>
+      </div>
       <ul class="creditos">
         {
-          creditos.map((c) => (
+          doPet.map((c) => (
             <li>
-              <a href={c.data.fonte} rel="noopener" class="creditos__foto">
-                {c.data.descricao}
-              </a>
-              <span class="creditos__autor">{c.data.autor}</span>
-              <a href={c.data.licencaUrl} rel="noopener license" class="creditos__licenca">
-                {c.data.licenca}
-              </a>
+              <span class="creditos__foto">{c.descricao}</span>
+              <span class="creditos__uso">
+                Usada em: {c.usos.map((u, i) => <>{i > 0 && ', '}<a href={url(u.href)}>{u.titulo}</a></>)}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="cr-banco" hidden={!deBanco.length}>
+    <div class="wrap trilho">
+      <div class="trilho__lado">
+        <h2 class="trilho__titulo" id="cr-banco">Fotos ilustrativas</h2>
+        <p class="trilho__nota">
+          Imagens livres do Wikimedia Commons. Não mostram o trabalho do grupo. Foram recortadas e, no alto das páginas,
+          escurecidas.
+        </p>
+      </div>
+      <ul class="creditos">
+        {
+          deBanco.map((c) => (
+            <li>
+              <span>
+                <a href={c.fonte} rel="noopener" class="creditos__foto">{c.descricao}</a>
+                <span class="creditos__uso">
+                  Usada em: {c.usos.map((u, i) => <>{i > 0 && ', '}<a href={url(u.href)}>{u.titulo}</a></>)}
+                </span>
+              </span>
+              <span class="creditos__autor">{c.autor}</span>
+              <a href={c.licencaUrl} rel="noopener license" class="creditos__licenca">{c.licenca}</a>
             </li>
           ))
         }
@@ -43,7 +83,7 @@ const creditos = await getCollection('creditos');
 
   .creditos li {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) 11rem 7rem;
     gap: var(--sp-2) var(--sp-5);
     align-items: baseline;
     padding-block: var(--sp-4);
@@ -64,6 +104,18 @@ const creditos = await getCollection('creditos');
   .creditos__foto {
     font-family: var(--serif);
     font-size: var(--fs-md);
+  }
+
+  .creditos li > :only-child,
+  .creditos__foto:first-child:nth-last-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .creditos__uso {
+    display: block;
+    grid-column: 1 / -1;
+    margin-top: 0.2rem;
+    color: var(--ink-2);
   }
 
   .creditos__autor {

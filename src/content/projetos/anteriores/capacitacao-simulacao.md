@@ -1,8 +1,10 @@
 ---
 titulo: Capacitação em softwares e equipamentos de simulação
+nomeCurto: Softwares de simulação
 resumo: Treinamentos com professores dos laboratórios da UNIFEI para que os PETianos possam apoiar cursos e pesquisas.
 frentes: [ensino]
 situacao: anterior
+vejaTambem: vtcd
 ano: 2021
 cargaHoraria: 120
 ---

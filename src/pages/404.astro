@@ -1,18 +1,27 @@
 ---
 import Base from '../layouts/Base.astro';
 import Seta from '../components/Seta.astro';
+import { CONTATO } from '../config';
 import { url } from '../lib/url';
 ---
 
 <Base titulo="Página não encontrada">
   <section class="section erro">
     <div class="wrap" data-enter>
-      <h1>Circuito aberto:<br /> página não encontrada.</h1>
+      <h1>Circuito aberto: página não encontrada.</h1>
       <p class="lead">Ela pode ter mudado de endereço ou nunca ter existido.</p>
+      <p>
+        Chegou aqui por um link do site? Avise em <a href={`mailto:${CONTATO.email}?subject=${encodeURIComponent('Link quebrado no site')}`}>{CONTATO.email}</a>.
+      </p>
       <div class="btn-row">
         <a class="btn btn--primary" href={url('/')}>Voltar para o início <Seta /></a>
-        <a class="btn btn--secondary" href={url('/projetos')}>Ver os projetos</a>
       </div>
+      <ul class="atalhos">
+        <li><a href={url('/projetos')}>Projetos</a></li>
+        <li><a href={url('/materiais')}>Materiais</a></li>
+        <li><a href={url('/processo-seletivo')}>Processo seletivo</a></li>
+        <li><a href={url('/contato')}>Contato</a></li>
+      </ul>
     </div>
   </section>
 </Base>
@@ -24,11 +33,27 @@ import { url } from '../lib/url';
     align-items: center;
   }
 
+  /* largura fixa: a quebra não muda quando a fonte do site termina de carregar */
   h1 {
-    max-width: 14ch;
+    max-width: min(100%, 32rem);
   }
 
-  .lead {
-    margin-bottom: var(--sp-6);
+  .btn-row {
+    margin-top: var(--sp-6);
+  }
+
+  .atalhos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--sp-6);
+    margin: var(--sp-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .atalhos a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 </style>

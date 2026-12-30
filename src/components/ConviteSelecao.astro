@@ -2,6 +2,7 @@
 // Convite no fim de algumas páginas: leva ao processo seletivo, que não está no menu do topo.
 import Seta from './Seta.astro';
 import { PROCESSO_SELETIVO as PS } from '../config';
+import { dataCurta } from '../lib/selecao';
 import { url } from '../lib/url';
 ---
 
@@ -10,10 +11,15 @@ import { url } from '../lib/url';
     <h2 class="trilho__titulo" id="convite-titulo">Quer entrar no PET?</h2>
     <div>
       <p class="lead">
+        <span data-quando="fechado">A seleção abre quando há vagas, por edital da Pró-Reitoria de Graduação.</span>
         {
-          PS.aberto
-            ? `Inscrições abertas: ${PS.inscricoes}.`
-            : 'A seleção abre quando há vagas, por edital da Pró-Reitoria de Graduação.'
+          PS.aberto && (
+            <>
+              <span data-quando="breve">As inscrições abrem em {dataCurta(PS.inicio)}.</span>
+              <span data-quando="inscricoes">Inscrições abertas até {dataCurta(PS.fim)}.</span>
+              <span data-quando="andamento">Há uma seleção em andamento, com inscrições já encerradas.</span>
+            </>
+          )
         }{' '}
         Podem participar alunos de Engenharia Elétrica e Engenharia Eletrônica do campus Itajubá.
       </p>

@@ -6,7 +6,8 @@
 # Campos:
 #   nome:     nome completo
 #   curso:    "Engenharia Elétrica" ou "Engenharia Eletrônica"
-#   entrada:  data de entrada no PET (AAAA-MM-DD)
+#   voluntario: true para quem participa como voluntário (opcional)
+#   entrada:  data de entrada no PET (AAAA-MM-DD); a página mostra só o ano
 #   comissao: Divulgação, RH ou Eventos (opcional)
 #   linkedin: link do perfil (opcional, só com autorização)
 #
@@ -62,17 +63,17 @@
 - id: fernanda-luiza-silva-coelho
   nome: Fernanda Luiza Silva Coelho
   curso: Engenharia Elétrica
-  entrada: 2026-03-30
+  entrada: 2025-01-01  # falta o dia e o mês certos
 
 - id: andre-tsuyoshi-arasaki
   nome: André Tsuyoshi Arasaki
   curso: Engenharia Elétrica
-  entrada: 2026-05-04
+  entrada: 2025-01-01  # falta o dia e o mês certos
 
 - id: gustavo-soria-villela
   nome: Gustavo Soria Villela
   curso: Engenharia Elétrica
-  entrada: 2026-08-28
+  entrada: 2025-01-01  # falta o dia e o mês certos
 
 - id: caroline-natsumi-mukaibata
   nome: Caroline Natsumi Mukaibata
@@ -103,3 +104,28 @@
   nome: Pedro Lucas Fernandes de Lima
   curso: Engenharia Elétrica
   entrada: 2026-10-02
+
+# Voluntários
+- id: antonio-lucas-santos-de-oliveira-lydijusse
+  nome: Antônio Lucas Santos de Oliveira Lydijusse
+  curso: Engenharia Eletrônica
+  voluntario: true
+  entrada: 2026-01-01  # falta o dia e o mês certos
+
+- id: luana-massumi-dias-kanno
+  nome: Luana Massumi Dias Kanno
+  curso: Engenharia Elétrica
+  voluntario: true
+  entrada: 2026-01-01  # falta o dia e o mês certos
+
+- id: lucas-de-almeida-rocha
+  nome: Lucas de Almeida Rocha
+  curso: Engenharia Eletrônica
+  voluntario: true
+  entrada: 2026-01-01  # falta o dia e o mês certos
+
+- id: lucas-rabelo-baltar
+  nome: Lucas Rabelo Baltar
+  curso: Engenharia Elétrica
+  voluntario: true
+  entrada: 2026-01-01  # falta o dia e o mês certos

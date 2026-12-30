@@ -1,7 +1,8 @@
 # LINHA DO TEMPO
-# Cada marco tem: id (único), ano, mes (opcional), titulo, texto e tipo.
-# Tipos: fundacao, tutoria, marco, projeto, programa (programa = PET nacional).
-# A ordem no site é automática, pelo ano.
+# Cada marco tem: id (único), ano, mes (opcional, por extenso), titulo, texto e tipo.
+# Tipos: fundacao, marco, projeto, programa (programa = PET nacional).
+# link (opcional): { titulo: texto do link, href: endereço da página, ex.: /projetos/ardueasy }
+# A ordem no site é automática, por ano e mês. Trocas de tutor ficam só em tutores.yaml.
 
 - id: pet-nacional
   ano: 1979
@@ -22,29 +23,17 @@
   texto: A gestão do programa sai da CAPES e vai para a Secretaria de Educação Superior (SESu/MEC). Mais tarde, passa a se chamar Programa de Educação Tutorial.
   tipo: programa
 
-- id: tutoria-bortoni
-  ano: 2006
-  titulo: Edson da Costa Bortoni assume a tutoria
-  texto: Segundo tutor do grupo, entre 2006 e 2007.
-  tipo: tutoria
-
-- id: tutoria-mauricio
-  ano: 2008
-  titulo: Maurílio Pereira Coutinho assume a tutoria
-  texto: Terceiro tutor, que conduz o grupo por quase uma década, de 2008 a 2016.
-  tipo: tutoria
-
-- id: tutoria-thiago
-  ano: 2016
-  mes: julho
-  titulo: Thiago Clé de Oliveira assume a tutoria
-  texto: O atual tutor reorganiza o trabalho do grupo em equipes, com atividades planejadas e executadas coletivamente.
-  tipo: tutoria
-
 - id: comissoes
   ano: 2019
   titulo: Criação das comissões internas
-  texto: O grupo se divide em comissões para organizar o trabalho. No mesmo ano, os PETianos fazem capacitações em Arduino e no ANAFAS (programa de cálculo de curtos-circuitos) e visitam a fábrica da Balteau Produtos Elétricos, em Itajubá.
+  texto: O grupo se divide em comissões para organizar o trabalho.
+  tipo: marco
+  link: { titulo: Como o grupo se organiza, href: /sobre#org }
+
+- id: capacitacoes-2019
+  ano: 2019
+  titulo: Capacitações e visita técnica
+  texto: Os PETianos fazem capacitações em Arduino e no ANAFAS (programa de cálculo de curtos-circuitos) e visitam a fábrica da Balteau Produtos Elétricos, em Itajubá.
   tipo: marco
 
 - id: pandemia
@@ -65,15 +54,26 @@
   titulo: Placas e apostila próprias para o ArduEasy
   texto: Os PETianos desenvolvem as placas e o material didático usados até hoje nas aulas de Arduino para estudantes da rede pública de Itajubá.
   tipo: projeto
+  link: { titulo: Projeto ArduEasy, href: /projetos/ardueasy }
 
 - id: vtcd
   ano: 2024
-  titulo: Pesquisa em qualidade da energia
-  texto: Começam os ensaios de sensibilidade de contatores industriais e controladores lógicos programáveis (CLPs) a variações de tensão de curta duração.
+  titulo: Ensaios com equipamentos industriais
+  texto: O estudo de 2021 sobre aparelhos domésticos dá origem a uma pesquisa com equipamentos da indústria. O grupo passa a ensaiar contatores e controladores lógicos programáveis (CLPs) sob variações de tensão de curta duração.
   tipo: projeto
+  link: { titulo: Pesquisa em VTCDs, href: /projetos/vtcd }
 
 - id: planejamento-2026
   ano: 2026
-  titulo: Nove atividades e processo seletivo com trainee
-  texto: O planejamento do ano inclui um rastreador solar de duplo eixo, o projeto Elétrica das Coisas e um curso de Python. O processo seletivo passa a ter uma etapa trainee, em que os candidatos vivem as atividades do grupo por três semanas.
+  titulo: Nove atividades no ano
+  texto: O planejamento inclui um rastreador solar de duplo eixo, o projeto Elétrica das Coisas e um curso de Python.
   tipo: marco
+  link: { titulo: Todos os projetos, href: /projetos }
+
+- id: selecao-trainee
+  ano: 2026
+  mes: agosto
+  titulo: Primeira seleção com etapa trainee
+  texto: Os candidatos passam a viver as atividades do grupo por três semanas antes do resultado final.
+  tipo: marco
+  link: { titulo: Como funciona a seleção, href: /processo-seletivo }

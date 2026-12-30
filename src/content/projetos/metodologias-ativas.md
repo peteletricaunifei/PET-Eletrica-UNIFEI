@@ -1,18 +1,21 @@
 ---
 titulo: Metodologias Ativas de Ensino
 resumo: Apoio a professores para colocar o aluno como protagonista.
+aberto: Aberto a professores
 frentes: [ensino]
 situacao: andamento
-ano: 2026
+ano: 2027
 cargaHoraria: 120
-inicio: 2026-02-02
-fim: 2026-12-19
 ordem: 8
 ---
 
 ## A ideia
 
 Na aula tradicional, o aluno escuta. Nas **metodologias ativas**, ele participa, resolve, discute e busca o conhecimento por conta própria. Estudos mostram que isso tende a melhorar o aprendizado e o engajamento, inclusive em outras disciplinas.
+
+## Para professores da UNIFEI
+
+Quer experimentar uma metodologia ativa numa turma? Escreva para [peteletrica@unifei.edu.br](mailto:peteletrica@unifei.edu.br) e diga qual é a disciplina.
 
 ## Como funciona
 

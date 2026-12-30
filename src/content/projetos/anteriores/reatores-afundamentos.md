@@ -1,8 +1,10 @@
 ---
 titulo: Reatores série contra afundamentos de tensão
+nomeCurto: Reatores série
 resumo: Simulações e ensaios sobre o uso de reatores em série para reduzir os efeitos de afundamentos de tensão na rede.
 frentes: [pesquisa]
 situacao: anterior
+vejaTambem: vtcd
 ano: 2020
 cargaHoraria: 200
 ---

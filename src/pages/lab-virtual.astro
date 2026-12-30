@@ -15,7 +15,15 @@ export const partial = true;
 
 const marca = await getImage({ src: logo, width: 240 });
 
+const descricao =
+  'Bancada de circuitos no navegador: monte as ligações, meça e faça as práticas de Circuitos I e II. Feita pelo PET Elétrica UNIFEI.';
+
 const estilo = `
+<meta name="description" content="${descricao}">
+<meta property="og:title" content="Lab Virtual | PET Elétrica UNIFEI">
+<meta property="og:description" content="${descricao}">
+<link rel="icon" type="image/svg+xml" href="${url('/favicon.svg')}">
+<link rel="apple-touch-icon" href="${url('/apple-touch-icon.png')}">
 <link rel="stylesheet" href="${archivo}">
 <link rel="stylesheet" href="${sourceSerif}">
 <style>
@@ -60,14 +68,15 @@ const estilo = `
   @keyframes pet-entrar{from{opacity:0}}
 }
 @media (max-width:46rem){
-  .pet-topo{padding:10px 14px;gap:8px}
+  .pet-topo{flex-wrap:nowrap;padding:10px 14px;gap:8px}
+  .pet-menu{flex:none;gap:4px}
   .pet-menu a:not(.pet-voltar,.pet-acess){display:none}
   .pet-marca{gap:10px}
   .pet-marca img{width:72px}
   .pet-marca span{padding-left:10px}
   .pet-marca strong{font-size:18px}
   .pet-marca small{display:none}
-  .pet-topo .pet-voltar{padding:0 16px;font-size:14px}
+  .pet-topo .pet-voltar{padding:0 14px;font-size:14px;white-space:nowrap}
 }
 </style>
 `;

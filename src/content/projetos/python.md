@@ -1,18 +1,24 @@
 ---
 titulo: Python aplicado à Engenharia Elétrica
 resumo: Curso semanal de Python aplicado às disciplinas do curso.
+nomeCurto: Python
+aberto: Aberto a alunos
 frentes: [ensino]
 situacao: andamento
-ano: 2026
+ano: 2027
 cargaHoraria: 100
-inicio: 2026-02-02
-fim: 2026-12-18
-ordem: 6
+ordem: 2
 ---
 
 ## Para quem é
 
 Para alunos de graduação da UNIFEI de qualquer curso, mas é mais indicado para Engenharia Elétrica, porque os exemplos saem das disciplinas do curso. É bom já conhecer o básico da linguagem.
+
+## Como participar
+
+As inscrições de 2027 ainda não abriram. Quando abrirem, o aviso sai no [Instagram do PET](https://www.instagram.com/peteletricaunifei/), com o dia, o horário e a sala dos encontros.
+
+Dúvidas? Escreva para [peteletrica@unifei.edu.br](mailto:peteletrica@unifei.edu.br).
 
 ## Como é a aula
 

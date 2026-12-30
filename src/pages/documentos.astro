@@ -1,9 +1,17 @@
 ---
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
 import Cabecalho from '../components/Cabecalho.astro';
 import Seta from '../components/Seta.astro';
 import { DOCUMENTOS } from '../config';
 import { url } from '../lib/url';
+
+// tamanho do arquivo, lido na hora de montar o site; se o PDF não estiver na pasta, a montagem para e diz qual falta
+const tamanho = (arquivo: string) => {
+  const kb = statSync(join(process.cwd(), 'public', arquivo)).size / 1024;
+  return kb < 1024 ? `${Math.round(kb)} KB` : `${(kb / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`;
+};
 ---
 
 <Base titulo="Documentos" descricao="Planejamentos anuais e editais de seleção do PET Elétrica UNIFEI em PDF.">
@@ -13,15 +21,24 @@ import { url } from '../lib/url';
     DOCUMENTOS.map((grupo) => (
       <section class="section" aria-labelledby={grupo.id}>
         <div class="wrap trilho">
-          <h2 class="trilho__titulo" id={grupo.id}>
-            {grupo.titulo}
-          </h2>
+          <div class="trilho__lado">
+            <h2 class="trilho__titulo" id={grupo.id}>
+              {grupo.titulo}
+            </h2>
+            <p class="trilho__nota">
+              <a href={url(grupo.link.href)}>{grupo.link.titulo}</a>
+            </p>
+          </div>
           <ul class="documentos">
             {grupo.arquivos.map((d) => (
               <li>
                 <a href={url(d.arquivo)}>
-                  <span class="documentos__titulo">{d.titulo}</span>
-                  <span class="documentos__tipo">PDF</span>
+                  <span>
+                    <span class="documentos__titulo">{d.titulo}</span>
+                    <span class="documentos__nota">{d.descricao}</span>
+                    {d.nota && <span class="documentos__nota">{d.nota}</span>}
+                  </span>
+                  <span class="documentos__tipo">PDF, {tamanho(d.arquivo)}</span>
                   <Seta />
                 </a>
               </li>
@@ -60,6 +77,12 @@ import { url } from '../lib/url';
     font-weight: 600;
   }
 
+  .documentos__nota {
+    display: block;
+    margin-top: var(--sp-1);
+    color: var(--ink-2);
+  }
+
   .documentos a:hover .documentos__titulo {
     text-decoration: underline;
     text-decoration-color: var(--yellow);
@@ -70,6 +93,18 @@ import { url } from '../lib/url';
     font-size: var(--fs-xs);
     font-weight: 600;
     color: var(--ink-3);
+  }
+
+  /* no celular, o tipo e o tamanho vão para baixo, e o texto usa a largura toda */
+  @media (max-width: 40rem) {
+    .documentos a {
+      grid-template-columns: minmax(0, 1fr) 1.4rem;
+      row-gap: var(--sp-2);
+    }
+
+    .documentos__tipo {
+      grid-row: 2;
+    }
   }
 
   .documentos :global(svg) {

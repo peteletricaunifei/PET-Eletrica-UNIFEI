@@ -1,8 +1,10 @@
 ---
 titulo: Minicursos de AutoCAD e LaTeX
-resumo: Minicursos abertos à comunidade sobre AutoCAD (básico e para projetos elétricos) e sobre o editor de textos científicos LaTeX.
+nomeCurto: Minicursos
+resumo: O grupo ofereceu à comunidade minicursos de AutoCAD (básico e para projetos elétricos) e do editor de textos científicos LaTeX.
 frentes: [ensino, extensao]
 situacao: anterior
+vejaTambem: python
 ano: 2021
 cargaHoraria: 100
 ---

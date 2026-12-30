@@ -1,11 +1,18 @@
 // Define o formato de cada tipo de conteúdo do site.
 // Se um arquivo de conteúdo tiver um campo errado, o build avisa exatamente onde.
-import { defineCollection } from 'astro:content';
-import { glob, file } from 'astro/loaders';
+import { defineCollection, reference } from 'astro:content';
+import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { linkValido } from './lib/link';
+import { lista } from './lib/lista';
 
 const frente = z.enum(['ensino', 'pesquisa', 'extensao']);
+
+// foto sem descrição deixa de fora quem usa leitor de tela
+const descreverFoto = [
+  (d: { imagem?: unknown; imagemAlt?: string }) => !d.imagem || !!d.imagemAlt?.trim(),
+  { path: ['imagemAlt'], message: 'Esta foto precisa de imagemAlt: descreva em uma frase o que aparece nela.' },
+] as const;
 
 // Projetos: um arquivo .md por projeto em src/content/projetos/
 const projetos = defineCollection({
@@ -13,7 +20,11 @@ const projetos = defineCollection({
   schema: ({ image }) =>
     z.object({
       titulo: z.string(),
+      // nome curto, para o caminho no alto da página (Início / Projetos / …)
+      nomeCurto: z.string().optional(),
       resumo: z.string(),
+      // quem de fora do grupo pode participar; aparece em texto ao lado da frente (ex.: "Aberto a alunos")
+      aberto: z.string().optional(),
       frentes: z.array(frente).min(1),
       situacao: z.enum(['andamento', 'anterior']),
       ano: z.number(),
@@ -24,12 +35,16 @@ const projetos = defineCollection({
       destaque: z.boolean().default(false),
       imagem: image().optional(),
       imagemAlt: z.string().optional(),
+      // parte da foto que não pode ser cortada nos cartões, ex.: 50% 20% (meio, perto do alto)
+      posicao: z.string().optional(),
       inscricao: z.string().url().optional(),
       // mostra o botão que leva à aba Materiais
       materiais: z.boolean().default(false),
       // mostra o botão do grupo de apoio no WhatsApp
       grupoWhatsapp: z.boolean().default(false),
-    }),
+      // projeto parecido, mostrado no fim da página: o nome do arquivo dele, sem .md
+      vejaTambem: reference('projetos').optional(),
+    }).refine(...descreverFoto),
 });
 
 // Notícias: um arquivo .md por notícia em src/content/noticias/
@@ -43,14 +58,15 @@ const noticias = defineCollection({
       imagem: image().optional(),
       imagemAlt: z.string().optional(),
       rascunho: z.boolean().default(false),
-    }),
+    }).refine(...descreverFoto),
 });
 
 const membros = defineCollection({
-  loader: file('src/data/membros.yaml'),
+  loader: lista('src/data/membros.yaml', { obrigatoria: true }),
   schema: z.object({
     nome: z.string(),
     curso: z.enum(['Engenharia Elétrica', 'Engenharia Eletrônica']),
+    voluntario: z.boolean().default(false),
     entrada: z.coerce.date(),
     comissao: z.string().optional(),
     linkedin: z.string().url().optional(),
@@ -59,7 +75,7 @@ const membros = defineCollection({
 });
 
 const tutores = defineCollection({
-  loader: file('src/data/tutores.yaml'),
+  loader: lista('src/data/tutores.yaml', { obrigatoria: true }),
   schema: z.object({
     nome: z.string(),
     ordem: z.number(),
@@ -71,7 +87,7 @@ const tutores = defineCollection({
 });
 
 const egressos = defineCollection({
-  loader: file('src/data/egressos.yaml'),
+  loader: lista('src/data/egressos.yaml'),
   schema: z.object({
     nome: z.string(),
     periodo: z.string().optional(),
@@ -80,33 +96,39 @@ const egressos = defineCollection({
 });
 
 const linhaDoTempo = defineCollection({
-  loader: file('src/data/linha-do-tempo.yaml'),
+  loader: lista('src/data/linha-do-tempo.yaml'),
   schema: z.object({
     ano: z.number(),
     mes: z.string().optional(),
     titulo: z.string(),
     texto: z.string(),
-    tipo: z.enum(['fundacao', 'tutoria', 'marco', 'projeto', 'programa']),
+    tipo: z.enum(['fundacao', 'marco', 'projeto', 'programa']),
+    link: z.object({ titulo: z.string(), href: z.string() }).optional(),
   }),
 });
 
 const eventos = defineCollection({
-  loader: file('src/data/eventos.yaml'),
+  loader: lista('src/data/eventos.yaml'),
   schema: z.object({
     nome: z.string(),
     nomeCompleto: z.string().optional(),
+    // o que é, em poucas palavras, para a página inicial
+    curta: z.string(),
     descricao: z.string(),
     quando: z.string().optional(),
     publico: z.string().optional(),
+    // evento só para quem é do PET: vai para a parte "Do grupo"
+    interno: z.boolean().default(false),
     ordem: z.number().default(99),
   }),
 });
 
 const materiais = defineCollection({
-  loader: file('src/data/materiais.yaml'),
+  loader: lista('src/data/materiais.yaml'),
   schema: z.object({
     disciplina: z.string(),
     descricao: z.string().optional(),
+    ordem: z.number().default(99),
     links: z.array(
       z.object({
         titulo: z.string(),
@@ -119,16 +141,26 @@ const materiais = defineCollection({
   }),
 });
 
+// páginas em que a foto aparece; nos projetos o site descobre sozinho
+const paginas = z.array(z.object({ titulo: z.string(), href: z.string() }));
+
 const creditos = defineCollection({
-  loader: file('src/data/creditos.yaml'),
-  schema: z.object({
-    arquivo: z.string(),
-    descricao: z.string(),
-    autor: z.string(),
-    licenca: z.string(),
-    licencaUrl: z.string().url(),
-    fonte: z.string().url(),
-  }),
+  loader: lista('src/data/creditos.yaml'),
+  schema: z.union([
+    // foto do próprio PET
+    z.object({ arquivo: z.string(), descricao: z.string(), doPet: z.literal(true), usadaEm: paginas.default([]) }),
+    // foto de banco de imagens: autor, licença e fonte são obrigatórios
+    z.object({
+      arquivo: z.string(),
+      descricao: z.string(),
+      doPet: z.literal(false).default(false),
+      usadaEm: paginas.default([]),
+      autor: z.string(),
+      licenca: z.string(),
+      licencaUrl: z.string().url(),
+      fonte: z.string().url(),
+    }),
+  ]),
 });
 
 export const collections = {

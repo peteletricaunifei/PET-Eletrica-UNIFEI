@@ -6,19 +6,24 @@ import { CONTATO } from '../config';
 ---
 
 <Base titulo="Contato" descricao="E-mail, redes sociais e endereço do PET Elétrica UNIFEI.">
-  <Cabecalho atual="Contato" titulo="Fale com o PET" intro="Tire dúvidas ou fale com o grupo.">
+  <Cabecalho atual="Contato" titulo="Fale com o PET" intro="Tire dúvidas, faça um convite ou mande uma sugestão.">
     <div class="btn-row">
       <a class="btn btn--accent" href={`mailto:${CONTATO.email}`}>
         Enviar e-mail
         <Seta />
       </a>
+      <button type="button" class="btn btn--secondary" data-abrir-sugestoes="Dúvida ou convite" hidden>Escrever pelo site</button>
     </div>
   </Cabecalho>
 
   <section class="section">
     <div class="wrap trilho">
       <h2 class="trilho__titulo">E-mail</h2>
-      <p class="grande"><a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a></p>
+      <div>
+        <p class="grande"><a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a></p>
+        <button type="button" class="btn btn--secondary copiar" data-copiar={CONTATO.email} hidden>Copiar e-mail</button>
+        <span class="visually-hidden" role="status" data-copiado></span>
+      </div>
     </div>
   </section>
 
@@ -45,12 +50,37 @@ import { CONTATO } from '../config';
     <div class="wrap trilho">
       <h2 class="trilho__titulo">Endereço</h2>
       <address class="grande">
-        Instituto QMAP, térreo do bloco J4<br />
+        {CONTATO.sala}<br />
+        {CONTATO.endereco}<br />
         <em>{CONTATO.cidade}</em>
       </address>
     </div>
   </section>
 </Base>
+
+<script>
+  const botao = document.querySelector<HTMLButtonElement>('[data-copiar]');
+  const aviso = document.querySelector('[data-copiado]');
+  // sem acesso à área de transferência o botão nem aparece: o e-mail já está escrito ao lado
+  if (botao && navigator.clipboard) {
+    const texto = botao.textContent;
+    botao.hidden = false;
+    botao.addEventListener('click', async () => {
+      let ok = true;
+      try {
+        await navigator.clipboard.writeText(botao.dataset.copiar ?? '');
+      } catch {
+        ok = false;
+      }
+      botao.textContent = ok ? 'E-mail copiado' : 'Não deu para copiar';
+      if (aviso) aviso.textContent = botao.textContent;
+      setTimeout(() => {
+        botao.textContent = texto;
+        if (aviso) aviso.textContent = '';
+      }, 2500);
+    });
+  }
+</script>
 
 <style>
   .grande {
@@ -64,6 +94,10 @@ import { CONTATO } from '../config';
 
   .grande em {
     color: var(--ink-2);
+  }
+
+  .copiar {
+    margin-top: var(--sp-5);
   }
 
   .redes {

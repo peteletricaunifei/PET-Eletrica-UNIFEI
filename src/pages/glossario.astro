@@ -1,10 +1,10 @@
 ---
 // Siglas e termos que aparecem no site, em linguagem simples.
-// Para acrescentar um termo, copie uma linha e troque o texto.
+// Para acrescentar um termo, copie uma linha e troque o texto. A ordem alfabética é automática.
 import Base from '../layouts/Base.astro';
 import Cabecalho from '../components/Cabecalho.astro';
 
-const grupos: { titulo: string; termos: [string, string][] }[] = [
+const lista: { titulo: string; termos: [string, string][] }[] = [
   {
     titulo: 'No PET e na universidade',
     termos: [
@@ -17,9 +17,9 @@ const grupos: { titulo: string; termos: [string, string][] }[] = [
       ['Pesquisa', 'Investigar um problema com método, fazer ensaios e publicar o que se descobriu.'],
       ['Extensão', 'Levar o conhecimento da universidade para a comunidade de fora dela.'],
       ['Iniciação científica', 'Primeiro contato do aluno de graduação com a pesquisa, acompanhado por um professor.'],
-      ['Egressos', 'Quem já passou pelo grupo.'],
+      ['Egressos', 'Quem já se formou. No site, a lista de egressos é a de quem passou pelo PET; o Cadastro de Egressos também recebe quem se formou em Elétrica ou Eletrônica sem ter sido do grupo.'],
       ['Edital', 'Documento oficial com as regras e os prazos de uma seleção.'],
-      ['Pró-Reitoria de Graduação', 'Setor da reitoria que cuida dos cursos de graduação e publica os editais do PET.'],
+      ['PRG (Pró-Reitoria de Graduação)', 'Setor da reitoria que cuida dos cursos de graduação e publica os editais do PET.'],
       ['Média de conclusão (MC)', 'Nota média do aluno nas disciplinas já cursadas.'],
       ['Ciclo básico', 'Primeiras disciplinas do curso, como Cálculo e Física, comuns a várias engenharias.'],
       ['Metodologias ativas', 'Formas de ensinar em que o aluno participa fazendo, e não só ouvindo.'],
@@ -34,7 +34,11 @@ const grupos: { titulo: string; termos: [string, string][] }[] = [
       ['MEC', 'Ministério da Educação.'],
       ['SESu', 'Secretaria de Educação Superior, do MEC.'],
       ['CAPES', 'Coordenação de Aperfeiçoamento de Pessoal de Nível Superior, agência federal que cuidou do PET até 1999.'],
-      ['EOT', 'Sigla usada pelo grupo para o projeto Elétrica das Coisas.'],
+      ['EOT', 'Sigla usada pelo grupo para o projeto Elétrica das Coisas, que mostra fenômenos elétricos em demonstrações.'],
+      ['SEMEEL', 'Semana da Engenharia Elétrica, realizada na UNIFEI com a participação do PET.'],
+      ['Eureka', 'Recepção dos calouros de Engenharia Elétrica e Eletrônica.'],
+      ['InterPET', 'Encontro dos grupos PET da UNIFEI.'],
+      ['SIGPET', 'Sistema do MEC em que os grupos PET registram o planejamento e os participantes.'],
       ['ONU', 'Organização das Nações Unidas.'],
     ],
   },
@@ -43,9 +47,9 @@ const grupos: { titulo: string; termos: [string, string][] }[] = [
     termos: [
       ['Qualidade da energia', 'Área que estuda o quanto a energia que chega às máquinas está estável e sem distúrbios.'],
       ['VTCD', 'Variação de Tensão de Curta Duração: a tensão cai, sobe ou some por um tempo muito curto.'],
-      ['Afundamento de tensão', 'Queda rápida e passageira da tensão.'],
-      ['Soft starter', 'Aparelho que faz a partida suave de um motor.'],
-      ['Inversor de frequência', 'Aparelho que controla a velocidade de um motor.'],
+      ['Afundamento de tensão', 'Queda rápida e passageira da tensão, que dura de menos de um segundo a cerca de um minuto. Pode desligar máquinas mesmo sem faltar energia.'],
+      ['Soft starter', 'Aparelho que liga um motor aos poucos, aumentando a tensão devagar. Assim a partida não puxa tanta corrente da rede.'],
+      ['Inversor de frequência', 'Aparelho que controla a velocidade de um motor mudando a frequência da energia que chega a ele.'],
       ['Inversor (energia solar)', 'Aparelho que transforma a corrente contínua das placas em corrente alternada.'],
       ['CA e CC', 'Corrente alternada, como a da tomada, e corrente contínua, como a das pilhas.'],
       ['CLP', 'Controlador Lógico Programável: computador robusto que comanda máquinas na indústria.'],
@@ -54,25 +58,45 @@ const grupos: { titulo: string; termos: [string, string][] }[] = [
       ['PID', 'Controlador proporcional, integral e derivativo: corrige o erro de um sistema de forma automática.'],
       ['IoT', 'Internet das Coisas: aparelhos do dia a dia ligados à internet.'],
       ['Arduino', 'Placa programável simples, muito usada para aprender eletrônica.'],
+      ['Contator', 'Chave acionada por um eletroímã, usada na indústria para ligar e desligar motores e outras cargas.'],
+      ['Reator', 'Bobina ligada ao circuito para limitar a corrente. Em série, fica no caminho entre a rede e a carga.'],
+      ['Circuito polifásico', 'Circuito alimentado por mais de uma fase. O mais comum é o trifásico.'],
+      ['Distorção harmônica', 'Deformação da onda da tensão ou da corrente, causada por alguns tipos de carga, como as eletrônicas.'],
+      ['Mitigação', 'O que se faz para reduzir um problema. No site, os efeitos dos distúrbios de tensão.'],
+      ['Histerese', 'Efeito em que um material magnético guarda parte da magnetização. A cada ciclo, isso gasta energia em forma de calor.'],
+      ['Correntes de Foucault', 'Correntes que surgem dentro de um metal quando o campo magnético em volta dele muda. Também gastam energia em forma de calor.'],
+      ['RSCAD', 'Programa usado para montar os circuitos simulados no RTDS.'],
       ['Halbach', 'Arranjo de ímãs que concentra o campo magnético de um lado só.'],
       ['RTDS', 'Simulador digital em tempo real de sistemas elétricos.'],
       ['ANAFAS', 'Programa de computador para estudar curtos-circuitos em redes elétricas.'],
     ],
   },
 ];
+
+const codigo = (t: string) =>
+  t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const grupos = lista.map((g) => ({
+  id: codigo(g.titulo),
+  titulo: g.titulo,
+  termos: g.termos.toSorted((a, b) => a[0].localeCompare(b[0], 'pt-BR')).map(([termo, texto]) => ({ id: codigo(termo), termo, texto })),
+}));
 ---
 
 <Base titulo="Glossário" descricao="Siglas e termos usados no site do PET Elétrica UNIFEI, explicados em linguagem simples.">
-  <Cabecalho titulo="Glossário" intro="Siglas e termos que aparecem no site, explicados em poucas palavras." />
+  <Cabecalho titulo="Glossário" intro="Siglas e termos que aparecem no site, explicados em poucas palavras.">
+    <nav class="indice" aria-label="Partes do glossário">
+      {grupos.map((g) => <a href={`#${g.id}`}>{g.titulo}</a>)}
+    </nav>
+  </Cabecalho>
 
   {
     grupos.map((g, i) => (
-      <section class:list={['section', { 'section--papel': i % 2 }]} aria-labelledby={`gl-${i}`}>
+      <section class:list={['section', { 'section--papel': i % 2 }]} aria-labelledby={g.id}>
         <div class="wrap trilho">
-          <h2 class="trilho__titulo" id={`gl-${i}`}>{g.titulo}</h2>
+          <h2 class="trilho__titulo" id={g.id}>{g.titulo}</h2>
           <dl class="termos">
-            {g.termos.map(([termo, texto]) => (
-              <div>
+            {g.termos.map(({ id, termo, texto }) => (
+              <div id={id}>
                 <dt>{termo}</dt>
                 <dd>{texto}</dd>
               </div>
@@ -85,6 +109,33 @@ const grupos: { titulo: string; termos: [string, string][] }[] = [
 </Base>
 
 <style>
+  .indice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--sp-6);
+    margin-top: var(--sp-4);
+  }
+
+  .indice a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .termos div:target {
+    margin-inline: calc(var(--sp-4) * -1);
+    padding: var(--sp-4);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+  }
+
+  .section--papel .termos div:target {
+    background: var(--surface);
+  }
+
   .termos {
     margin: 0;
   }

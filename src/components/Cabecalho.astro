@@ -3,6 +3,7 @@
 // trilha, título em serifa e introdução por cima.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import { ehIlustrativa } from '../lib/foto';
 import { url } from '../lib/url';
 
 interface Props {
@@ -20,15 +21,21 @@ interface Props {
   fotoLateral?: boolean;
   /** Foto deitada à direita: o texto fica no azul, sem cobrir as pessoas */
   fotoDireita?: boolean;
+  /** Só com fotoDireita: aproxima a foto e diz onde está o assunto, ex.: { computador: 1.4, celular: 1.7, centro: '49% 52%' } */
+  /** Título no tamanho menor, igual em todas as páginas do mesmo tipo (senão depende do número de letras) */
+  tituloMenor?: boolean;
+  aproximar?: { computador?: number; celular?: number; centro?: string };
 }
 
-const { titulo, intro, trilha = [], atual, imagem, imagemAlt = '', posicao = 'center', fotoInteira = false, fotoLateral = false, fotoDireita = false } = Astro.props;
+const { titulo, intro, trilha = [], atual, imagem, imagemAlt = '', posicao = 'center', fotoInteira = false, fotoLateral = false, fotoDireita = false, tituloMenor = false, aproximar } = Astro.props;
+const zoom = `--zoom:${aproximar?.computador ?? 1};--zoom-celular:${aproximar?.celular ?? 1};--centro:${aproximar?.centro ?? 'center'}`;
+const ilustrativa = ehIlustrativa(imagem);
 const proporcao = imagem ? (imagem.width / imagem.height).toFixed(3) : '2';
 ---
 
 <section
-  class:list={['abertura', 'escuro', { 'abertura--foto': imagem, 'abertura--inteira': imagem && fotoInteira, 'abertura--lateral': imagem && fotoLateral, 'abertura--direita': imagem && fotoDireita, 'abertura--longa': titulo.length > 32 }]}
-  style={imagem && (fotoInteira || fotoLateral || fotoDireita) ? `--proporcao:${proporcao}` : undefined}
+  class:list={['abertura', 'escuro', { 'abertura--foto': imagem, 'abertura--inteira': imagem && fotoInteira, 'abertura--lateral': imagem && fotoLateral, 'abertura--direita': imagem && fotoDireita, 'abertura--longa': tituloMenor || titulo.length > 32 }]}
+  style={imagem && (fotoInteira || fotoLateral || fotoDireita) ? `--proporcao:${proporcao};${zoom}` : undefined}
 >
   {
     imagem && (
@@ -37,7 +44,7 @@ const proporcao = imagem ? (imagem.width / imagem.height).toFixed(3) : '2';
           src={imagem}
           alt={imagemAlt}
           widths={[640, 1000, 1500, 2000]}
-          sizes="100vw"
+          sizes={aproximar ? `(max-width: 56rem) ${Math.round((aproximar.celular ?? 1) * 100)}vw, 100vw` : '100vw'}
           loading="eager"
           fetchpriority="high"
           style={`object-position:${posicao}`}
@@ -64,6 +71,13 @@ const proporcao = imagem ? (imagem.width / imagem.height).toFixed(3) : '2';
       <div class="abertura__lado">
         {intro && <p class="lead">{intro}</p>}
         <slot />
+        {
+          ilustrativa && (
+            <p class="abertura__aviso">
+              <a href={url('/creditos')}>Foto ilustrativa</a>
+            </p>
+          )
+        }
       </div>
     </div>
   </div>
@@ -107,8 +121,9 @@ const proporcao = imagem ? (imagem.width / imagem.height).toFixed(3) : '2';
 
   .abertura--inteira .abertura__foto::after {
     background:
+      linear-gradient(to bottom, var(--veu-72) 0%, var(--veu-0) 30%),
       linear-gradient(to top, var(--veu-96) 0%, var(--veu-55) 30%, var(--veu-0) 60%),
-      var(--veu-38);
+      var(--veu-15);
   }
 
   @media (max-width: 56rem) {
@@ -122,7 +137,9 @@ const proporcao = imagem ? (imagem.width / imagem.height).toFixed(3) : '2';
     }
 
     .abertura--inteira .abertura__foto::after {
-      background: linear-gradient(to top, var(--navy) 0%, var(--veu-72) 40%, var(--veu-38) 100%);
+      background:
+        linear-gradient(to bottom, var(--veu-72) 0%, var(--veu-0) 45%),
+        linear-gradient(to top, var(--navy) 0%, var(--veu-72) 40%, var(--veu-15) 100%);
     }
   }
 
@@ -188,8 +205,16 @@ const proporcao = imagem ? (imagem.width / imagem.height).toFixed(3) : '2';
       mask-image: linear-gradient(to right, transparent 0, var(--mascara) 22%);
     }
 
+    /* escurece só o lado do texto e um pouco a base; o grupo fica com as cores da foto */
     .abertura--direita .abertura__foto::after {
-      background: linear-gradient(to top, var(--veu-55) 0%, var(--veu-38) 40%);
+      background:
+        linear-gradient(to right, var(--veu-72) 0%, var(--veu-0) 38%),
+        linear-gradient(to top, var(--veu-38) 0%, var(--veu-0) 30%);
+    }
+
+    .abertura--direita .abertura__foto img {
+      transform: scale(var(--zoom));
+      transform-origin: var(--centro);
     }
 
     .abertura--direita .abertura__corpo {
@@ -208,7 +233,13 @@ const proporcao = imagem ? (imagem.width / imagem.height).toFixed(3) : '2';
       padding-top: 0;
     }
 
+    .abertura--direita .abertura__foto img {
+      transform: scale(var(--zoom-celular));
+      transform-origin: var(--centro);
+    }
+
     .abertura--direita .abertura__foto {
+      overflow: hidden;
       position: relative;
       inset: auto;
       aspect-ratio: var(--proporcao);
@@ -313,6 +344,11 @@ const proporcao = imagem ? (imagem.width / imagem.height).toFixed(3) : '2';
 
   .lead {
     margin: 0;
+  }
+
+  .abertura__aviso {
+    font-size: var(--fs-xs);
+    color: var(--on-navy-2);
   }
 
   .abertura__lado :global(> * + *) {

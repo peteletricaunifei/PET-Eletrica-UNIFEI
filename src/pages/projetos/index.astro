@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
 import ProjetoLista from '../../components/ProjetoLista.astro';
-import { DOCUMENTOS, FRENTES, type Frente } from '../../config';
+import { ANO_ATIVIDADES, DOCUMENTOS, FRENTES, type Frente } from '../../config';
 import capa from '../../assets/fotos/bobina-tesla.jpg';
 import { url } from '../../lib/url';
 
@@ -12,7 +12,10 @@ const atuais = todos.filter((p) => p.data.situacao === 'andamento').sort((a, b) 
 const anteriores = todos
   .filter((p) => p.data.situacao === 'anterior')
   .sort((a, b) => b.data.ano - a.data.ano || a.data.titulo.localeCompare(b.data.titulo));
-const anoAtual = Math.max(...atuais.map((p) => p.data.ano));
+// "em 2021", "em 2020 e 2021" ou "entre 2019 e 2021", conforme os projetos da lista
+const anos = anteriores.map((p) => p.data.ano);
+const [de, ate] = [Math.min(...anos), Math.max(...anos)];
+const periodo = de === ate ? `em ${de}` : ate - de === 1 ? `em ${de} e ${ate}` : `entre ${de} e ${ate}`;
 const horas = atuais.reduce((s, p) => s + (p.data.cargaHoraria ?? 0), 0);
 const frentes = Object.keys(FRENTES) as Frente[];
 const planejamento = DOCUMENTOS.find((g) => g.id === 'planejamentos')!.arquivos[0];
@@ -20,11 +23,19 @@ const planejamento = DOCUMENTOS.find((g) => g.id === 'planejamentos')!.arquivos[
 
 <Base
   titulo="Projetos"
-  descricao={`As ${atuais.length} atividades de ensino, pesquisa e extensão do PET Elétrica UNIFEI em ${anoAtual} e os projetos anteriores do grupo.`}
+  descricao={
+    atuais.length
+      ? `As ${atuais.length} atividades de ensino, pesquisa e extensão do PET Elétrica UNIFEI em ${ANO_ATIVIDADES} e os projetos anteriores do grupo.`
+      : 'Projetos de ensino, pesquisa e extensão do PET Elétrica UNIFEI.'
+  }
 >
   <Cabecalho
     titulo="Projetos"
-    intro={`${atuais.length} atividades e ${horas.toLocaleString('pt-BR')} horas planejadas para ${anoAtual}.`}
+    intro={
+      atuais.length
+        ? `${atuais.length} atividades e ${horas.toLocaleString('pt-BR')} horas planejadas para ${ANO_ATIVIDADES}.`
+        : 'Ensino, pesquisa e extensão feitos por alunos da UNIFEI.'
+    }
     imagem={capa}
     imagemAlt="Jovem sorri no laboratório enquanto segura uma lâmpada que acende perto de uma bobina de Tesla"
     fotoLateral
@@ -33,8 +44,8 @@ const planejamento = DOCUMENTOS.find((g) => g.id === 'planejamentos')!.arquivos[
   <section class="section">
     <div class="wrap">
       <div class="barra">
-        <h2>Atividades de {anoAtual}</h2>
-        <div class="filtros" role="group" aria-label="Filtrar por frente">
+        <h2>Atividades de {ANO_ATIVIDADES}</h2>
+        <div class="filtros" role="group" aria-label="Filtrar por frente" hidden={atuais.length === 0}>
           <button type="button" aria-pressed="true" data-filtro="todas">
             Todas <span>{atuais.length}</span>
           </button>
@@ -49,7 +60,13 @@ const planejamento = DOCUMENTOS.find((g) => g.id === 'planejamentos')!.arquivos[
       </div>
       <p class="visually-hidden" aria-live="polite" data-contagem></p>
       <div data-lista>
-        <ProjetoLista projetos={atuais} />
+        {
+          atuais.length ? (
+            <ProjetoLista projetos={atuais} />
+          ) : (
+            <p>As atividades de {ANO_ATIVIDADES} serão publicadas aqui.</p>
+          )
+        }
       </div>
       <p class="ajuda-termos">
         Texto completo em PDF: <a href={url(planejamento.arquivo)}>{planejamento.titulo}</a>.
@@ -58,13 +75,17 @@ const planejamento = DOCUMENTOS.find((g) => g.id === 'planejamentos')!.arquivos[
     </div>
   </section>
 
-  <section class="section section--papel" aria-labelledby="anteriores-titulo">
+  <section class="section section--papel" aria-labelledby="anteriores-titulo" hidden={anteriores.length === 0}>
     <div class="wrap trilho">
       <div class="trilho__lado">
         <h2 class="trilho__titulo" id="anteriores-titulo">Projetos anteriores</h2>
-        <p class="trilho__nota">Trabalhos desenvolvidos pelo grupo entre 2019 e 2021.</p>
+        <p class="trilho__nota">Trabalhos do grupo {periodo}.</p>
       </div>
-      <ProjetoLista projetos={anteriores} compacto />
+      {/* aberto por padrão; no celular o script recolhe, para a página não ficar comprida */}
+      <details class="anteriores" open>
+        <summary>Ver os {anteriores.length} projetos anteriores</summary>
+        <ProjetoLista projetos={anteriores} compacto />
+      </details>
     </div>
   </section>
 </Base>
@@ -89,15 +110,65 @@ const planejamento = DOCUMENTOS.find((g) => g.id === 'planejamentos')!.arquivos[
   const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
   botoes.forEach((b) =>
     b.addEventListener('click', () => {
-      aplicar(b.dataset.filtro ?? 'todas');
+      const filtro = b.dataset.filtro ?? 'todas';
+      aplicar(filtro);
+      // o filtro fica no endereço: ao abrir um projeto e voltar, a lista continua filtrada
+      history.replaceState(null, '', filtro === 'todas' ? location.pathname : `#${filtro}`);
       if (!semMovimento.matches) lista?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
     }),
   );
-  const inicial = location.hash.slice(1);
-  aplicar(['ensino', 'pesquisa', 'extensao'].includes(inicial) ? inicial : 'todas');
+  const doEndereco = () => {
+    const hash = location.hash.slice(1);
+    aplicar(['ensino', 'pesquisa', 'extensao'].includes(hash) ? hash : 'todas');
+  };
+  window.addEventListener('hashchange', doEndereco);
+  doEndereco();
+
+  const anteriores = document.querySelector<HTMLDetailsElement>('.anteriores');
+  const estreita = window.matchMedia('(max-width: 44rem)');
+  const recolher = () => {
+    if (anteriores) anteriores.open = !estreita.matches || location.hash === '#anteriores-titulo';
+  };
+  estreita.addEventListener('change', recolher);
+  recolher();
 </script>
 
 <style>
+  .anteriores summary {
+    display: none;
+  }
+
+  @media (max-width: 44rem) {
+    .anteriores summary {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .anteriores[open] summary {
+      margin-bottom: var(--sp-4);
+    }
+
+    /* a seta do navegador some com display:flex */
+    .anteriores summary::after {
+      content: '';
+      width: 0.5rem;
+      height: 0.5rem;
+      margin-left: var(--sp-3);
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      rotate: 45deg;
+      translate: 0 -2px;
+    }
+
+    .anteriores[open] summary::after {
+      rotate: -135deg;
+      translate: 0 2px;
+    }
+  }
+
   .barra {
     display: flex;
     flex-wrap: wrap;

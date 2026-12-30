@@ -1,33 +1,37 @@
 # MATERIAIS DE ESTUDO (Grupo de Estudos)
-# Um bloco por disciplina. Tipos de link: video, pdf, lista, outro.
-# Vídeo do YouTube ganha miniatura sozinho; em playlist, escreva em "capa" o código de um vídeo dela.
+# Um bloco por disciplina. Tipos de link: video, pdf, lista, outro. Os links de cada bloco saem em ordem alfabética.
+# ordem (opcional): posição do bloco na página (1 aparece primeiro).
+# Playlist do YouTube: escreva em "capa" o código de um vídeo dela (o que vem depois de "v=" no endereço do vídeo)
+# e envie a imagem dele para src/assets/videos/ com esse código no nome (ex.: Xe5Wx53Pq9I.jpg).
+# Sem a imagem, aparece um quadro azul no lugar.
 # Para arquivos PDF: coloque o arquivo em public/materiais/ e use o link "/materiais/nome-do-arquivo.pdf".
 
 - id: videoaulas
   disciplina: Videoaulas
-  descricao: As playlists mais vistas do canal do PET no YouTube.
+  ordem: 1
+  descricao: Playlists do canal do PET no YouTube.
   links:
-    - titulo: 'Circuitos Polifásicos (ELE402)'
-      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JqQobPY3iH-xuAVjcAmOhzW
-      tipo: video
-      capa: Xe5Wx53Pq9I
     - titulo: 'Análise de Sistemas de Energia Elétrica I (EEL701)'
       url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JpXNXzOGkChjmpaC0F33dex
       tipo: video
       capa: rThkuTn_jSE
-    - titulo: 'HP 50g aplicada à Engenharia Elétrica'
-      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JrBBZdtI6eknCmsOmZSmU6G
-      tipo: video
-      capa: O9zbt4YviZ8
-    - titulo: 'Eletrotécnica Geral I (EEL301)'
-      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JoxpL7m_KIeqr4kk-NB3PPp
-      tipo: video
-      capa: j8bsxMa5rHs
-    - titulo: 'Conversão Eletromecânica de Energia I (ELE506)'
-      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JpS9S-uT_tvrUZ4KXuQqfWB
-      tipo: video
-      capa: XvuPUKhmHbg
     - titulo: 'Circuitos Magnéticos (ELE401)'
       url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JoMbsWzAoSyjaKZikMEZTWT
       tipo: video
       capa: H2XQ4efwqPE
+    - titulo: 'Circuitos Polifásicos (ELE402)'
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JqQobPY3iH-xuAVjcAmOhzW
+      tipo: video
+      capa: Xe5Wx53Pq9I
+    - titulo: 'Conversão Eletromecânica de Energia I (ELE506), ou Máquinas 1'
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JpS9S-uT_tvrUZ4KXuQqfWB
+      tipo: video
+      capa: XvuPUKhmHbg
+    - titulo: 'Eletrotécnica Geral I (EEL301)'
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JoxpL7m_KIeqr4kk-NB3PPp
+      tipo: video
+      capa: j8bsxMa5rHs
+    - titulo: 'HP 50g aplicada à Engenharia Elétrica'
+      url: https://www.youtube.com/playlist?list=PLFpTyB9oJ2JrBBZdtI6eknCmsOmZSmU6G
+      tipo: video
+      capa: O9zbt4YviZ8

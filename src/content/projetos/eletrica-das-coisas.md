@@ -1,21 +1,23 @@
 ---
 titulo: Elétrica das Coisas (EOT)
+nomeCurto: Elétrica das Coisas
 resumo: Demonstrações simples dos fenômenos elétricos do dia a dia.
 frentes: [ensino, extensao]
-imagem: ../../assets/fotos/eot-capacitores.jpg
-imagemAlt: Capacitores eletrolíticos montados numa placa de circuito impresso verde
+imagem: ../../assets/fotos/bobina-tesla.jpg
+imagemAlt: Jovem sorri no laboratório enquanto segura uma lâmpada que acende perto de uma bobina de Tesla
+posicao: 50% 28%
 situacao: andamento
-ano: 2026
+ano: 2027
 cargaHoraria: 300
-inicio: 2026-03-09
-fim: 2026-12-21
-ordem: 2
+ordem: 5
 destaque: true
 ---
 
 ## A ideia
 
 Todo aparelho que usamos depende de fenômenos que estudamos no curso, mas quase nunca vemos de perto. Ao explicá-los para estudantes e para o público, os PETianos também desenvolvem habilidades de ensino e de divulgação científica.
+
+Uma das demonstrações é a **bobina de Tesla**: perto dela, uma lâmpada acende sem estar ligada a nenhum fio.
 
 ## Como funciona
 

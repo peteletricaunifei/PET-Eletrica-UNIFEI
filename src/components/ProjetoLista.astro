@@ -2,6 +2,8 @@
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import FrenteTag from './FrenteTag.astro';
+import { FRENTES } from '../config';
+import { ehIlustrativa } from '../lib/foto';
 import { formatarData, url } from '../lib/url';
 
 interface Props {
@@ -19,14 +21,20 @@ const mes = (d: Date) => formatarData(d, { month: 'long' });
       <li class="item" data-frentes={p.data.frentes.join(' ')}>
         <div class="item__link">
           {!compacto && (
-            <div class:list={['item__foto', 'foto', { 'item__foto--vazia': !p.data.imagem }]}>
+            <div class:list={['item__foto', 'foto', 'foto--com-aviso', { 'item__foto--vazia': !p.data.imagem }]}>
               {p.data.imagem ? (
-                <Image src={p.data.imagem} alt="" widths={[240, 480]} sizes="11rem" />
+                <>
+                  <Image
+                    src={p.data.imagem}
+                    alt=""
+                    widths={[180, 360, 540]}
+                    sizes="(max-width: 44rem) 6.5rem, 11rem"
+                    style={p.data.posicao && `object-position:${p.data.posicao}`}
+                  />
+                  {ehIlustrativa(p.data.imagem) && <span class="foto-aviso">Ilustrativa</span>}
+                </>
               ) : (
-                <span class="item__horas-grande" aria-hidden="true">
-                  {p.data.cargaHoraria ?? p.data.ano}
-                  <small>{p.data.cargaHoraria ? 'horas' : ''}</small>
-                </span>
+                <span aria-hidden="true">{FRENTES[p.data.frentes[0]].nome}</span>
               )}
             </div>
           )}
@@ -40,6 +48,7 @@ const mes = (d: Date) => formatarData(d, { month: 'long' });
                 <span class="item__horas">{mes(p.data.inicio)} a {mes(p.data.fim)}</span>
               )}
               {p.data.situacao === 'anterior' && <span class="item__horas">{p.data.ano}</span>}
+              {p.data.aberto && <span class="aberto-a">{p.data.aberto}</span>}
             </p>
             <h3 class="item__titulo"><a href={url(`/projetos/${p.id}`)}>{p.data.titulo}</a></h3>
             <p class="item__resumo">{p.data.resumo}</p>
@@ -56,6 +65,15 @@ const mes = (d: Date) => formatarData(d, { month: 'long' });
     margin: 0;
     padding: 0;
     border-top: 1px solid var(--ink);
+  }
+
+  /* a lista compacta já fica sob a linha da seção */
+  .lista--compacta {
+    border-top: 0;
+  }
+
+  .lista--compacta .item:first-child .item__link {
+    padding-top: 0;
   }
 
   .item {
@@ -100,29 +118,17 @@ const mes = (d: Date) => formatarData(d, { month: 'long' });
     aspect-ratio: 4 / 3;
   }
 
+  /* sem foto: bloco azul com o nome da frente, até o grupo mandar uma */
   .item__foto--vazia {
     display: flex;
     align-items: flex-end;
     padding: var(--sp-3) var(--sp-4);
-    background: var(--paper-2);
-  }
-
-  .item__horas-grande {
+    background: var(--navy);
+    color: var(--on-navy);
     font-family: var(--serif);
-    font-size: var(--fs-xl);
-    font-weight: 500;
-    line-height: 1;
-    color: var(--ink-2);
-    font-variant-numeric: lining-nums tabular-nums;
-  }
-
-  .item__horas-grande small {
-    display: block;
-    margin-top: 0.3rem;
-    font-family: var(--sans);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-md);
     font-weight: 600;
-    color: var(--ink-3);
+    line-height: 1.2;
   }
 
   .item__meta {
@@ -166,15 +172,19 @@ const mes = (d: Date) => formatarData(d, { month: 'long' });
   }
 
   @media (max-width: 44rem) {
+    /* no celular a foto fica pequena, ao lado do texto */
     .item__link {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: 6.5rem minmax(0, 1fr);
       gap: var(--sp-4);
+      padding-block: var(--sp-5);
     }
     .item__foto {
-      max-width: 22rem;
+      aspect-ratio: 1;
+      border-radius: var(--radius);
     }
     .item__foto--vazia {
-      display: none;
+      padding: var(--sp-3);
+      font-size: var(--fs-base);
     }
   }
 </style>

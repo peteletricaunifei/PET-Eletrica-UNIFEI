@@ -1,10 +1,10 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Cabecalho from '../../components/Cabecalho.astro';
 import FrenteTag from '../../components/FrenteTag.astro';
 import Seta from '../../components/Seta.astro';
-import { WHATSAPP_APOIO } from '../../config';
+import { ANO_ATIVIDADES, CONTATO, WHATSAPP_APOIO } from '../../config';
 import { url } from '../../lib/url';
 
 export async function getStaticPaths() {
@@ -15,58 +15,96 @@ export async function getStaticPaths() {
 const { projeto } = Astro.props;
 const { Content } = await render(projeto);
 const d = projeto.data;
+const anterior = d.situacao === 'anterior';
+const parecido = d.vejaTambem && (await getEntry(d.vejaTambem));
+const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram')!;
+
+// Botões do fim da página: o primeiro da lista é o principal
+const botoes = [
+  !anterior && d.inscricao && { texto: 'Fazer inscrição', href: d.inscricao },
+  !anterior && d.grupoWhatsapp && WHATSAPP_APOIO && { texto: 'Entrar no grupo de apoio no WhatsApp', href: WHATSAPP_APOIO },
+  !anterior && d.materiais && { texto: 'Ver materiais de estudo', href: url('/materiais') },
+  !anterior &&
+    !d.inscricao && {
+      texto: 'Perguntar ao PET',
+      href: `mailto:${CONTATO.email}?subject=${encodeURIComponent(`Dúvida sobre ${d.nomeCurto ?? d.titulo}`)}`,
+    },
+  anterior
+    ? { texto: 'Outros projetos anteriores', href: url('/projetos#anteriores-titulo') }
+    : { texto: 'Todas as atividades', href: url('/projetos') },
+].filter((b) => !!b);
 ---
 
-<Base titulo={d.titulo} descricao={d.resumo}>
+<Base
+  titulo={anterior ? `${d.titulo} (projeto de ${d.ano})` : d.titulo}
+  descricao={anterior ? `Projeto de ${d.ano} do PET Elétrica UNIFEI, já encerrado. ${d.resumo}` : d.resumo}
+  imagem={d.imagem}
+  imagemAlt={d.imagemAlt}
+>
   <Cabecalho
     titulo={d.titulo}
+    atual={d.nomeCurto}
+    tituloMenor
     intro={d.resumo}
     trilha={[{ titulo: 'Projetos', href: '/projetos' }]}
     imagem={d.imagem}
     imagemAlt={d.imagemAlt}
+    fotoLateral={d.imagem && d.imagem.height > d.imagem.width}
   >
     <p class="frentes">
       {d.frentes.map((f) => <FrenteTag frente={f} />)}
-      {d.situacao === 'anterior' && <span>Projeto anterior, de {d.ano}</span>}
+      {anterior && <span>Projeto anterior, de {d.ano}{d.cargaHoraria && <>, com {d.cargaHoraria} horas previstas</>}</span>}
+      {!anterior && d.aberto && <span class="aberto-a">{d.aberto}</span>}
     </p>
+    {
+      !anterior && d.grupoWhatsapp && WHATSAPP_APOIO && (
+        <p>
+          <a class="btn btn--accent" href={WHATSAPP_APOIO} rel="noopener">
+            Entrar no grupo de apoio <Seta />
+          </a>
+        </p>
+      )
+    }
   </Cabecalho>
 
   <section class="section">
-    <div class="wrap projeto">
+    <div class="wrap">
+     <div class="projeto">
       <article class="prose">
         <Content />
       </article>
 
+      {
+        !anterior && d.grupoWhatsapp && !WHATSAPP_APOIO && (
+          <p class="projeto__nota">
+            O grupo de apoio de {ANO_ATIVIDADES} ainda não abriu. O convite sai no{' '}
+            <a href={instagram.url} rel="noopener">Instagram do PET</a>.
+          </p>
+        )
+      }
+
+      {
+        parecido && (
+          <p class="projeto__nota">
+            {parecido.data.situacao === 'andamento' ? 'O grupo trabalha hoje com um assunto próximo: ' : 'Assunto próximo: '}
+            <a href={url(`/projetos/${parecido.id}`)}>{parecido.data.titulo}</a>.
+          </p>
+        )
+      }
+
       <div class="btn-row projeto__fim">
         {
-          d.inscricao && (
-            <a class="btn btn--accent" href={d.inscricao}>
-              Fazer inscrição
+          botoes.map((b, i) => (
+            <a class:list={['btn', i || anterior ? 'btn--secondary' : 'btn--primary']} href={b.href} rel={b.href.startsWith('http') ? 'noopener' : undefined}>
+              {b.texto}
               <Seta />
             </a>
-          )
+          ))
         }
-        {
-          d.grupoWhatsapp && (
-            <a class="btn btn--accent" href={WHATSAPP_APOIO} rel="noopener">
-              Entrar no grupo de apoio no WhatsApp
-              <Seta />
-            </a>
-          )
-        }
-        {
-          d.materiais && (
-            <a class="btn btn--primary" href={url('/materiais')}>
-              Ver materiais de estudo
-              <Seta />
-            </a>
-          )
-        }
-        <a class="btn btn--secondary" href={url('/projetos')}>
-          Todas as atividades
-          <Seta />
-        </a>
       </div>
+
+      <p class="ajuda-termos">Alguma sigla ou termo desconhecido? <a href={url('/glossario')}>Veja o glossário</a>.</p>
+     </div>
     </div>
   </section>
 </Base>
@@ -80,12 +118,17 @@ const d = projeto.data;
   }
 
   /* coluna de leitura alinhada com o título da capa, com os botões no fim do texto */
-  .projeto > * {
+  .projeto {
     max-width: var(--measure);
+    font-size: var(--fs-md);
   }
 
-  .prose {
-    font-size: var(--fs-md);
+  .projeto__nota {
+    margin: var(--sp-5) 0 0;
+    padding: var(--sp-4) var(--sp-5);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+    font-size: var(--fs-base);
   }
 
   .projeto__fim {

@@ -7,7 +7,7 @@ import Seta from '../components/Seta.astro';
 import LabVirtual from '../components/LabVirtual.astro';
 import Raio from '../components/Raio.astro';
 import NoticiasInicio from '../components/NoticiasInicio.astro';
-import { FRENTES, PROCESSO_SELETIVO, SITE, WHATSAPP_APOIO, type Frente } from '../config';
+import { ANO_ATIVIDADES, CONTATO, FRENTES, PROCESSO_SELETIVO, SITE, WHATSAPP_APOIO, type Frente } from '../config';
 import { url } from '../lib/url';
 import fotoHero from '../assets/fotos/grupo-hall.jpg';
 
@@ -21,21 +21,23 @@ const noticias = (await getCollection('noticias', (n) => !n.data.rascunho))
   .sort((a, b) => b.data.data.valueOf() - a.data.data.valueOf())
   .slice(0, 3);
 
-const anoAtual = Math.max(...projetos.map((p) => p.data.ano));
 const contar = (f: Frente) => projetos.filter((p) => p.data.frentes.includes(f)).length;
 
+const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram')!;
 const atalhos = [
   { titulo: 'Grupo de Estudos', texto: 'Ciclo básico e Circuitos Elétricos, para alunos de todos os cursos, na sala do PET e pelo WhatsApp.', href: '/projetos/grupo-de-estudos' },
   { titulo: 'Curso de Python', texto: 'Encontros semanais resolvendo exercícios das disciplinas do curso.', href: '/projetos/python' },
   { titulo: 'Materiais de estudo', texto: 'Videoaulas e listas organizadas por disciplina.', href: '/materiais' },
-  { titulo: 'Grupo de apoio no WhatsApp', texto: 'Entre no grupo e tire dúvidas com os PETianos pelo celular.', href: WHATSAPP_APOIO },
+  WHATSAPP_APOIO
+    ? { titulo: 'Grupo de apoio no WhatsApp', texto: 'Entre no grupo e tire dúvidas com os PETianos pelo celular.', href: WHATSAPP_APOIO }
+    : { titulo: 'Grupo de apoio no WhatsApp', texto: `O grupo de ${ANO_ATIVIDADES} ainda não abriu. O convite sai no Instagram do PET.`, href: instagram.url },
 ];
 
 // O que cada frente significa para o grupo; as atividades de cada uma aparecem no filtro logo abaixo
 const pilares: Record<Frente, string> = {
-  ensino: 'Os PETianos estudam para ensinar e apoiam a formação dos colegas de graduação, ajudando a melhorar os cursos da UNIFEI.',
-  pesquisa: 'Investigar um tema da Engenharia Elétrica a fundo, com método e orientação, e compartilhar o que se descobre.',
-  extensao: 'Levar o que se aprende na universidade para a comunidade, com cidadania e consciência social.',
+  ensino: 'Os PETianos estudam para ensinar e apoiam a formação dos colegas de graduação.',
+  pesquisa: 'Investigar um tema da Engenharia Elétrica a fundo, com método e orientação.',
+  extensao: 'Levar o que se aprende na universidade para a comunidade.',
 };
 ---
 
@@ -60,12 +62,13 @@ const pilares: Record<Frente, string> = {
           Monitorias, cursos e projetos de laboratório feitos por alunos, com a orientação de um professor tutor.
         </p>
         <div class="btn-row">
-          <a class="btn btn--accent" href={url('/projetos')}>
-            Ver as atividades de {anoAtual}
+          <a class="btn btn--accent" href="#para-alunos">
+            Estudar com o PET
             <Seta />
           </a>
           <a class="btn btn--secondary" href={url('/processo-seletivo')}>
-            {PROCESSO_SELETIVO.aberto ? 'Inscrever-se na seleção' : 'Como entrar no PET'}
+            <span data-quando="fechado breve andamento">Como entrar no PET</span>
+            {PROCESSO_SELETIVO.aberto && <span data-quando="inscricoes">Inscrever-se na seleção</span>}
           </a>
         </div>
       </div>
@@ -76,7 +79,7 @@ const pilares: Record<Frente, string> = {
     </div>
   </section>
 
-  <section class="section" aria-labelledby="atalhos-titulo">
+  <section class="section" id="para-alunos" aria-labelledby="atalhos-titulo">
     <div class="wrap trilho">
       <div class="trilho__lado">
         <h2 class="trilho__titulo" id="atalhos-titulo">Para alunos da UNIFEI</h2>
@@ -127,6 +130,13 @@ const pilares: Record<Frente, string> = {
             <li class={`pilar pilar--${f}`}>
               <h3>{FRENTES[f].nome}</h3>
               <p>{pilares[f]}</p>
+              {contar(f) > 0 && (
+                <a class="link-seta" href={url(`/projetos#${f}`)}>
+                  Ver {contar(f)} {contar(f) === 1 ? 'atividade' : 'atividades'}
+                  <span class="visually-hidden"> de {FRENTES[f].nome}</span>
+                  <Seta />
+                </a>
+              )}
             </li>
           ))
         }
@@ -134,10 +144,10 @@ const pilares: Record<Frente, string> = {
     </div>
   </section>
 
-  <section class="section" aria-labelledby="projetos-titulo">
+  <section class="section" aria-labelledby="projetos-titulo" hidden={projetos.length === 0}>
     <div class="wrap">
       <div class="cabeca">
-        <h2 id="projetos-titulo">Atividades de {anoAtual}</h2>
+        <h2 id="projetos-titulo">Atividades de {ANO_ATIVIDADES}</h2>
         <a href={url('/projetos')} class="link-seta">
           Ver as {projetos.length} atividades
           <Seta />
@@ -248,7 +258,7 @@ const pilares: Record<Frente, string> = {
     inset: 0;
     background:
       linear-gradient(to top, var(--veu-50) 0%, var(--veu-0) 40%),
-      var(--veu-38);
+      var(--veu-15);
   }
 
   .hero__conteudo {
@@ -313,9 +323,8 @@ const pilares: Record<Frente, string> = {
     color: var(--on-navy);
   }
 
-  /* Telas baixas (notebooks de 768px de altura): só o essencial na primeira tela */
+  /* Telas baixas (notebooks de 768px de altura): some só a nota do raio */
   @media (max-height: 46rem) and (min-width: 56.01rem) {
-    .hero__lead,
     .hero__nota {
       display: none;
     }
@@ -354,7 +363,7 @@ const pilares: Record<Frente, string> = {
       inset: 0 0 -2px;
       background:
         linear-gradient(to top, var(--navy-deep) 0%, var(--navy-deep) 3px, var(--veu-72) 20%, var(--veu-38) 42%, var(--veu-0) 70%),
-        var(--veu-38);
+        var(--veu-15);
     }
 
     .hero__conteudo {
@@ -553,7 +562,7 @@ const pilares: Record<Frente, string> = {
   }
 
   .pilar p {
-    margin: 0;
+    margin: 0 0 var(--sp-3);
     color: var(--ink-2);
     max-width: 40ch;
   }
@@ -581,15 +590,7 @@ const pilares: Record<Frente, string> = {
 
   .destaques__lado {
     display: grid;
-  }
-
-  .destaques__lado > :global(*) {
-    padding-block: var(--sp-5);
-    border-bottom: 1px solid var(--line-2);
-  }
-
-  .destaques__lado > :global(*:first-child) {
-    padding-top: 0;
+    gap: var(--sp-5);
   }
 
   /* ---------- Filtro das atividades ---------- */
@@ -602,7 +603,7 @@ const pilares: Record<Frente, string> = {
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
     gap: var(--sp-5);
   }
 

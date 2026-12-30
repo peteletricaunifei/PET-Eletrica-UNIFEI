@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import FrenteTag from './FrenteTag.astro';
+import { ehIlustrativa } from '../lib/foto';
 import { url } from '../lib/url';
 
 interface Props {
@@ -12,25 +13,33 @@ interface Props {
 
 const { projeto, grande = false, lateral = false } = Astro.props;
 const d = projeto.data;
+const sizes = grande
+  ? '(max-width: 56rem) 100vw, 44rem'
+  : lateral
+    ? '(max-width: 30rem) 6.5rem, 9.5rem'
+    : '(max-width: 44rem) 100vw, 26rem';
 ---
 
 <article class:list={['cartao', { 'cartao--grande': grande, 'cartao--lateral': lateral }]}>
   <div class="cartao__link">
     {
       d.imagem && (
-        <div class="cartao__foto foto">
+        <div class="cartao__foto foto foto--com-aviso">
           <Image
             src={d.imagem}
             alt={d.imagemAlt ?? ''}
-            widths={grande ? [640, 1000, 1400] : [320, 480, 720]}
-            sizes={grande ? '(max-width: 56rem) 100vw, 55vw' : '(max-width: 56rem) 40vw, 14rem'}
+            widths={grande ? [640, 1000, 1400] : lateral ? [160, 320, 480] : [400, 800, 1200]}
+            sizes={sizes}
+            style={d.posicao && `object-position:${d.posicao}`}
           />
+          {ehIlustrativa(d.imagem) && <span class="foto-aviso">{lateral ? 'Ilustrativa' : 'Foto ilustrativa'}</span>}
         </div>
       )
     }
     <div class="cartao__corpo">
       <p class="cartao__frentes">
         {d.frentes.map((f) => <FrenteTag frente={f} />)}
+        {d.aberto && <span class="aberto-a">{d.aberto}</span>}
       </p>
       <h3 class="cartao__titulo"><a href={url(`/projetos/${projeto.id}`)}>{d.titulo}</a></h3>
       <p class="cartao__resumo">{d.resumo}</p>
@@ -88,9 +97,6 @@ const d = projeto.data;
 
   .cartao__foto {
     border-radius: 0;
-  }
-
-  .cartao__foto {
     aspect-ratio: 3 / 2;
     margin-bottom: var(--sp-5);
   }
@@ -152,10 +158,6 @@ const d = projeto.data;
   .cartao--lateral .cartao__resumo {
     font-size: var(--fs-sm);
     margin-top: var(--sp-2);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 
   .cartao--lateral .cartao__frentes {

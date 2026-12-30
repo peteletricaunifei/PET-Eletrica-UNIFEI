@@ -2,67 +2,100 @@
 import Base from '../layouts/Base.astro';
 import Cabecalho from '../components/Cabecalho.astro';
 import Seta from '../components/Seta.astro';
-import { CONTATO, PROCESSO_SELETIVO as PS, DOCUMENTOS } from '../config';
+import { CONTATO, PROCESSO_SELETIVO as PS, REGRAS_SELECAO as REGRAS } from '../config';
+import { dataCurta, periodo } from '../lib/selecao';
 import { url } from '../lib/url';
 
-const etapas = [
-  {
-    n: 1,
-    nome: 'Desempenho acadêmico',
-    peso: 10,
-    tipo: 'Classificatória',
-    texto: 'Conta as reprovações do semestre anterior: nenhuma vale 10 pontos; uma, 7; duas, 4; três, 2; quatro ou mais, 0.',
-  },
-  {
-    n: 2,
-    nome: 'Dinâmica e proposta de trabalho',
-    peso: 20,
-    tipo: 'Eliminatória, nota mínima 6',
-    texto: 'Em grupo, os candidatos propõem melhorias para as atividades do PET, ou atividades novas, e apresentam em até 15 minutos.',
-  },
-  {
-    n: 3,
-    nome: 'Trainee',
-    peso: 70,
-    tipo: 'Eliminatória, nota mínima 6',
-    texto: 'Durante cerca de três semanas, os candidatos passam uma semana em cada uma de três atividades do grupo, como se já fossem PETianos.',
-  },
-];
-const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram');
-const edital = DOCUMENTOS.find((g) => g.id === 'editais')!.arquivos[0];
+const etapas = REGRAS.etapas;
+const formula = etapas.map((e, i) => `${(e.peso / 100).toLocaleString('pt-BR')} × Etapa ${i + 1}`).join(' + ');
+// seleção aberta com as regras do edital anterior ainda na página: o candidato precisa saber
+const regrasAntigas = PS.aberto && REGRAS.edital !== PS.edital;
+const instagram = CONTATO.redes.find((r) => r.nome === 'Instagram')!;
+const inscricoes = periodo(PS.inicio, PS.fim);
+
+// Com a seleção aberta, as três fases vão na página e a data de hoje escolhe qual aparece
+// (data-quando, em global.css). Assim o prazo vence sozinho, sem publicar o site de novo.
+const fases = PS.aberto
+  ? [
+      { quando: 'breve', status: `Inscrições de ${inscricoes}`, titulo: 'Inscrições em breve', texto: `As inscrições abrem em ${dataCurta(PS.inicio)} e vão até ${dataCurta(PS.fim)}.` },
+      { quando: 'inscricoes', status: `Inscrições abertas até ${dataCurta(PS.fim)}`, titulo: 'Inscrições abertas', texto: `As inscrições vão até ${dataCurta(PS.fim)}, pela internet.` },
+      { quando: 'andamento', status: 'Seleção em andamento, inscrições encerradas', titulo: 'Seleção em andamento', texto: `As inscrições terminaram em ${dataCurta(PS.fim)}. Os avisos saem no Instagram e no e-mail dos candidatos.` },
+    ]
+  : [];
 ---
 
 <Base
   titulo="Processo seletivo"
   descricao="Como entrar no PET Elétrica UNIFEI: quem pode participar, requisitos, etapas da seleção, bolsa e certificado."
+  semAviso
 >
   <Cabecalho
     atual="Processo seletivo"
     titulo="Como entrar no PET"
     intro="Para alunos de Engenharia Elétrica e Eletrônica, quando há vagas."
   >
-    <p class:list={['status', { 'status--aberto': PS.aberto }]}>
-      <span class="status__ponto" aria-hidden="true"></span>
-      {PS.aberto ? `Inscrições abertas: ${PS.inscricoes}` : 'Nenhuma seleção aberta no momento'}
-    </p>
+    {PS.aberto ? (
+      fases.map((f) => (
+        <p class:list={['status', { 'status--aberto': f.quando === 'inscricoes' }]} data-quando={f.quando}>
+          <span class="status__ponto" aria-hidden="true"></span>
+          {f.status}
+        </p>
+      ))
+    ) : (
+      <p class="status">
+        <span class="status__ponto" aria-hidden="true"></span>
+        Nenhuma seleção aberta no momento
+      </p>
+    )}
   </Cabecalho>
 
   {
     PS.aberto ? (
       <section class="section">
         <div class="wrap trilho">
-          <h2 class="trilho__titulo">Inscrições abertas</h2>
+          <h2 class="trilho__titulo">
+            {fases.map((f) => <span data-quando={f.quando}>{f.titulo}</span>)}
+          </h2>
           <div>
-            <p class="lead">
-              {PS.edital}. Inscrições de {PS.inscricoes}. {PS.vagas}.
+            {fases.map((f) => (
+              <p class="lead" data-quando={f.quando}>
+                {f.texto}
+              </p>
+            ))}
+            <p>
+              {PS.edital}, com {PS.vagas}.
             </p>
+            {PS.datas.length > 0 && (
+              <dl class="datas">
+                <div>
+                  <dt>Inscrições</dt>
+                  <dd>{inscricoes}</dd>
+                </div>
+                {PS.datas.map((d) => (
+                  <div>
+                    <dt>{d.nome}</dt>
+                    <dd>{d.quando}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {
+              regrasAntigas ? (
+                <p>
+                  <strong>Atenção:</strong> as regras abaixo são as do {REGRAS.edital} e podem ter mudado. Vale o que
+                  está no {PS.edital}.
+                </p>
+              ) : (
+                <p>As regras abaixo são um resumo do {REGRAS.edital}. Em caso de dúvida, vale o edital.</p>
+              )
+            }
             <div class="btn-row">
-              <a class="btn btn--primary" href={PS.linkInscricao}>
+              <a class="btn btn--primary" href={PS.linkInscricao} rel="noopener" data-quando="inscricoes">
                 Fazer inscrição
                 <Seta />
               </a>
-              <a class="btn btn--secondary" href={PS.linkEdital}>
-                Ler o edital
+              <a class="btn btn--secondary" href={url(PS.arquivoEdital)}>
+                Ler o edital (PDF)
               </a>
             </div>
           </div>
@@ -74,20 +107,16 @@ const edital = DOCUMENTOS.find((g) => g.id === 'editais')!.arquivos[0];
           <h2 class="trilho__titulo">Próximo edital</h2>
           <div>
             <p class="lead">
-              Os editais saem no site da UNIFEI, no menu "Oportunidades"{instagram && ', e são divulgados no Instagram do PET'}.
-              As regras abaixo são as do último edital, {PS.edital}.
+              Os editais saem no site da UNIFEI, no menu "Oportunidades", e são divulgados no Instagram do PET.
+              As regras abaixo são as do {REGRAS.edital}, o mais recente, que teve {PS.vagas}.
             </p>
             <div class="btn-row">
-              {
-                instagram && (
-                  <a class="btn btn--primary" href={instagram.url} rel="noopener">
-                    Acompanhar pelo Instagram
-                    <Seta />
-                  </a>
-                )
-              }
-              <a class="btn btn--secondary" href={url(edital.arquivo)}>
-                Baixar o último edital (PDF)
+              <a class="btn btn--primary" href={instagram.url} rel="noopener">
+                Acompanhar pelo Instagram
+                <Seta />
+              </a>
+              <a class="btn btn--secondary" href={url(PS.arquivoEdital)}>
+                Ler o último edital (PDF)
               </a>
             </div>
           </div>
@@ -96,46 +125,13 @@ const edital = DOCUMENTOS.find((g) => g.id === 'editais')!.arquivos[0];
     )
   }
 
-  <section class="section section--tinta" aria-labelledby="selecao-titulo">
-    <div class="wrap selecao__grid">
-      <div class="selecao">
-        <h2 id="selecao-titulo">Quer fazer parte do PET?</h2>
-        <p class="lead">O que o grupo pede e o que oferece, em resumo.</p>
-        <div class="btn-row">
-          <a class="btn btn--accent" href="#etapas">
-            Ver as três etapas
-            <Seta />
-          </a>
-        </div>
-      </div>
-      <dl class="selecao__fatos">
-        <div>
-          <dt>Bolsa mensal</dt>
-          <dd>R$ 700</dd>
-        </div>
-        <div>
-          <dt>Dedicação</dt>
-          <dd>20 horas por semana</dd>
-        </div>
-        <div>
-          <dt>Certificado</dt>
-          <dd>após dois anos</dd>
-        </div>
-        <div>
-          <dt>Requisito acadêmico</dt>
-          <dd>média de conclusão a partir de 6</dd>
-        </div>
-      </dl>
-    </div>
-  </section>
-
   <section class="section" aria-labelledby="quem">
     <div class="wrap trilho">
       <h2 class="trilho__titulo" id="quem">Quem pode participar</h2>
       <ul class="requisitos">
         <li>Alunos de graduação em Engenharia Elétrica ou Engenharia Eletrônica da UNIFEI, campus Itajubá.</li>
-        <li>Com média de conclusão (MC) igual ou maior que 6.</li>
-        <li>Com 20 horas por semana disponíveis para o PET.</li>
+        <li>Com média de conclusão (MC) igual ou maior que {REGRAS.mediaMinima}.</li>
+        <li>Com {REGRAS.horasSemanais} horas por semana disponíveis para o PET.</li>
         <li>Que não estejam cumprindo medida disciplinar.</li>
       </ul>
     </div>
@@ -145,25 +141,27 @@ const edital = DOCUMENTOS.find((g) => g.id === 'editais')!.arquivos[0];
     <div class="wrap trilho">
       <div class="trilho__lado">
         <h2 class="trilho__titulo" id="etapas">As três etapas</h2>
-        <p class="trilho__nota">A nota final soma as etapas, cada uma com o seu peso.</p>
+        <p class="trilho__nota">Cada etapa vale de 0 a 10. A nota final soma as três, cada uma com o seu peso.</p>
       </div>
       <div>
         <ol class="etapas">
           {
-            etapas.map((e) => (
+            etapas.map((e, i) => (
               <li>
                 <p class="etapas__peso">
-                  Etapa {e.n}, peso {e.peso}%
+                  Etapa {i + 1}, peso {e.peso}%
                 </p>
                 <h3>{e.nome}</h3>
-                <p class="etapas__tipo">{e.tipo}</p>
+                <p class="etapas__tipo">
+                  {e.elimina ? `Elimina quem tirar menos de ${REGRAS.notaMinima}, de 10` : 'Só conta pontos, não elimina'}
+                </p>
                 <p class="etapas__texto">{e.texto}</p>
               </li>
             ))
           }
         </ol>
         <p class="formula">
-          <em>Nota final</em> = 0,1 × Etapa 1 + 0,2 × Etapa 2 + 0,7 × Etapa 3
+          <em>Nota final</em> = {formula}
         </p>
       </div>
     </div>
@@ -174,17 +172,17 @@ const edital = DOCUMENTOS.find((g) => g.id === 'editais')!.arquivos[0];
       <h2 class="trilho__titulo" id="oferece">O que o PET oferece</h2>
       <dl class="beneficios">
         <div>
-          <dt>Bolsistas e não bolsistas</dt>
+          <dt>Bolsa</dt>
           <dd>
-            São 12 bolsas. Quem entra sem bolsa tem os mesmos requisitos e deveres e assume as que surgirem, na ordem de
+            {REGRAS.bolsa} por mês, para os bolsistas. São 12 bolsas no grupo. Quem entra sem bolsa tem os mesmos requisitos e deveres e assume as que surgirem, na ordem de
             classificação.
           </dd>
         </div>
         <div>
-          <dt>Comprovação</dt>
+          <dt>Certificado</dt>
           <dd>
-            O certificado é igual para os dois; quem ficar menos de dois anos recebe uma declaração. Ambos valem como
-            horas complementares ou de extensão.
+            Sai depois de dois anos no grupo e é igual para bolsistas e não bolsistas. Quem fica menos tempo recebe uma
+            declaração. Os dois podem ser usados para pedir horas complementares ou de extensão.
           </dd>
         </div>
       </dl>
@@ -197,68 +195,66 @@ const edital = DOCUMENTOS.find((g) => g.id === 'editais')!.arquivos[0];
       <div class="prose">
         <ul>
           <li>Participar das atividades de ensino, pesquisa e extensão do grupo.</li>
-          <li>Manter um bom rendimento no curso.</li>
+          <li>
+            Manter um bom rendimento no curso. Quem acumula duas reprovações depois de entrar pode ser desligado do grupo.
+          </li>
           <li>Publicar ou apresentar pelo menos um trabalho acadêmico por ano, sozinho ou em grupo.</li>
           <li>Ajudar na formação dos colegas, especialmente dos calouros.</li>
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="fim-titulo">
+    <div class="wrap trilho">
+      <h2 class="trilho__titulo" id="fim-titulo">Quer fazer parte do PET?</h2>
+      <div class="fim">
         <p>
-          Quer conhecer o grupo antes de se inscrever? Veja os <a href={url('/projetos')}>projetos do grupo</a> ou
-          escreva para <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>.
+          Conheça antes os <a href={url('/projetos')}>projetos do grupo</a>. Os avisos saem no{' '}
+          <a href={instagram.url} rel="noopener">Instagram do PET</a>. Dúvidas? Escreva para{' '}
+          <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>.
         </p>
+        {
+          PS.aberto && (
+            <a class="btn btn--secondary" href={PS.linkInscricao} rel="noopener" data-quando="inscricoes">
+              Fazer inscrição
+              <Seta />
+            </a>
+          )
+        }
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .selecao__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: var(--sp-7) clamp(2rem, 6vw, 6rem);
-    align-items: center;
-  }
-
-  @media (max-width: 56rem) {
-    .selecao__grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .selecao h2 {
-    max-width: 14ch;
-  }
-
-  .selecao .lead {
-    margin-bottom: var(--sp-6);
-  }
-
-  .selecao__fatos {
+  .fim p {
+    max-width: var(--measure);
     margin: 0;
   }
 
-  .selecao__fatos div {
+  .fim .btn {
+    margin-top: var(--sp-5);
+  }
+
+  .datas {
+    margin: 0 0 var(--sp-5);
+    max-width: 34rem;
+  }
+
+  .datas div {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    align-items: baseline;
-    gap: var(--sp-4);
-    padding-block: var(--sp-4);
-    border-bottom: 1px solid var(--linha-clara-2);
+    gap: 0 var(--sp-5);
+    padding-block: var(--sp-3);
+    border-bottom: 1px solid var(--line);
   }
 
-  .selecao__fatos div:first-child {
-    border-top: 1px solid var(--linha-clara-2);
-  }
-
-  .selecao__fatos dt {
-    font-size: var(--fs-sm);
-    color: var(--on-navy-2);
-  }
-
-  .selecao__fatos dd {
+  .datas dd {
     margin: 0;
-    font-family: var(--serif);
-    font-size: var(--fs-md);
-    text-align: right;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
   }
 
   .status {

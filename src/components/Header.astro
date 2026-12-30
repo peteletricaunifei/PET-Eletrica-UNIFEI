@@ -1,10 +1,16 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.webp';
-import { MENU, PROCESSO_SELETIVO } from '../config';
+import { MENU, PROCESSO_SELETIVO as PS } from '../config';
 import { url } from '../lib/url';
+import { dataCurta } from '../lib/selecao';
 import { SIMBOLO_ACESSIBILIDADE } from '../lib/simbolo-acessibilidade';
 import Seta from './Seta.astro';
+
+interface Props {
+  semAviso?: boolean;
+}
+const { semAviso = false } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const atual = Astro.url.pathname.replace(base, '').replace(/\/$/, '') || '/';
@@ -25,14 +31,21 @@ const ativo = (href: string) => atual === href || atual.startsWith(href + '/');
 </div>
 
 {
-  PROCESSO_SELETIVO.aberto && (
+  PS.aberto && !semAviso && (
     <div class="aviso">
       <div class="wrap aviso__inner">
-        <p>
-          <strong>Processo seletivo aberto.</strong> Inscrições: {PROCESSO_SELETIVO.inscricoes}.
+        {/* as três frases vão na página; a data de hoje escolhe qual aparece (ver data-quando em global.css) */}
+        <p data-quando="breve">
+          <strong>Vem aí o processo seletivo.</strong> Inscrições a partir de {dataCurta(PS.inicio)}.
+        </p>
+        <p data-quando="inscricoes">
+          <strong>Processo seletivo aberto.</strong> Inscrições até {dataCurta(PS.fim)}.
+        </p>
+        <p data-quando="andamento">
+          <strong>Seleção em andamento.</strong> As inscrições terminaram em {dataCurta(PS.fim)}.
         </p>
         <a href={url('/processo-seletivo')} class="link-seta">
-          Ver como participar
+          Ver a página da seleção
           <Seta />
         </a>
       </div>
@@ -158,8 +171,12 @@ const ativo = (href: string) => atual === href || atual.startsWith(href + '/');
   if (botao && menu) {
     // O que fica coberto pelo menu não pode receber foco nem ser lido
     const cobertos = document.querySelectorAll<HTMLElement>('main, footer, .skip-link');
+    // O menu vai de baixo do topo até o fim da tela, com ou sem a faixa amarela da seleção em cima
+    const medirMenu = () => menu.style.setProperty('--menu-topo', `${topo?.getBoundingClientRect().bottom ?? 0}px`);
+    window.addEventListener('resize', () => menu.classList.contains('aberto') && medirMenu());
     const definir = (aberto: boolean) => {
       cobertos.forEach((el) => (el.inert = aberto));
+      if (aberto) medirMenu();
       botao.setAttribute('aria-expanded', String(aberto));
       menu.classList.toggle('aberto', aberto);
       document.documentElement.classList.toggle('menu-aberto', aberto);
@@ -575,7 +592,7 @@ const ativo = (href: string) => atual === href || atual.startsWith(href + '/');
       display: none;
       position: absolute;
       inset: 100% 0 auto;
-      height: calc(100dvh - 100%);
+      height: calc(100dvh - var(--menu-topo, 100%));
       overflow-y: auto;
       background: var(--paper);
       border-top: 1px solid var(--line);
@@ -612,16 +629,17 @@ const ativo = (href: string) => atual === href || atual.startsWith(href + '/');
       align-items: stretch;
       width: min(100% - 2 * var(--gutter), var(--max));
       margin-inline: auto;
-      padding-block: var(--sp-4) var(--sp-7);
+      padding-block: var(--sp-2) var(--sp-6);
     }
 
-    .menu a,
-    .sub__botao {
+    .menu a {
       width: 100%;
-      padding: 0.9rem 0;
+      min-height: 48px;
+      padding: 0.6rem 0;
       font-family: var(--serif);
-      font-size: var(--fs-xl);
+      font-size: 1.25rem;
       font-weight: 500;
+      line-height: 1.4;
       color: var(--ink);
       border-bottom: 1px solid var(--line);
     }
@@ -639,27 +657,29 @@ const ativo = (href: string) => atual === href || atual.startsWith(href + '/');
 
     .sub__rotulo {
       display: block;
-      padding: 0.9rem 0;
-      font-family: var(--serif);
-      font-size: var(--fs-md);
-      font-weight: 500;
+      padding: var(--sp-4) 0 0;
+      font-size: var(--fs-sm);
+      font-weight: 700;
       color: var(--ink-3);
-      border-bottom: 1px solid var(--line);
     }
 
     .menu .sub__lista {
       position: static;
-      display: block;
+      /* em duas colunas, para o menu inteiro caber na tela */
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr));
+      column-gap: var(--sp-5);
       width: auto;
       margin: 0;
-      padding: 0 0 0 var(--sp-5);
+      padding: 0;
       border: 0;
       box-shadow: none;
       background: none;
     }
 
     .menu .sub__lista a {
-      padding: 0.9rem 0;
+      padding: 0.6rem 0;
+      font-size: 1.125rem;
     }
 
     .menu .sub__lista a:hover,

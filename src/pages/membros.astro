@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Cabecalho from '../components/Cabecalho.astro';
 import ConviteSelecao from '../components/ConviteSelecao.astro';
 import { CONTATO } from '../config';
-import { url } from '../lib/url';
+import foto from '../assets/fotos/pet-auditorio.jpg';
 
 const membros = (await getCollection('membros')).sort(
   (a, b) => a.data.entrada.valueOf() - b.data.entrada.valueOf() || a.data.nome.localeCompare(b.data.nome),
@@ -19,14 +19,24 @@ for (const m of membros) {
   porAno.set(ano, [...(porAno.get(ano) ?? []), m]);
 }
 const turmas = [...porAno.entries()].sort((a, b) => a[0] - b[0]);
-const curso = (c: string) => c.replace('Engenharia ', 'Eng. ');
+// dentro do ano: ordem alfabética, com os voluntários no fim
+for (const [, lista] of turmas) {
+  lista.sort((a, b) => Number(a.data.voluntario) - Number(b.data.voluntario) || a.data.nome.localeCompare(b.data.nome));
+}
+const voluntarios = membros.filter((m) => m.data.voluntario).length;
+const petianos = membros.length - voluntarios;
+const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 ---
 
 <Base titulo="Membros" descricao="O tutor, os PETianos atuais e os egressos do PET Elétrica UNIFEI.">
   <Cabecalho
     atual="Membros"
     titulo="Quem faz o PET"
-    intro={`${membros.length} alunos de Engenharia Elétrica e Eletrônica e um professor tutor.`}
+    intro={`${petianos} alunos de Engenharia Elétrica e Eletrônica${voluntarios > 0 ? `, ${voluntarios === 1 ? '1 pessoa voluntária' : `${voluntarios}\u00a0voluntários`}` : ''} e um professor tutor.`}
+    imagem={foto}
+    imagemAlt="O grupo no auditório da UNIFEI, com as bandeiras do PET: alguns em pé, ao fundo, e outros sentados à frente"
+    fotoDireita
+    aproximar={{ computador: 1.5, celular: 1.65, centro: '49% 52%' }}
   />
 
   {
@@ -39,7 +49,7 @@ const curso = (c: string) => c.replace('Engenharia ', 'Eng. ');
           <div class="tutor">
             <p class="tutor__nome">{tutor.data.nome}</p>
             <p class="tutor__info">
-              Tutor do grupo desde julho de 2016.
+              Tutor do grupo {minuscula(tutor.data.periodo)}.
               {tutor.data.email && (
                 <>
                   {' '}
@@ -68,10 +78,15 @@ const curso = (c: string) => c.replace('Engenharia ', 'Eng. ');
                 {lista.map((m) => (
                   <li>
                     <span class="pessoa__nome">{m.data.nome}</span>
-                    <span class="pessoa__info">
-                      {curso(m.data.curso)}
-                      {m.data.comissao && <>, {m.data.comissao}</>}
-                    </span>
+                    <span class="pessoa__info">{m.data.curso}</span>
+                    {m.data.voluntario && <span class="pessoa__info">Participação voluntária</span>}
+                    {m.data.comissao && <span class="pessoa__info">Comissão de {m.data.comissao}</span>}
+                    {(m.data.linkedin || m.data.lattes) && (
+                      <span class="pessoa__links">
+                        {m.data.linkedin && <a href={m.data.linkedin} rel="noopener">LinkedIn<span class="visually-hidden"> de {m.data.nome}</span></a>}
+                        {m.data.lattes && <a href={m.data.lattes} rel="noopener">Lattes<span class="visually-hidden"> de {m.data.nome}</span></a>}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -82,13 +97,14 @@ const curso = (c: string) => c.replace('Engenharia ', 'Eng. ');
     </div>
   </section>
 
+  <ConviteSelecao />
+
   <section class="section section--papel" aria-labelledby="egressos-titulo">
     <div class="wrap trilho">
       <div class="trilho__lado">
         <h2 class="trilho__titulo" id="egressos-titulo">Egressos</h2>
         <p class="trilho__nota">
-          Lista em reconstrução pelo projeto <a href={url('/projetos/cadastro-de-egressos')}>Cadastro de Egressos</a>. Não está aqui?
-          Escreva para <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>.
+          Não está aqui? Escreva para <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>.
         </p>
       </div>
       <ul class="egressos">
@@ -97,14 +113,13 @@ const curso = (c: string) => c.replace('Engenharia ', 'Eng. ');
             <li>
               {e.data.nome}
               {e.data.periodo && <span>, {e.data.periodo}</span>}
+              {e.data.atuacao && <span class="egressos__atuacao">{e.data.atuacao}</span>}
             </li>
           ))
         }
       </ul>
     </div>
   </section>
-
-  <ConviteSelecao />
 </Base>
 
 <style>
@@ -177,6 +192,21 @@ const curso = (c: string) => c.replace('Engenharia ', 'Eng. ');
   .pessoa__info {
     font-size: var(--fs-xs);
     color: var(--ink-3);
+  }
+
+  .pessoa__links {
+    display: flex;
+    gap: var(--sp-4);
+    font-size: var(--fs-xs);
+  }
+
+  .pessoa__links a {
+    padding-block: 0.3rem;
+  }
+
+  .egressos .egressos__atuacao {
+    display: block;
+    color: var(--ink-2);
   }
 
   .egressos {

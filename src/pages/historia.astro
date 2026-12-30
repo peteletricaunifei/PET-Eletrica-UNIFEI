@@ -3,18 +3,32 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Cabecalho from '../components/Cabecalho.astro';
 import Raio from '../components/Raio.astro';
+import { Image } from 'astro:assets';
 import { CONTATO, SITE } from '../config';
+import { url } from '../lib/url';
+import foto from '../assets/fotos/arraia-2025.jpg';
 
-const marcos = (await getCollection('linhaDoTempo')).sort((a, b) => a.data.ano - b.data.ano);
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+// marco sem mês vem antes dos que têm mês, no mesmo ano
+const mes = (m?: string) => MESES.indexOf((m ?? '').toLowerCase());
+const marcos = (await getCollection('linhaDoTempo')).sort(
+  (a, b) => a.data.ano - b.data.ano || mes(a.data.mes) - mes(b.data.mes),
+);
+// depois de um marco seguido de dez anos ou mais sem registro, a página convida quem viveu a época a contar
+const vazioDepois = (i: number) => {
+  const de = marcos[i].data.ano;
+  const ate = marcos[i + 1]?.data.ano;
+  return ate && de >= SITE.anoFundacao && ate - de >= 10 ? [de, ate] : null;
+};
 const tutores = (await getCollection('tutores')).sort((a, b) => a.data.ordem - b.data.ordem);
 
 const rotuloTipo: Record<string, string> = {
   fundacao: 'Fundação',
-  tutoria: 'Tutoria',
   marco: 'Marco do grupo',
   projeto: 'Projeto',
   programa: 'Programa PET nacional',
 };
+const porExtenso = ['', 'Um tutor', 'Dois tutores', 'Três tutores', 'Quatro tutores', 'Cinco tutores', 'Seis tutores'];
 const ordinal = ['', 'Primeiro tutor', 'Segundo tutor', 'Terceiro tutor', 'Quarto tutor', 'Quinto tutor'];
 ---
 
@@ -22,12 +36,12 @@ const ordinal = ['', 'Primeiro tutor', 'Segundo tutor', 'Terceiro tutor', 'Quart
   <Cabecalho
     atual="História"
     titulo={`Desde ${SITE.anoFundacao}`}
-    intro="Quatro tutores e várias gerações de alunos."
+    intro={`${porExtenso[tutores.length] ?? `${tutores.length} tutores`} e várias gerações de alunos.`}
   />
 
   <section class="section" aria-labelledby="tutores-titulo">
     <div class="wrap trilho">
-      <h2 class="trilho__titulo" id="tutores-titulo">Quatro tutores</h2>
+      <h2 class="trilho__titulo" id="tutores-titulo">Tutores</h2>
       <ol class="tutores">
         {
           tutores.map((t) => (
@@ -35,6 +49,7 @@ const ordinal = ['', 'Primeiro tutor', 'Segundo tutor', 'Terceiro tutor', 'Quart
               <span class="tutores__ordem">{ordinal[t.data.ordem] ?? `${t.data.ordem}º tutor`}</span>
               <span class="tutores__nome">{t.data.nome}</span>
               <span class="tutores__periodo">{t.data.periodo}</span>
+              {t.data.nota && <span class="tutores__nota">{t.data.nota}</span>}
             </li>
           ))
         }
@@ -45,9 +60,11 @@ const ordinal = ['', 'Primeiro tutor', 'Segundo tutor', 'Terceiro tutor', 'Quart
   <section class="section" aria-labelledby="cronologia">
     <div class="wrap trilho">
       <h2 class="trilho__titulo" id="cronologia">Cronologia</h2>
+      <div>
       <ol class="cronologia">
         {
-          marcos.map((m) => (
+          marcos.map((m, i) => (
+            <>
             <li class:list={['marco', `marco--${m.data.tipo}`]}>
               <p class="marco__ano">
                 {m.data.ano}
@@ -60,11 +77,36 @@ const ordinal = ['', 'Primeiro tutor', 'Segundo tutor', 'Terceiro tutor', 'Quart
                 </p>
                 <h3 class="marco__titulo">{m.data.titulo}</h3>
                 <p class="marco__texto">{m.data.texto}</p>
+                {m.data.link && (
+                  <p class="marco__link">
+                    <a href={url(m.data.link.href)}>{m.data.link.titulo}</a>
+                  </p>
+                )}
               </div>
             </li>
+            {vazioDepois(i) && (
+              <li class="marco marco--vazio">
+                <p>
+                  <strong>De {vazioDepois(i)![0]} a {vazioDepois(i)![1]} ainda faltam registros.</strong> Viveu essa época no PET?
+                  Conte para a gente: <a href={`mailto:${CONTATO.email}?subject=${encodeURIComponent('História do PET Elétrica')}`}>{CONTATO.email}</a>.
+                </p>
+              </li>
+            )}
+            </>
           ))
         }
       </ol>
+      <figure class="hoje">
+        <Image
+          src={foto}
+          alt="Integrantes do PET Elétrica reunidos no Arraiá do PET, alguns de chapéu de palha"
+          widths={[480, 800, 1200]}
+          sizes="(max-width: 56rem) 100vw, 54rem"
+        />
+        <figcaption>O grupo no Arraiá do PET, em 2025. <a href={url('/membros')}>Conheça os membros atuais</a>.</figcaption>
+      </figure>
+      <p class="ajuda-termos">Alguma sigla ou termo desconhecido? <a href={url('/glossario')}>Veja o glossário</a>.</p>
+      </div>
     </div>
   </section>
 
@@ -129,6 +171,55 @@ const ordinal = ['', 'Primeiro tutor', 'Segundo tutor', 'Terceiro tutor', 'Quart
 
   .tutores li.atual .tutores__periodo {
     color: var(--ink);
+  }
+
+  .tutores__nota {
+    grid-column: 2 / -1;
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 40rem) {
+    .tutores__nota {
+      grid-column: auto;
+    }
+  }
+
+  .marco.marco--vazio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .marco--vazio p {
+    margin: 0;
+    max-width: 58ch;
+    padding: var(--sp-4) var(--sp-5);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+    color: var(--ink-2);
+  }
+
+  .marco__link {
+    margin: var(--sp-2) 0 0;
+    font-size: var(--fs-sm);
+  }
+
+  .marco__link a {
+    display: inline-block;
+    padding-block: 0.3rem;
+  }
+
+  .hoje {
+    margin: var(--sp-6) 0 0;
+  }
+
+  .hoje img {
+    border-radius: var(--radius-lg);
+  }
+
+  .hoje figcaption {
+    margin-top: var(--sp-3);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
   }
 
   .cronologia {
@@ -196,10 +287,6 @@ const ordinal = ['', 'Primeiro tutor', 'Segundo tutor', 'Terceiro tutor', 'Quart
   .marco__titulo {
     font-size: var(--fs-lg);
     margin-bottom: var(--sp-2);
-  }
-
-  .marco--fundacao .marco__titulo {
-    font-size: var(--fs-xl);
   }
 
   .marco__texto {

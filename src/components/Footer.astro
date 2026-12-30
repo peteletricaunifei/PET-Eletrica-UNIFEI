@@ -3,12 +3,11 @@ import { Image } from 'astro:assets';
 import logo from '../assets/logo-branca.webp';
 // marca oficial da Secom/UNIFEI (assinatura horizontal para fundo escuro): não recortar, recolorir nem distorcer
 import logoUnifei from '../assets/logo-unifei.png';
-import { CONTATO, MENU, PAGINAS, SITE } from '../config';
+import { CONTATO, MENU, SITE } from '../config';
 import { url } from '../lib/url';
-const ano = new Date().getFullYear();
-// à vista ficam as páginas do topo do menu; as demais entram na gaveta "Mais páginas"
-const principais = MENU.filter((i) => i.titulo !== 'Outros');
-const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href));
+// à vista ficam as páginas do topo do menu e as marcadas com "noRodape"; as demais entram na gaveta "Mais páginas"
+const principais = MENU.flatMap((i) => (i.gaveta ? (i.filhos ?? []).filter((f) => f.noRodape) : [i]));
+const demais = MENU.flatMap((i) => i.filhos ?? [i]).filter((p) => !principais.some((i) => i.href === p.href));
 ---
 
 <footer class="rodape escuro">
@@ -29,7 +28,7 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
     <div>
       <h2 class="rodape__titulo">Onde estamos</h2>
       <address>
-        Sala do PET Elétrica<br />
+        {CONTATO.sala}<br />
         {CONTATO.endereco}<br />
         {CONTATO.cidade}
       </address>
@@ -50,12 +49,12 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
 
     <nav aria-label="Páginas do site">
       <h2 class="rodape__titulo">Páginas</h2>
-      <ul>
+      <ul class="rodape__paginas">
         {principais.map((item) => <li><a href={url(item.href)}>{item.titulo}</a></li>)}
       </ul>
       <details class="gaveta">
         <summary>Mais páginas</summary>
-        <ul>
+        <ul class="rodape__paginas">
           {demais.map((item) => <li><a href={url(item.href)}>{item.titulo}</a></li>)}
         </ul>
       </details>
@@ -64,7 +63,7 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
 
   <div class="wrap rodape__base">
     <p>
-      © {ano} {SITE.nome}. Programa de Educação Tutorial, Ministério da Educação. Universidade Federal de Itajubá.
+      © {SITE.nome}. Programa de Educação Tutorial, Ministério da Educação. Universidade Federal de Itajubá.
     </p>
     <ul class="rodape__legais">
       <li><a href={url('/privacidade')}>Privacidade</a></li>
@@ -88,7 +87,7 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
   .rodape {
     background: var(--navy-deep);
     border-top: 3px solid var(--yellow);
-    /* o espaço de baixo deixa o botão do bug (fixo no canto) sem cobrir o link de créditos */
+    /* o espaço de baixo deixa o botão de sugestões (fixo no canto) sem cobrir o link de créditos */
     padding-block: var(--sp-6) 4.5rem;
     font-size: var(--fs-sm);
     line-height: 1.6;
@@ -97,19 +96,31 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
 
   .rodape__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 17rem 10rem;
-    gap: var(--sp-6) var(--sp-8);
+    grid-template-columns: minmax(0, 1fr) 17rem 17rem;
+    gap: var(--sp-6) var(--sp-7);
     align-items: start;
   }
 
   @media (max-width: 60rem) {
     .rodape__grid {
-      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: var(--sp-5);
     }
     .rodape__marca {
       grid-column: 1 / -1;
     }
+  }
+
+  @media (max-width: 40rem) {
+    .rodape__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .rodape__paginas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--sp-4);
   }
 
   /* o vão entre as marcas respeita a reserva de integridade do manual da UNIFEI (a altura do "U") */
@@ -172,7 +183,7 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
     column-gap: var(--sp-4);
   }
 
-  /* folga para a tela ir até o fim do rodapé, sem o botão do bug cobrir nada */
+  /* folga para a tela ir até o fim do rodapé, sem o botão de sugestões cobrir nada */
   .gaveta {
     scroll-margin-bottom: 12rem;
   }
@@ -248,6 +259,16 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
     padding-block: 0.2rem;
   }
 
+  /* no toque, cada link ganha altura para o dedo */
+  @media (pointer: coarse), (max-width: 40rem) {
+    li a,
+    .gaveta summary {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
   .rodape a {
     color: var(--on-navy);
   }
@@ -291,5 +312,13 @@ const demais = PAGINAS.filter((p) => !principais.some((i) => i.href === p.href))
     text-decoration: underline;
     text-underline-offset: 0.2em;
     white-space: nowrap;
+  }
+
+  @media (pointer: coarse), (max-width: 40rem) {
+    .rodape .rodape__base a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
   }
 </style>

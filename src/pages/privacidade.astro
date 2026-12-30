@@ -34,7 +34,7 @@ const UNIFEI = {
     <div class="wrap trilho">
       <h2 class="trilho__titulo" id="pr-dados">O que o site recebe</h2>
       <div class="texto">
-        <h3>Formulário de sugestões e problemas</h3>
+        <h3>Formulário de sugestões, problemas, dúvidas e convites</h3>
         <p>
           Recebemos o tipo de mensagem, o texto, o seu e-mail (só se você quiser resposta), o endereço da página e a largura
           da sua tela. Isso serve para responder e para corrigir o site. O envio passa pelo FormSubmit, um serviço de fora da
@@ -44,8 +44,14 @@ const UNIFEI = {
 
         <h3>Lab Virtual</h3>
         <p>
-          A sua montagem e as suas preferências ficam guardadas só no seu navegador. Elas não são enviadas para o PET nem
-          para mais ninguém. Para apagar, limpe os dados do site no navegador.
+          A sua montagem, as leituras registradas, os itens feitos das práticas e as suas preferências ficam guardados só no
+          seu navegador. Nada disso é enviado para o PET nem para mais ninguém. Para apagar, limpe os dados do site no navegador.
+        </p>
+
+        <h3>Inscrição no processo seletivo</h3>
+        <p>
+          Quando a seleção abre, a ficha de inscrição é um formulário do Google, fora deste site. Os dados escritos nela
+          ficam no Google e são vistos pela comissão da seleção.
         </p>
 
         <h3>Cookies e estatísticas</h3>
@@ -54,12 +60,12 @@ const UNIFEI = {
         <h3>Serviços de fora</h3>
         <ul>
           <li>
-            O site fica hospedado no GitHub Pages. O GitHub
+            O site fica hospedado no GitHub Pages. O GitHub{' '}
             <a href="https://docs.github.com/pt/pages/getting-started-with-github-pages/what-is-github-pages" rel="noopener">registra o endereço IP de quem visita</a>, por segurança.
           </li>
-          <li>A página Materiais mostra imagens carregadas do YouTube, então o seu navegador se conecta ao Google ao abri-la.</li>
           <li>
-            Os links para YouTube, WhatsApp, Google Drive, Instagram e LinkedIn levam a sites com regras de privacidade
+            O site não carrega vídeos nem imagens de fora. Já os links para YouTube, WhatsApp, Google Drive, Instagram e
+            LinkedIn levam a sites com regras de privacidade
             próprias.
           </li>
         </ul>
@@ -72,8 +78,9 @@ const UNIFEI = {
       <h2 class="trilho__titulo" id="pr-fotos">Nomes e fotos</h2>
       <div class="texto">
         <p>
-          O site mostra nomes e fotos de pessoas ligadas ao PET. Se você aparece e quer corrigir ou retirar um nome ou uma
-          foto, escreva para <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>.
+          O site mostra nomes e fotos de pessoas ligadas ao PET. Dos membros atuais, mostra também o curso, o ano de entrada e, quando
+          for o caso, a comissão e a participação voluntária; dos egressos, o período no grupo. Se você aparece e quer corrigir ou retirar o nome, a foto
+          ou outro dado, escreva para <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>.
         </p>
       </div>
     </div>
@@ -93,7 +100,7 @@ const UNIFEI = {
           <li>Pedidos formais: <a href={UNIFEI.falabr} rel="noopener">Fala.BR</a></li>
         </ul>
         <p>
-          Mais informações no <a href={UNIFEI.lgpd} rel="noopener">site de proteção de dados da UNIFEI</a> e no
+          Mais informações no <a href={UNIFEI.lgpd} rel="noopener">site de proteção de dados da UNIFEI</a> e no{' '}
           <a href={UNIFEI.termo} rel="noopener">Termo de Uso e Política de Privacidade da universidade</a>.
         </p>
         <p class="texto__data">Atualizada em dezembro de 2026.</p>

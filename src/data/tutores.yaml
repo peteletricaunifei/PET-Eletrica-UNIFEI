@@ -1,4 +1,5 @@
 # TUTORES DO PET ELÉTRICA (do primeiro ao atual)
+# nota (opcional): uma frase sobre o período, mostrada em História
 # Quando houver troca de tutor: mude "atual: true" para false no tutor anterior
 # e adicione o novo no final com "atual: true".
 
@@ -23,4 +24,5 @@
   ordem: 4
   periodo: Desde julho de 2016
   atual: true
+  nota: Reorganizou o trabalho do grupo em equipes, com atividades planejadas e executadas em conjunto.
   email: thiagocle@unifei.edu.br
